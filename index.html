@@ -30,12 +30,17 @@ footer{border-top:1px solid var(--line);padding:22px 0;display:flex;flex-wrap:wr
 textarea,input,select{width:100%;min-width:0}textarea,pre{background:#080f1c;padding:16px;line-height:1.7;color:#97efff;overflow:auto;width:100%;font-size:1rem}label{display:block;width:100%}input,select{margin-top:6px}output{color:#67ebcb;overflow-wrap:anywhere}article.panel{max-width:800px}.primary{color:#05131f;background:var(--cyan)}.row{flex-wrap:wrap}.error{color:#ffb09e}.note{white-space:pre-line}progress{width:100%;accent-color:var(--cyan)}
 @media(max-width:850px){.wrap{flex-wrap:wrap;padding-top:15px}nav{order:3;width:100%;gap:22px;overflow:auto}nav a{padding:5px 0 13px}main{padding:26px 0}.lab{grid-template-columns:1fr}.truth{border:0;border-top:1px solid var(--line)}.truth p{min-height:0}.board,.bar{padding:18px}.tabs button{min-width:0;padding:8px 10px}.diagram{margin:22px auto}.switch{min-height:38px}.eq{font-size:.9rem}.reset{padding:6px}.truth{padding:17px}}
 @media(max-width:480px){.switch{width:19%;left:0;min-height:30px}.diagram svg text[x="57"]{display:none}.switch:before{content:attr(id);position:absolute;left:-12px;color:white}.diagram{margin:30px auto}.brand{font-size:1.18rem}.bar{gap:6px}.tabs{display:grid;grid-template-columns:repeat(4,1fr);width:100%}nav{gap:17px}nav a{font-size:.87rem}.board small{font-size:.74rem}.grid{grid-template-columns:1fr}}
+article{min-width:0}pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+details{width:100%}summary{cursor:pointer;color:var(--cyan);padding:8px 0}
+.skip{position:absolute;left:-100vw}.skip:focus{left:10px;top:5px;background:#101a2a;padding:12px;z-index:2}
+@media(max-width:600px){nav{display:grid;grid-template-columns:repeat(3,1fr);gap:0 8px;text-align:center}nav a{padding:10px 0}.tabs button,.btn{min-height:42px}.switch{min-height:36px}.diagram{margin:24px auto}article{padding:17px}}
+@media(max-width:380px){.switch{min-height:31px}.btn{padding:10px}.brand{font-size:1rem}}
 </style></head>
-<body>
+<body><a class="skip" href="#app" onclick="document.getElementById('app').focus();return false">Skip to content</a>
 <header><div class="wrap"><a class="brand" href="#lab"><svg width="37" height="37" viewBox="0 0 40 40" fill="none" stroke="#54e6ff" stroke-width="2.5" stroke-linejoin="round"><rect x="6" y="6" width="28" height="28" rx="7"/><path d="M13 1v5m7-5v5m7-5v5M13 34v5m7-5v5m7-5v5M1 13h5m-5 7h5m-5 7h5m28-14h5m-5 7h5m-5 7h5M10 23h6v-9h8v9h6"/></svg><div>VLSI<span> Lab</span></div></a>
 <nav><a href="#lab">Simulator</a><a href="#learn">Learn</a><a href="#verilog">Verilog</a><a href="#tools">Calculators</a><a href="#projects">Projects</a></nav>
 <a class="btn" href="#progress">My progress</a></div></header>
-<main id="app"></main>
+<main id="app" tabindex="-1"></main>
 <footer><span>VLSI Lab · Digital design playground</span><a href="https://github.com/charan14-ops/vlsi-lab">Source on GitHub</a></footer>
 <script>
 'use strict';
@@ -145,7 +150,9 @@ const lessons=[
  ['Universal gates','NAND is an inverted AND. Tie both inputs to the same signal and the AND passes that signal through before inversion.','What does NAND(A, A) implement?',['NOT A','A','Constant 1'],0,'A AND A equals A. Inverting it gives NOT A.'],
  ['Binary addition','A half adder produces two bits. XOR gives the sum bit and AND gives the carry. Read the result as carry followed by sum.','What are carry and sum for 1 + 1?',['01','10','11'],1,'Two in binary is 10.'],
  ['Data selection','A 2:1 multiplexer chooses input A when select S is 0 and B when S is 1. Its equation is (~S & A) | (S & B).','For A = 1, B = 0 and S = 1, what is Y?',['0','1'],0,'S enables B and masks A.'],
- ['Clocked storage','An ideal rising-edge D flip-flop samples D at each rising clock edge. Between edges Q retains the sampled bit. Assume no reset.','D was 1 at the rising edge and falls to 0 before the next edge. What is Q now?',['0','1'],1,'Q holds the last sampled value until the next rising edge.']
+ ['Clocked storage','An ideal rising-edge D flip-flop samples D at each rising clock edge. Between edges Q retains the sampled bit. Assume no reset.','D was 1 at the rising edge and falls to 0 before the next edge. What is Q now?',['0','1'],1,'Q holds the last sampled value until the next rising edge.'],
+ ['Parity checking','XOR across a word gives 1 when the number of set bits is odd. Append this value to make the total number of ones even.','What even-parity bit should follow 1011?',['0','1'],1,'The word has three ones. Adding a fourth makes the count even.'],
+ ['Borrow and difference','A half subtractor computes a minus b. The difference is a XOR b. A borrow is required when a is zero and b is one.','For 0 minus 1, what are borrow and difference?',['00','01','11'],2,'Borrowing two units in this column leaves one after subtraction.']
 ];
 let done=new Set(),saved=true;
 try{done=new Set(JSON.parse(localStorage.getItem('vlsi.completed')||'[]').filter(i=>Number.isInteger(i)&&lessons[i]))}catch{saved=false}
@@ -166,12 +173,47 @@ function progress(){
 const projects=[
  ['Half adder','half_adder','Add two bits and check that 1 + 1 produces carry = 1 and sum = 0.','input a, b, output sum, carry','assign sum = a ^ b;\n  assign carry = a & b;'],
  ['2:1 multiplexer','mux2','Select one of two data inputs. Hold a and b at opposite levels and toggle s.','input a, b, s, output y','assign y = s ? b : a;'],
- ['Full adder','full_adder','Include carry-in. Check all eight cases against the two-bit result of a + b + cin.','input a, b, cin, output sum, carry','assign sum = a ^ b ^ cin;\n  assign carry = (a & b) | ((a ^ b) & cin);']
+ ['Full adder','full_adder','Include carry-in. Check all eight cases against the two-bit result of a + b + cin.','input a, b, cin, output sum, carry','assign sum = a ^ b ^ cin;\n  assign carry = (a & b) | ((a ^ b) & cin);'],
+ ['Half subtractor','half_sub','Subtract b from a. Compare the borrow bit with the condition a < b.','input a, b, output diff, borrow','assign diff = a ^ b;\n  assign borrow = (~a) & b;'],
+ ['Even parity generator','parity3','Add a parity bit to three data bits so the four-bit word contains an even number of ones.','input a, b, c, output parity','assign parity = a ^ b ^ c;'],
+ ['Majority voter','majority3','Raise y when two or more inputs are high. Compare this result with the carry of a full adder.','input a, b, c, output y','assign y = (a & b) | (b & c) | (a & c);']
 ];
+// Independent numeric reference models, in declared port order.
+const references={
+ half_adder:(a,b)=>[(a+b)%2,Number(a+b>=2)],
+ full_adder:(a,b,c)=>[(a+b+c)%2,Number(a+b+c>=2)],
+ mux2:(a,b,s)=>[s?b:a],
+ half_sub:(a,b)=>[Math.abs(a-b),Number(a<b)],
+ parity3:(a,b,c)=>[(a+b+c)%2],
+ majority3:(a,b,c)=>[Number(a+b+c>=2)]
+};
+function artifacts([name,id,desc,ports,body]){
+ const source='// '+name+' - '+desc+'\nmodule '+id+'('+ports+');\n  '+body+'\nendmodule\n';
+ const [inputs,outputs]=ports.slice(6).split(', output ');
+ const n=inputs.split(',').length;
+ const rows=Array.from({length:2**n},(_,i)=>{
+  const bits=i.toString(2).padStart(n,'0');
+  return [bits,references[id](...Array.from(bits,Number)).join('')];
+ });
+ const checks=rows.map(([bits,out])=>
+  '  {'+inputs+'} = '+n+"'b"+bits+'; #1;\n  if ({'+outputs+'} !== '+out.length+"'b"+out+') $fatal(1, "Mismatch at '+bits+'");'
+ ).join('\n');
+ const bench='module tb;\nreg '+inputs+';\nwire '+outputs+';\n'+id+' dut('+inputs+', '+outputs+');\ninitial begin\n'+checks+'\n  $display("PASS '+id+'");\n  $finish;\nend\nendmodule\n';
+ return {source,bench,rows,headers:(inputs+', '+outputs).split(', ')};
+}
+function download(file,data,label){
+ return '<a class="btn" download="'+file+'" href="data:text/plain;charset=utf-8,'+encodeURIComponent(data)+'">'+label+'</a>';
+}
 function library(){
- app.innerHTML=title('Project library','Download standalone Verilog modules for your HDL simulator.')+'<div class="grid">'+projects.map(([name,id,desc,ports,body])=>{
-  const source='// '+name+' — '+desc+'\nmodule '+id+'('+ports+');\n  '+body+'\nendmodule\n';
-  return '<article><small>Verilog</small><h2>'+name+'</h2><p>'+desc+'</p><pre>'+source.slice(source.indexOf('module '+id)).replaceAll('&','&amp;')+'</pre><a class="btn" download="'+id+'.v" href="data:text/plain;charset=utf-8,'+encodeURIComponent(source)+'">Download .v</a></article>';
+ app.innerHTML=title('Project library','Compare each design with its expected truth table. Download both files to test it in Icarus Verilog.')+'<div class="grid">'+projects.map(project=>{
+  const [name,id,desc]=project;
+  const {source,bench,rows,headers}=artifacts(project);
+  const head=headers.map(h=>'<th scope="col">'+h+'</th>').join('');
+  const truth=rows.map(bits=>'<tr>'+Array.from(bits.join(''),v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+  return '<article><small>Verilog</small><h2>'+name+'</h2><p>'+desc.replaceAll('<','&lt;')+'</p><pre>'+source.slice(source.indexOf('module '+id)).replaceAll('&','&amp;')+'</pre>'+
+   '<details><summary>Expected outputs</summary><div style="overflow:auto"><table><thead><tr>'+head+'</tr></thead><tbody>'+truth+'</tbody></table></div></details>'+
+   '<details><summary>Run the testbench</summary><p>Save both files together. Run these commands from their directory with Icarus Verilog installed.</p><pre>iverilog -g2012 -s tb -o '+id+'.vvp '+id+'.v '+id+'_tb.sv\nvvp '+id+'.vvp</pre><p>Expected result: PASS '+id+'</p></details>'+
+   '<div class="tabs">'+download(id+'.v',source,'Module .v')+download(id+'_tb.sv',bench,'Testbench .sv')+'</div></article>';
  }).join('')+'</div>';
 }
 function route(){
@@ -179,7 +221,13 @@ function route(){
  const pages={lab,learn,verilog:playground,tools,projects:library,progress};
  (Object.hasOwn(pages,key)?pages[key]:lab)();
  document.title=app.querySelector('h1').textContent+' · VLSI Lab';
- document.querySelectorAll('header a').forEach(link=>link.classList.toggle('active',link.hash==='#'+key));
+ document.querySelectorAll('header a').forEach(link=>{
+  const current=link.hash==='#'+key;
+  link.classList.toggle('active',current);
+  if(current)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+ });
+ if(location.hash)app.querySelector('h1').setAttribute('tabindex','-1');
+ if(location.hash)app.querySelector('h1').focus({preventScroll:true});
  window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);route();
