@@ -1,6 +1,6 @@
 # Website design review
 
-Choose A or B before implementing the shell. Keep the current Pages site intact.
+**Approved 18 December 2026 – A, Instrument bench.** Use the teal palette, compact grid and technical previews. B remains archived for reference. Keep the current Pages site intact.
 
 ## Routes and loading
 
