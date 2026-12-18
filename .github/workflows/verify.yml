@@ -61,7 +61,24 @@ jobs:
                   await page.getByRole('heading',{level:1,name:title,exact:true}).waitFor();
                   if(tab==='Projects'){
                     assert.equal(await page.locator('a[download]').count(),12);
-                    await page.locator('summary').first().click();
+                    const cards=page.locator('article');
+                    assert.equal(await cards.count(),6);
+                    for(const card of await cards.all()){
+                      await card.getByText('Trace the circuit',{exact:true}).click();
+                      const toggles=card.getByRole('button');
+                      assert.ok(await toggles.count()>=2);
+                      for(const bit of await toggles.all()){
+                        await bit.click();
+                        assert.equal(await bit.getAttribute('aria-pressed'),'true');
+                      }
+                      await card.getByText('Expected outputs',{exact:true}).click();
+                      const row=card.locator('tr.on');
+                      assert.equal(await row.count(),1);
+                      const expected=(await row.locator('td').allTextContents()).slice(await toggles.count());
+                      const result=await card.locator('output').innerText();
+                      assert.deepEqual(result.match(/[01]/g),expected);
+                    }
+                    console.log('Checked six interactive project cards at '+width);
                   }
                   if(tab==='Learn'){
                     await page.getByRole('button',{name:'13',exact:true}).click();
