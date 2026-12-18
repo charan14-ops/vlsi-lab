@@ -24,3 +24,16 @@ for(const project of projects){
  }
 }
 console.log('PASS: '+count+' input combinations across '+projects.length+' walkthroughs');`,{console});
+const dashboard=html.slice(html.indexOf('const lessons='),html.indexOf('function library()'));
+runInNewContext(dashboard+`
+done.add(2);bookmarks.add('mux2');
+const snapshot=readBackup(backup());
+if(snapshot.lessons[0]!==2||snapshot.projects[0]!=='mux2')throw Error('Backup mismatch');
+for(const value of ['{}','null','bad',...[
+ {projects:['<script>']},{format:'other'},{lessons:[-1]},{lessons:[8]},{lessons:['1']},{projects:null}
+].map(obj=>JSON.stringify({...snapshot,...obj}))]){
+ let invalid=false;
+ try{readBackup(value)}catch{invalid=true}
+ if(!invalid)throw Error('Accepted invalid file');
+}
+console.log('PASS: backup round trip and nine invalid imports');`,{console});
