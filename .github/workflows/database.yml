@@ -1,0 +1,22 @@
+name: Check student data isolation
+on:
+  push:
+    branches: [main]
+    paths: ['database/**', '.github/workflows/database.yml']
+permissions:
+  contents: read
+jobs:
+  privacy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run access policy tests in a disposable database
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres createdb vlsi_test
+          sudo install -d -o postgres -m 700 /tmp/vlsi-checks
+          sudo install -o postgres -m 600 database/*.sql /tmp/vlsi-checks/
+          sudo -u postgres psql -X -d vlsi_test -v ON_ERROR_STOP=1 -f /tmp/vlsi-checks/permissions.sql
