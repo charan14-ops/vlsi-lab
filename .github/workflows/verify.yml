@@ -34,3 +34,47 @@ jobs:
             if (!result.includes('PASS ')) throw Error('Missing pass marker');
           }
           NODE
+  production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - run: npm install --no-save --ignore-scripts playwright@1.56.1
+      - run: npx playwright install chromium --only-shell
+      - name: Check the published site on desktop and mobile
+        run: |
+          node <<'NODE'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const browser=await chromium.launch();
+            try {
+              for(const width of [320,390,768,1280]){
+                const page=await browser.newPage({viewport:{width,height:850}});
+                const errors=[];
+                page.on('pageerror',err=>errors.push(err.message));
+                const response=await page.goto('https://charan14-ops.github.io/vlsi-lab/');
+                assert.equal(response.status(),200);
+                await page.getByRole('button',{name:'Input B'}).click();
+                await page.getByText('Y = A XOR B = 0',{exact:true}).waitFor();
+                for(const [tab,title] of [['Projects','Project library'],['Learn','Learn digital logic'],['My progress','My progress'],['Verilog','Verilog playground'],['Calculators','Electronics calculators'],['Simulator','Logic gate simulator']]){
+                  await page.getByRole('link',{name:tab,exact:true}).click();
+                  await page.getByRole('heading',{level:1,name:title,exact:true}).waitFor();
+                  if(tab==='Projects'){
+                    assert.equal(await page.locator('a[download]').count(),12);
+                    await page.locator('summary').first().click();
+                  }
+                  if(tab==='Learn'){
+                    await page.getByRole('button',{name:'13',exact:true}).click();
+                    await page.reload();
+                    await page.getByText('Completed',{exact:true}).waitFor();
+                  }
+                  if(tab==='My progress')await page.getByText('1 of 8 lessons completed').waitFor();
+                  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),tab+' overflow at '+width);
+                }
+                assert.deepEqual(errors,[]);
+                console.log('PASS',width);
+                await page.close();
+              }
+            }finally{await browser.close()}
+          })().catch(err=>{console.error(err);process.exitCode=1});
+          NODE
