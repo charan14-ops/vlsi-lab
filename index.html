@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VLSI Lab · Digital logic simulator</title>
+<meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080e19;color:#edf4ff;font:16px/1.5 'Segoe UI',Arial,sans-serif;--cyan:#54e6ff;--line:#263549;--dim:#a1b1c8;color-scheme:dark}
+header{border-bottom:1px solid var(--line);background:#0c1422}
+.wrap,main,footer{width:min(1152px,92%);margin:auto}
+.wrap,nav,.row,.tabs,.bar,.brand{display:flex;align-items:center;gap:12px}
+.wrap,.row,footer{justify-content:space-between}.wrap{min-height:76px}
+a,button{cursor:pointer;color:inherit;text-decoration:none}button,input,textarea,select,.btn{font:inherit;border:1px solid #35465d;border-radius:9px;padding:10px 16px;background:#152136;color:#e7f4ff}
+button,.btn,nav a{font-weight:600;font-size:.93rem}button:hover,.btn:hover,button.active{border-color:var(--cyan);color:var(--cyan);background:#103041}
+:focus-visible{outline:3px solid #ffc26d;outline-offset:3px}
+.brand{font-size:1.36rem;letter-spacing:-.7px;font-weight:700;gap:9px}.brand span,b,small,a:hover,nav .active{color:var(--cyan)}
+nav{gap:30px}nav a{padding:26px 0 24px;color:var(--dim);border-bottom:2px solid transparent}nav a.active{border-color:var(--cyan)}
+main{min-height:76vh;padding:42px 0}h1,h2,h3,p{margin:0}h1{font-size:clamp(2rem,4vw,2.85rem);letter-spacing:-1.6px;line-height:1.22}h2{font-size:1.35rem;letter-spacing:-.5px}h3{font-size:1.1rem}p,footer{color:var(--dim)}p{margin-top:7px}small,.mono,code,pre,textarea,table{font-family:Consolas,monospace}small{font-size:.82rem;letter-spacing:1.4px;text-transform:uppercase}
+.panel,article{background:#101a2a;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.panel{margin-top:28px}.bar{padding:17px 22px;justify-content:space-between;border-bottom:1px solid var(--line);flex-wrap:wrap}.tabs{gap:7px;flex-wrap:wrap}.tabs button{min-width:68px;padding:8px 13px;font-family:Consolas,monospace}
+.reset{background:none;border:0;color:var(--dim)}.lab{display:grid;grid-template-columns:2fr 1fr}
+.board{background:radial-gradient(ellipse at 53% 51%,#12314c66,transparent 67%),radial-gradient(#26364e 1px,transparent 1.2px) 0 0/20px 20px,#0b1422;padding:24px;display:flex;flex-direction:column;justify-content:space-between}
+.live{color:#68e6bc;font-size:.86rem}.live:before{content:'';display:inline-block;background:currentColor;width:7px;height:7px;border-radius:50%;margin-right:8px;box-shadow:0 0 10px #58ffc7}
+.diagram{position:relative;margin:12px auto;width:100%;max-width:680px}
+.diagram svg{width:100%;display:block}.switch{position:absolute;left:2%;transform:translateY(-50%);width:15%;padding:5px;background:#172437;display:flex;align-items:center;justify-content:space-evenly;gap:2px;font:bold clamp(.9rem,2vw,1.2rem) Consolas,monospace}
+.switch i{background:#34455c;padding:4px;border-radius:24px;width:55%;display:flex}.switch i:before{content:'';display:block;width:47%;aspect-ratio:1;background:#b3c4d9;border-radius:100%}.switch.active i{background:#117a94}.switch.active i:before{margin-left:auto;background:var(--cyan);box-shadow:0 0 12px #22d3ee88}
+.eq{background:#101f32;border:1px solid var(--line);padding:8px 14px;border-radius:8px;color:var(--cyan)}
+.truth{padding:24px;border-left:1px solid var(--line)}table{width:100%;text-align:center;border-collapse:collapse;margin-top:15px}td,th{padding:9px;border-bottom:1px solid var(--line)}th{font-weight:400;color:var(--dim)}tr.on{background:#103544;color:var(--cyan);box-shadow:inset 3px 0 var(--cyan)}.truth p{font-size:.94rem;min-height:48px;margin-top:18px}
+.section{margin:32px 0 16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:16px;margin-top:18px}article{padding:23px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}article p{margin:0}article a:last-child,article button:last-child{margin-top:auto}.card{display:flex;align-items:center;gap:17px;padding:21px;border-radius:14px;background:#101a2a;border:1px solid var(--line)}.card:hover{border-color:currentColor}.card p{font-size:.91rem;margin:3px 0 0}.icon{width:48px;height:48px;flex:none;display:grid;place-items:center;background:#122e40;border-radius:12px;font:700 21px Consolas,monospace;color:var(--cyan)}
+footer{border-top:1px solid var(--line);padding:22px 0;display:flex;flex-wrap:wrap;gap:10px;font-size:.9rem}
+textarea,input,select{width:100%;min-width:0}textarea,pre{background:#080f1c;padding:16px;line-height:1.7;color:#97efff;overflow:auto;width:100%;font-size:1rem}label{display:block;width:100%}input,select{margin-top:6px}output{color:#67ebcb;overflow-wrap:anywhere}article.panel{max-width:800px}.primary{color:#05131f;background:var(--cyan)}.row{flex-wrap:wrap}.error{color:#ffb09e}.note{white-space:pre-line}progress{width:100%;accent-color:var(--cyan)}
+@media(max-width:850px){.wrap{flex-wrap:wrap;padding-top:15px}nav{order:3;width:100%;gap:22px;overflow:auto}nav a{padding:5px 0 13px}main{padding:26px 0}.lab{grid-template-columns:1fr}.truth{border:0;border-top:1px solid var(--line)}.truth p{min-height:0}.board,.bar{padding:18px}.tabs button{min-width:0;padding:8px 10px}.diagram{margin:22px auto}.switch{min-height:38px}.eq{font-size:.9rem}.reset{padding:6px}.truth{padding:17px}}
+@media(max-width:480px){.switch{width:19%;left:0;min-height:30px}.diagram svg text[x="57"]{display:none}.switch:before{content:attr(id);position:absolute;left:-12px;color:white}.diagram{margin:30px auto}.brand{font-size:1.18rem}.bar{gap:6px}.tabs{display:grid;grid-template-columns:repeat(4,1fr);width:100%}nav{gap:17px}nav a{font-size:.87rem}.board small{font-size:.74rem}.grid{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div class="wrap"><a class="brand" href="#lab"><svg width="37" height="37" viewBox="0 0 40 40" fill="none" stroke="#54e6ff" stroke-width="2.5" stroke-linejoin="round"><rect x="6" y="6" width="28" height="28" rx="7"/><path d="M13 1v5m7-5v5m7-5v5M13 34v5m7-5v5m7-5v5M1 13h5m-5 7h5m-5 7h5m28-14h5m-5 7h5m-5 7h5M10 23h6v-9h8v9h6"/></svg><div>VLSI<span> Lab</span></div></a>
+<nav><a href="#lab">Simulator</a><a href="#learn">Learn</a><a href="#verilog">Verilog</a><a href="#tools">Calculators</a><a href="#projects">Projects</a></nav>
+<a class="btn" href="#progress">My progress</a></div></header>
+<main id="app"></main>
+<footer><span>VLSI Lab · Digital design playground</span><a href="https://github.com/charan14-ops/vlsi-lab">Source on GitHub</a></footer>
+<script>
+'use strict';
+// The simulator and Verilog exercises share a two-state, single-bit model.
+const gates={
+ XOR:['^','Inputs must differ for Y to be high. Equal inputs give zero.'],
+ AND:['&','Y is high only when both inputs are high.'],
+ OR:['|','Y is high when at least one input is high.'],
+ NOT:['~','The inverter flips the input bit.'],
+ NAND:['~&','The inverse of AND. Only two high inputs give zero.'],
+ NOR:['~|','The inverse of OR. Only two low inputs give one.'],
+ XNOR:['~^','Y is high when the inputs match.']
+};
+function gateValue(name,a,b){
+ const bit={AND:a&b,OR:a|b,XOR:a^b,NOT:1-a,NAND:1-(a&b),NOR:1-(a|b),XNOR:1-(a^b)};
+ return bit[name];
+}
+// Parse the restricted grammar directly. Never execute submitted JavaScript.
+function compile(source){
+ const match=/^\s*assign\s+y\s*=\s*([ab01~&|^()\s]+);\s*$/.exec(source);
+ if(!match||match[1].length>200||/[~^]\^|\^~|~[&|]/.test(match[1])) throw Error('Use assign y = expression; with up to 200 characters.');
+ const expr=match[1];
+ return (a,b)=>{
+  let pos=0;
+  const peek=()=>{while(/\s/.test(expr[pos]||''))pos++;return expr[pos]};
+  function parse(min=0){
+   const token=peek();pos++;
+   let value;
+   if(token==='('){value=parse();if(peek()!==')')throw Error('Missing closing parenthesis.');pos++}
+   else if(token==='~')value=1-parse(4);
+   else if(['a','b','1','0'].includes(token))value=({a,b,0:0,1:1})[token];
+   else throw Error('Expected an input, constant or parenthesis.');
+   // Bitwise precedence from low to high: OR, XOR, AND, inversion.
+   while(true){
+    const op=peek(),rank={'|':1,'^':2,'&':3}[op];
+    if(!rank||rank<min)return value;
+    pos++;const rhs=parse(rank+1);
+    value=op==='|'?value|rhs:op==='&'?value&rhs:value^rhs;
+   }
+  }
+  const result=parse();if(peek())throw Error('Unexpected token near '+expr.slice(pos));return result;
+ }
+}
+const calculators=[
+ ['Voltage divider',['Input voltage (V)','R1, upper (Ω)','R2, lower (Ω)'],[5,1000,2000],(v,r,s)=>v*s/(r+s),'V','Unloaded output = Vin × R2 / (R1 + R2)'],
+ ['RC time constant',['Resistance (kΩ)','Capacitance (µF)'],[10,4.7],(r,c)=>r*c,'ms','τ = R × C. After one τ, an ideal charging capacitor reaches about 63% of its final voltage from zero.'],
+ ['Clock period',['Frequency (MHz)'],[100],f=>1000/f,'ns','Period in ns = 1000 / frequency in MHz'],
+ ['Parallel resistance',['R1 (Ω)','R2 (Ω)'],[1000,1000],(r,s)=>r*s/(r+s),'Ω','Equivalent resistance = R1 × R2 / (R1 + R2)']
+];
+const $=id=>document.getElementById(id),app=$('app');
+let gate='XOR',a=1,b=0;
+const title=(name,desc)=>'<h1>'+name+'</h1><p>'+desc+'</p>';
+function table(fn,unary=false,highlight=false){
+ let rows='';
+ for(let i=0;i<2;i++)for(let j=0;j<(unary?1:2);j++)
+  rows+='<tr class="'+(highlight&&a===i&&(unary||b===j)?'on':'')+'"><td>'+i+'</td>'+(unary?'':'<td>'+j+'</td>')+'<td>'+fn(i,j)+'</td></tr>';
+ return '<table><thead><tr><th>A</th>'+(unary?'':'<th>B</th>')+'<th>Y</th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
+function lab(){
+ app.innerHTML=title('Logic gate simulator','Choose a gate and toggle the inputs to see how the output changes.')+
+ '<section class="panel"><div class="bar"><div class="tabs">'+Object.keys(gates).map(g=>'<button data-g="'+g+'">'+g+'</button>').join('')+'</div><button class="reset" id="reset">↺ &nbsp;Reset</button></div><div class="lab"><div class="board"><div class="row"><small>Circuit diagram</small><span class="live">Live</span></div><div class="diagram" id="diagram"></div><div class="row"><span id="eq" class="eq mono"></span><a href="#verilog" id="edit">View Verilog</a></div></div><div class="truth"><h2>Truth table</h2><div id="truth"></div></div></div></section>'+
+ '<h2 class="section">Explore the lab</h2><div class="grid">'+
+ [['learn','∿','Learn digital logic','Lessons and quick quizzes'],['verilog','&lt;/&gt;','Verilog playground','Test a logic expression'],['tools','Ω','Calculators','Voltage, timing and resistance']].map(([url,icon,name,desc],i)=>'<a class="card" href="#'+url+'"><div class="icon" style="'+['','color:#c4afff;background:#272343','color:#70edcc;background:#113532'][i]+'">'+icon+'</div><div><h3>'+name+'</h3><p>'+desc+'</p></div></a>').join('')+'</div>';
+ document.querySelectorAll('[data-g]').forEach(el=>el.onclick=()=>{gate=el.dataset.g;draw()});
+ $('reset').onclick=()=>{a=b=0;draw()};draw();
+}
+function draw(){
+ const y=gateValue(gate,a,b),unary=gate==='NOT',or=gate.includes('OR'),inv=gate.includes('N'),xor=gate.includes('X');
+ const color=n=>n?'#54e6ff':'#7186a3';
+ const shape=unary?'M248 42L420 120 248 198Z':or?'M238 42Q376 42 420 120Q376 198 238 198Q302 120 238 42Z':'M248 42H342A78 78 0 0 1 342 198H248Z';
+ const wire=(d,n)=>'<path d="'+d+'" stroke="'+color(n)+'" stroke-width="4" fill="none" '+(n?'filter="url(#lit)"':'')+'/>';
+ const toggle=(key,n,top)=>'<button aria-label="Input '+key+'" aria-pressed="'+!!n+'" class="switch '+(n?'active':'')+'" style="top:'+top+'%" id="'+key+'"><i></i>'+n+'</button>';
+ const input=(key,n,t)=>'<text x="57" y="'+(t-33)+'">'+key+'</text>'+wire('M96 '+t+'H'+(or?262:248),n);
+ $('diagram').innerHTML='<svg viewBox="0 0 640 240" aria-hidden="true" fill="#cbdaf0" font-family="monospace" font-size="22" text-anchor="middle"><defs><filter id="lit" x="-50%" y="-50%" width="200%" height="200%" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="4" result="glow"/><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
+ input('A',a,unary?120:75)+(unary?'':input('B',b,165))+wire('M420 120H552',y)+
+ '<g stroke="#62ddff" stroke-width="4" fill="#102c47"><path d="'+shape+'"/>'+(xor?'<path d="M218 42Q282 120 218 198" fill="none"/>':'')+(inv?'<circle cx="431" cy="120" r="10"/>':'')+'</g><text x="'+(unary?303:328)+'" y="128" font-weight="bold" fill="#b8f4ff">'+gate+'</text><text x="578" y="69">Y</text><circle cx="578" cy="120" r="32" fill="'+(y?'#0e4659':'#182536')+'" stroke="'+color(y)+'" stroke-width="3"/><text x="578" y="130" font-size="32" fill="'+color(y)+'">'+y+'</text></svg>'+
+ toggle('A',a,unary?50:31.25)+(unary?'':toggle('B',b,68.75));
+ for(const key of unary?['A']:['A','B'])$(key).onclick=()=>{if(key==='A')a^=1;else b^=1;draw();$(key).focus({preventScroll:true})};
+ $('truth').innerHTML=table((i,j)=>gateValue(gate,i,j),unary,true)+'<p>'+gates[gate][1]+'</p>';
+ $('eq').setAttribute('aria-live','polite');$('eq').textContent='Y = '+(unary?'NOT A':'A '+gate+' B')+' = '+y;
+ document.querySelectorAll('[data-g]').forEach(el=>{el.classList.toggle('active',el.dataset.g===gate);el.setAttribute('aria-pressed',el.dataset.g===gate)});
+}
+function playground(){
+ const op=gates[gate][0].slice(-1);
+ const expr=gate==='NOT'?'~a':(gate.includes('N')?'~':'')+'(a '+op+' b)';
+ app.innerHTML=title('Verilog playground','Evaluate a single continuous assignment over all four input combinations.')+
+ '<div class="grid"><article><h2>Expression editor</h2><label for="src">One-bit inputs a, b and output y</label><textarea spellcheck="false" rows="5" id="src">assign y = '+expr+';</textarea><p>Supported subset only: 0, 1, ~, &amp;, |, ^ and parentheses. No modules, delays or unknown states.</p><button class="primary" id="run">Run expression</button></article><article><h2>Simulation result</h2><div id="result" style="width:100%" aria-live="polite"></div></article></div>';
+ $('src').oninput=()=>{$('result').textContent='Run to update the table.'};
+ $('run').onclick=()=>{
+  try{$('result').innerHTML=table(compile($('src').value));$('result').className=''}
+  catch(e){$('result').textContent=e.message;$('result').className='error'}
+ };$('run').click();
+}
+function tools(){
+ app.innerHTML=title('Electronics calculators','Use positive values in the units shown. Results assume ideal components.')+'<div class="grid">'+calculators.map(([name,labels,values,fn,unit,desc],i)=>'<article><h2>'+name+'</h2><p>'+desc+'</p>'+labels.map((l,k)=>'<label>'+l+'<input type="number" step="any" value="'+values[k]+'"></label>').join('')+'<output></output></article>').join('')+'</div>';
+ document.querySelectorAll('article').forEach((el,i)=>{
+  el.oninput=()=>{
+   const nums=Array.from(el.querySelectorAll('input'),n=>n.valueAsNumber);
+   const val=calculators[i][3](...nums);
+   el.querySelector('output').textContent=nums.every(n=>n>0)&&Number.isFinite(val)&&val>0?Number(val.toPrecision(7))+' '+calculators[i][4]:'Enter positive values within range.';
+  };el.oninput();
+ });
+}
+const lessons=[
+ ['Binary place value','Each bit represents a power of two. From right to left the weights are 1, 2, 4, 8. For example, 1010 is 8 + 2.','What is 1101 in decimal?',['11','13','14'],1,'8 + 4 + 0 + 1 = 13.'],
+ ['Logic gates','AND requires both inputs. OR accepts either or both. XOR accepts exactly one high input. Compare the final row of their truth tables.','Which gate outputs zero for 11 and one for 10?',['OR','AND','XOR'],2,'XOR rejects equal bits.'],
+ ['Universal gates','NAND is an inverted AND. Tie both inputs to the same signal and the AND passes that signal through before inversion.','What does NAND(A, A) implement?',['NOT A','A','Constant 1'],0,'A AND A equals A. Inverting it gives NOT A.'],
+ ['Binary addition','A half adder produces two bits. XOR gives the sum bit and AND gives the carry. Read the result as carry followed by sum.','What are carry and sum for 1 + 1?',['01','10','11'],1,'Two in binary is 10.'],
+ ['Data selection','A 2:1 multiplexer chooses input A when select S is 0 and B when S is 1. Its equation is (~S & A) | (S & B).','For A = 1, B = 0 and S = 1, what is Y?',['0','1'],0,'S enables B and masks A.'],
+ ['Clocked storage','An ideal rising-edge D flip-flop samples D at each rising clock edge. Between edges Q retains the sampled bit. Assume no reset.','D was 1 at the rising edge and falls to 0 before the next edge. What is Q now?',['0','1'],1,'Q holds the last sampled value until the next rising edge.']
+];
+let done=new Set(),saved=true;
+try{done=new Set(JSON.parse(localStorage.getItem('vlsi.completed')||'[]').filter(i=>Number.isInteger(i)&&lessons[i]))}catch{saved=false}
+function learn(){
+ app.innerHTML=title('Learn digital logic','Answer each question to record your progress.')+'<div class="grid">'+lessons.map(([name,body,q,opts],i)=>'<article><small id="tag'+i+'">'+(done.has(i)?'Completed':'Lesson '+(i+1))+'</small><h2>'+name+'</h2><p>'+body+'</p><strong>'+q+'</strong><div class="tabs">'+opts.map((o,j)=>'<button data-quiz="'+i+','+j+'">'+o+'</button>').join('')+'</div><output id="answer'+i+'"></output></article>').join('')+'</div>';
+ document.querySelectorAll('[data-quiz]').forEach(el=>el.onclick=()=>{
+  const [i,j]=el.dataset.quiz.split(',').map(Number),ok=lessons[i][4]===j;
+  $('answer'+i).textContent=ok?'Correct. '+lessons[i][5]:'Try again. Review the example above.';
+  if(ok){
+   done.add(i);$('tag'+i).textContent='Completed';
+   try{localStorage.setItem('vlsi.completed',JSON.stringify([...done]))}catch{saved=false}
+  }
+ });
+}
+function progress(){
+ app.innerHTML=title('My progress',saved?'Lesson results are stored in this browser only.':'Storage unavailable. Results last for this session.')+'<article class="panel"><h2>'+done.size+' of '+lessons.length+' lessons completed</h2><progress aria-label="Lessons completed" max="'+lessons.length+'" value="'+done.size+'"></progress>'+lessons.map(([name],i)=>'<span>'+(done.has(i)?'✓ ':'○ ')+name+'</span>').join('')+'<a href="#learn" class="btn primary">Open lessons</a></article>';
+}
+const projects=[
+ ['Half adder','half_adder','Add two bits and check that 1 + 1 produces carry = 1 and sum = 0.','input a, b, output sum, carry','assign sum = a ^ b;\n  assign carry = a & b;'],
+ ['2:1 multiplexer','mux2','Select one of two data inputs. Hold a and b at opposite levels and toggle s.','input a, b, s, output y','assign y = s ? b : a;'],
+ ['Full adder','full_adder','Include carry-in. Check all eight cases against the two-bit result of a + b + cin.','input a, b, cin, output sum, carry','assign sum = a ^ b ^ cin;\n  assign carry = (a & b) | ((a ^ b) & cin);']
+];
+function library(){
+ app.innerHTML=title('Project library','Download standalone Verilog modules for your HDL simulator.')+'<div class="grid">'+projects.map(([name,id,desc,ports,body])=>{
+  const source='// '+name+' — '+desc+'\nmodule '+id+'('+ports+');\n  '+body+'\nendmodule\n';
+  return '<article><small>Verilog</small><h2>'+name+'</h2><p>'+desc+'</p><pre>'+source.slice(source.indexOf('module '+id)).replaceAll('&','&amp;')+'</pre><a class="btn" download="'+id+'.v" href="data:text/plain;charset=utf-8,'+encodeURIComponent(source)+'">Download .v</a></article>';
+ }).join('')+'</div>';
+}
+function route(){
+ const key=location.hash.slice(1)||'lab';
+ const pages={lab,learn,verilog:playground,tools,projects:library,progress};
+ (Object.hasOwn(pages,key)?pages[key]:lab)();
+ document.title=app.querySelector('h1').textContent+' · VLSI Lab';
+ document.querySelectorAll('header a').forEach(link=>link.classList.toggle('active',link.hash==='#'+key));
+ window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);route();
+</script></body></html>
