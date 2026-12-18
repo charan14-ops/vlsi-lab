@@ -36,6 +36,8 @@ details{width:100%}summary{cursor:pointer;color:var(--cyan);padding:8px 0}
 @media(max-width:600px){nav{display:grid;grid-template-columns:repeat(3,1fr);gap:0 8px;text-align:center}nav a{padding:10px 0}.tabs button,.btn{min-height:42px}.switch{min-height:36px}.diagram{margin:24px auto}article{padding:17px}}
 @media(max-width:380px){.switch{min-height:31px}.btn{padding:10px}.brand{font-size:1rem}}
 .walk{display:grid;gap:14px;padding-bottom:10px}.walk p{font-size:.96rem}.steps{background:#0a1320;padding:10px;border-radius:8px;font: .87rem/1.7 Consolas,monospace}.steps .row{padding:6px 0;gap:5px}.steps .row+.row{border-top:1px solid var(--line)}.walk output{font-weight:600}.walk button{padding:9px 12px}article details[open] summary{font-weight:600}
+.dashboard{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;margin-top:26px;align-items:start}.dashboard article{gap:18px}.dashboard .btn{margin-top:0}.stack{display:grid;gap:20px;min-width:0}.wide{width:100%}.wide progress{flex:1;min-width:0}.item{padding:13px 0;border-top:1px solid var(--line)}.item small{font-size:.75rem}.bookmark{display:flex;align-items:center;gap:7px;width:auto;cursor:pointer;color:#c0d1e6;font-size:.92rem}.bookmark input{margin:0;width:19px;height:19px;accent-color:var(--cyan)}article[tabindex="-1"]{border-color:var(--cyan)}#restore{font-size:.9rem;padding:10px}#restore::file-selector-button{padding:6px;margin-right:8px}
+@media(max-width:780px){.dashboard{grid-template-columns:minmax(0,1fr)}.dashboard article{padding:17px}.item{gap:5px}.dashboard .btn{overflow-wrap:anywhere}}
 </style></head>
 <body><a class="skip" href="#app" onclick="document.getElementById('app').focus();return false">Skip to content</a>
 <header><div class="wrap"><a class="brand" href="#lab"><svg width="37" height="37" viewBox="0 0 40 40" fill="none" stroke="#54e6ff" stroke-width="2.5" stroke-linejoin="round"><rect x="6" y="6" width="28" height="28" rx="7"/><path d="M13 1v5m7-5v5m7-5v5M13 34v5m7-5v5m7-5v5M1 13h5m-5 7h5m-5 7h5m28-14h5m-5 7h5m-5 7h5M10 23h6v-9h8v9h6"/></svg><div>VLSI<span> Lab</span></div></a>
@@ -158,18 +160,65 @@ const lessons=[
 let done=new Set(),saved=true;
 try{done=new Set(JSON.parse(localStorage.getItem('vlsi.completed')||'[]').filter(i=>Number.isInteger(i)&&lessons[i]))}catch{saved=false}
 function learn(){
- app.innerHTML=title('Learn digital logic','Answer each question to record your progress.')+'<div class="grid">'+lessons.map(([name,body,q,opts],i)=>'<article><small id="tag'+i+'">'+(done.has(i)?'Completed':'Lesson '+(i+1))+'</small><h2>'+name+'</h2><p>'+body+'</p><strong>'+q+'</strong><div class="tabs">'+opts.map((o,j)=>'<button data-quiz="'+i+','+j+'">'+o+'</button>').join('')+'</div><output id="answer'+i+'"></output></article>').join('')+'</div>';
+ app.innerHTML=title('Learn digital logic','Answer each question to record your progress.')+'<p id="storageNotice" role="status" class="error"></p><div class="grid">'+lessons.map(([name,body,q,opts],i)=>'<article id="lesson-'+i+'"><small id="tag'+i+'">'+(done.has(i)?'Completed':'Lesson '+(i+1))+'</small><h2>'+name+'</h2><p>'+body+'</p><strong>'+q+'</strong><div class="tabs">'+opts.map((o,j)=>'<button data-quiz="'+i+','+j+'">'+o+'</button>').join('')+'</div><output id="answer'+i+'"></output></article>').join('')+'</div>';
  document.querySelectorAll('[data-quiz]').forEach(el=>el.onclick=()=>{
   const [i,j]=el.dataset.quiz.split(',').map(Number),ok=lessons[i][4]===j;
   $('answer'+i).textContent=ok?'Correct. '+lessons[i][5]:'Try again. Review the example above.';
   if(ok){
    done.add(i);$('tag'+i).textContent='Completed';
-   try{localStorage.setItem('vlsi.completed',JSON.stringify([...done]))}catch{saved=false}
+   saveProgress()
   }
  });
 }
+// Only catalog IDs enter storage. Import never renders text from a backup.
+const bookmarks=new Set();
+function validLesson(id){return Number.isInteger(id)&&id>=0&&id<lessons.length}
+function validProject(id){return projects.some(project=>project[1]===id)}
+function saveProgress(){
+ try{
+  localStorage.setItem('vlsi.completed',JSON.stringify([...done]));
+  localStorage.setItem('vlsi.bookmarks',JSON.stringify([...bookmarks]));
+  saved=true;
+ }catch{saved=false}
+ const notice=$('storageNotice');
+ if(notice)notice.textContent=saved?'':'Storage unavailable. Export a backup before leaving this page.';
+}
+function backup(){
+ return JSON.stringify({format:'vlsi-lab/1',lessons:[...done],projects:[...bookmarks]},null,2);
+}
+function readBackup(raw){
+ const data=JSON.parse(raw);
+ if(data?.format!=='vlsi-lab/1'||!Array.isArray(data.lessons)||!Array.isArray(data.projects)||
+    !data.lessons.every(validLesson)||!data.projects.every(validProject))throw Error('Unknown backup format');
+ return data;
+}
 function progress(){
- app.innerHTML=title('My progress',saved?'Lesson results are stored in this browser only.':'Storage unavailable. Results last for this session.')+'<article class="panel"><h2>'+done.size+' of '+lessons.length+' lessons completed</h2><progress aria-label="Lessons completed" max="'+lessons.length+'" value="'+done.size+'"></progress>'+lessons.map(([name],i)=>'<span>'+(done.has(i)?'✓ ':'○ ')+name+'</span>').join('')+'<a href="#learn" class="btn primary">Open lessons</a></article>';
+ const next=lessons.findIndex((_,i)=>!done.has(i));
+ const percent=Math.round(done.size/lessons.length*100);
+ const selected=projects.filter(([,id])=>bookmarks.has(id));
+ app.innerHTML=title('My progress','This dashboard uses this browser’s storage. Export a backup to move your progress to another device.')+
+ '<p id="storageNotice" role="status" class="error">'+(saved?'':'Storage unavailable. Back up before leaving.')+'</p>'+
+ '<div class="dashboard"><article><small>Learning path</small><h2>'+done.size+' of '+lessons.length+' lessons completed</h2>'+
+ '<div class="row wide"><progress aria-label="Lessons completed" max="'+lessons.length+'" value="'+done.size+'"></progress><b>'+percent+'%</b></div>'+
+ '<a class="btn primary" href="'+(next<0?'#projects':'#learn/'+next)+'">'+(next<0?'Practice with projects':'Continue · '+lessons[next][0])+'</a>'+
+ '<div class="wide">'+lessons.map(([name],i)=>'<a class="row item" href="#learn/'+i+'"><span>'+name+'</span><small>'+(done.has(i)?'✓ Done':'Review')+'</small></a>').join('')+'</div></article>'+
+ '<div class="stack"><article><small>Project library</small><h2>Saved projects ('+selected.length+')</h2>'+
+ (selected.length?'<div class="wide">'+selected.map(([name,id])=>'<a class="item row" href="#projects/'+id+'">'+name+'<b>Open</b></a>').join('')+'</div>':'<p>Choose “Save project” in the library to keep a circuit here for later.</p>')+
+ '<a class="btn" href="#projects">Browse projects</a></article>'+
+ '<article><small>Data</small><h2>Progress backup</h2><p>Import merges completed lessons and saved projects with your current progress.</p>'+
+ download('vlsi-progress.json',backup(),'Export backup')+
+ '<label>Import a backup<input id="restore" type="file" accept=".json,application/json"></label><output id="report"></output></article></div></div>';
+ $('restore').onchange=async event=>{
+  const input=event.target,file=input.files[0];
+  if(!file)return;
+  try{
+   if(file.size>16384)throw Error('Too large');
+   const data=readBackup(await file.text());
+   if(!input.isConnected)return;
+   data.lessons.forEach(i=>done.add(i));data.projects.forEach(id=>bookmarks.add(id));
+   saveProgress();progress();$('report').textContent='Backup merged.';
+  }catch{if(input.isConnected){$('report').textContent='Choose a valid VLSI Lab backup file (up to 16 KB).';input.value=''}}
+ };
 }
 const projects=[
  ['Half adder','half_adder','Add two bits and check that 1 + 1 produces carry = 1 and sum = 0.','input a, b, output sum, carry','assign sum = a ^ b;\n  assign carry = a & b;'],
@@ -258,20 +307,24 @@ function attachWalkthrough(project){
  refresh();
 }
 function library(){
- app.innerHTML=title('Project library','Open a walkthrough to trace the gates. Download the module and testbench to check every input in Icarus Verilog.')+'<div class="grid">'+projects.map(project=>{
+ app.innerHTML=title('Project library','Open a walkthrough to trace the gates. Download the module and testbench to check every input in Icarus Verilog.')+'<p id="storageNotice" role="status" class="error"></p><div class="grid">'+projects.map(project=>{
   const [name,id,desc]=project;
   const {source,bench,rows,headers}=artifacts(project);
   const head=headers.map(h=>'<th scope="col">'+h+'</th>').join('');
   const truth=rows.map(bits=>'<tr>'+Array.from(bits.join(''),v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
-  return '<article><small>Verilog</small><h2>'+name+'</h2><p>'+desc.replaceAll('<','&lt;')+'</p><details><summary>Trace the circuit</summary><div class="walk" id="trace-'+id+'"></div></details><pre>'+source.slice(source.indexOf('module '+id)).replaceAll('&','&amp;')+'</pre>'+
+  return '<article id="project-'+id+'"><div class="row wide"><small>Verilog</small><label class="bookmark"><input type="checkbox" data-save="'+id+'" '+(bookmarks.has(id)?'checked':'')+'> Save project</label></div><h2>'+name+'</h2><p>'+desc.replaceAll('<','&lt;')+'</p><details><summary>Trace the circuit</summary><div class="walk" id="trace-'+id+'"></div></details><pre>'+source.slice(source.indexOf('module '+id)).replaceAll('&','&amp;')+'</pre>'+
    '<details><summary>Expected outputs</summary><div style="overflow:auto"><table><thead><tr>'+head+'</tr></thead><tbody id="rows-'+id+'">'+truth+'</tbody></table></div></details>'+
    '<details><summary>Run the testbench</summary><p>Save both files together. Run these commands from their directory with Icarus Verilog installed.</p><pre>iverilog -g2012 -s tb -o '+id+'.vvp '+id+'.v '+id+'_tb.sv\nvvp '+id+'.vvp</pre><p>Expected result: PASS '+id+'</p></details>'+
    '<div class="tabs">'+download(id+'.v',source,'Module .v')+download(id+'_tb.sv',bench,'Testbench .sv')+'</div></article>';
  }).join('')+'</div>';
  projects.forEach(attachWalkthrough);
+ document.querySelectorAll('[data-save]').forEach(el=>el.onchange=()=>{
+  if(el.checked)bookmarks.add(el.dataset.save);else bookmarks.delete(el.dataset.save);
+  saveProgress();
+ });
 }
 function route(){
- const key=location.hash.slice(1)||'lab';
+ const [key,target]=(location.hash.slice(1)||'lab').split('/');
  const pages={lab,learn,verilog:playground,tools,projects:library,progress};
  (Object.hasOwn(pages,key)?pages[key]:lab)();
  document.title=app.querySelector('h1').textContent+' · VLSI Lab';
@@ -282,7 +335,15 @@ function route(){
  });
  if(location.hash)app.querySelector('h1').setAttribute('tabindex','-1');
  if(location.hash)app.querySelector('h1').focus({preventScroll:true});
- window.scrollTo(0,0);
+ const focus=key==='learn'&&/^\d+$/.test(target)?$('lesson-'+target):key==='projects'&&validProject(target)?$('project-'+target):null;
+ if(focus){
+  focus.tabIndex=-1;focus.focus({preventScroll:true});focus.scrollIntoView({block:'center'});
+  if(key==='projects')focus.querySelector('details').open=true;
+ }else window.scrollTo(0,0);
 }
+try{
+ const stored=JSON.parse(localStorage.getItem('vlsi.bookmarks')||'[]');
+ if(Array.isArray(stored))stored.filter(validProject).forEach(id=>bookmarks.add(id));
+}catch{saved=false}
 window.addEventListener('hashchange',route);route();
 </script></body></html>
