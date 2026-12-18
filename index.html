@@ -38,13 +38,24 @@ details{width:100%}summary{cursor:pointer;color:var(--cyan);padding:8px 0}
 .walk{display:grid;gap:14px;padding-bottom:10px}.walk p{font-size:.96rem}.steps{background:#0a1320;padding:10px;border-radius:8px;font: .87rem/1.7 Consolas,monospace}.steps .row{padding:6px 0;gap:5px}.steps .row+.row{border-top:1px solid var(--line)}.walk output{font-weight:600}.walk button{padding:9px 12px}article details[open] summary{font-weight:600}
 .dashboard{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;margin-top:26px;align-items:start}.dashboard article{gap:18px}.dashboard .btn{margin-top:0}.stack{display:grid;gap:20px;min-width:0}.wide{width:100%}.wide progress{flex:1;min-width:0}.item{padding:13px 0;border-top:1px solid var(--line)}.item small{font-size:.75rem}.bookmark{display:flex;align-items:center;gap:7px;width:auto;cursor:pointer;color:#c0d1e6;font-size:.92rem}.bookmark input{margin:0;width:19px;height:19px;accent-color:var(--cyan)}article[tabindex="-1"]{border-color:var(--cyan)}#restore{font-size:.9rem;padding:10px}#restore::file-selector-button{padding:6px;margin-right:8px}
 @media(max-width:780px){.dashboard{grid-template-columns:minmax(0,1fr)}.dashboard article{padding:17px}.item{gap:5px}.dashboard .btn{overflow-wrap:anywhere}}
+.studyGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;width:100%}.studyGrid>div{overflow:auto}.studyGrid pre{margin-top:10px}.study textarea{margin-top:8px}.printOnly{display:none}.studyGrid td,.studyGrid th{padding:5px}.study .note,#credit{overflow-wrap:anywhere;white-space:pre-wrap}
+@media(max-width:670px){.studyGrid{grid-template-columns:minmax(0,1fr)}}
+@media print{
+ @page{margin:14mm}
+ header,footer,.noPrint,.skip{display:none!important}.printOnly:not([hidden]){display:block}
+ body,article,pre,main,p,small,th,td{background:white!important;color:#111!important}
+ main{width:100%;padding:0}h1{font-size:24pt}#credit{margin-top:12px}
+ article.study{display:block;break-inside:avoid;border:0;border-top:2px solid #333;border-radius:0;padding:14px 0;overflow:visible}
+ .studyGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:12px 0}.studyGrid>div{overflow:visible}
+ pre,table,.study p{font-size:10pt}pre{padding:0;line-height:1.4}th,td{border-color:#aaa}
+}
 </style></head>
 <body><a class="skip" href="#app" onclick="document.getElementById('app').focus();return false">Skip to content</a>
 <header><div class="wrap"><a class="brand" href="#lab"><svg width="37" height="37" viewBox="0 0 40 40" fill="none" stroke="#54e6ff" stroke-width="2.5" stroke-linejoin="round"><rect x="6" y="6" width="28" height="28" rx="7"/><path d="M13 1v5m7-5v5m7-5v5M13 34v5m7-5v5m7-5v5M1 13h5m-5 7h5m-5 7h5m28-14h5m-5 7h5m-5 7h5M10 23h6v-9h8v9h6"/></svg><div>VLSI<span> Lab</span></div></a>
 <nav><a href="#lab">Simulator</a><a href="#learn">Learn</a><a href="#verilog">Verilog</a><a href="#tools">Calculators</a><a href="#projects">Projects</a></nav>
 <a class="btn" href="#progress">My progress</a></div></header>
 <main id="app" tabindex="-1"></main>
-<footer><span>VLSI Lab · Digital design playground</span><a href="https://github.com/charan14-ops/vlsi-lab">Source on GitHub</a></footer>
+<footer><span>VLSI Lab · Digital design playground</span><a href="#portfolio">Project portfolio</a><a href="https://github.com/charan14-ops/vlsi-lab">Source on GitHub</a></footer>
 <script>
 'use strict';
 // The simulator and Verilog exercises share a two-state, single-bit model.
@@ -204,7 +215,7 @@ function progress(){
  '<div class="wide">'+lessons.map(([name],i)=>'<a class="row item" href="#learn/'+i+'"><span>'+name+'</span><small>'+(done.has(i)?'✓ Done':'Review')+'</small></a>').join('')+'</div></article>'+
  '<div class="stack"><article><small>Project library</small><h2>Saved projects ('+selected.length+')</h2>'+
  (selected.length?'<div class="wide">'+selected.map(([name,id])=>'<a class="item row" href="#projects/'+id+'">'+name+'<b>Open</b></a>').join('')+'</div>':'<p>Choose “Save project” in the library to keep a circuit here for later.</p>')+
- '<a class="btn" href="#projects">Browse projects</a></article>'+
+ '<div class="tabs"><a class="btn" href="#projects">Browse projects</a><a class="btn" href="#portfolio">Build portfolio</a></div></article>'+
  '<article><small>Data</small><h2>Progress backup</h2><p>Import merges completed lessons and saved projects with your current progress.</p>'+
  download('vlsi-progress.json',backup(),'Export backup')+
  '<label>Import a backup<input id="restore" type="file" accept=".json,application/json"></label><output id="report"></output></article></div></div>';
@@ -323,9 +334,50 @@ function library(){
   saveProgress();
  });
 }
+// Portfolio notes stay on this device and are separate from the progress backup.
+function portfolio(){
+ const selected=projects.filter(([,id])=>bookmarks.has(id));
+ app.innerHTML=title('Project portfolio','Digital design studies · VLSI Lab')+
+ '<p class="noPrint">Choose saved projects in the library. Add your observations below, then use the print dialog to save a PDF. Drafts stay in this browser and are separate from progress backups.</p>'+
+ '<div class="tabs section noPrint"><a class="btn" href="#projects">Choose projects</a><a class="btn" href="#progress">My progress</a>'+
+ (selected.length?'<button class="primary" id="printPortfolio">Print or save PDF</button>':'')+'</div>'+
+ '<p id="draftState" class="noPrint" role="status"></p>'+
+ (selected.length?'<label class="noPrint">Display name (optional)<input id="author" maxlength="80" autocomplete="off" placeholder="Your name"></label><h2 id="credit" class="printOnly"></h2>':'<article><h2>No projects selected</h2><p>Use “Save project” on a circuit to add it to your portfolio.</p></article>')+
+ selected.map(project=>{
+  const [name,id,desc]=project,{source,headers,rows}=artifacts(project);
+  const head=headers.map(h=>'<th scope="col">'+h+'</th>').join('');
+  const tableBody=rows.map(pair=>'<tr>'+Array.from(pair.join(''),v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+  return '<article class="panel study"><small>Verilog study</small><h2>'+name+'</h2><p>'+desc.replaceAll('<','&lt;')+'</p>'+
+    '<div class="studyGrid"><div><h3>Reference module</h3><pre>'+source.slice(source.indexOf('module '+id)).replaceAll('&','&amp;')+'</pre></div>'+
+    '<div><h3>Expected outputs</h3><table><thead><tr>'+head+'</tr></thead><tbody>'+tableBody+'</tbody></table></div></div>'+
+    '<label class="noPrint">My observations · '+name+'<textarea rows="4" maxlength="1200" id="draft-'+id+'" placeholder="Which input did you change? What result did you expect and observe?"></textarea></label>'+
+    '<div class="printOnly"><h3>My observations</h3><p class="note" id="copy-'+id+'"></p></div>'+
+    '<a class="btn noPrint" href="#projects/'+id+'">Open walkthrough</a></article>';
+ }).join('');
+ if(!selected.length)return;
+ function bindDraft(input,copy){
+  const key='vlsi.draft.'+input.id;
+  function preview(){
+   copy.textContent=input.value.trim();
+   if(input.id!=='author')copy.parentElement.hidden=!copy.textContent;
+  }
+  try{input.value=(localStorage.getItem(key)||'').slice(0,input.maxLength)}catch{$('draftState').textContent='Draft storage unavailable.'}
+  preview();
+  input.oninput=()=>{
+   preview();
+   try{
+    if(input.value)localStorage.setItem(key,input.value);else localStorage.removeItem(key);
+    $('draftState').textContent='Draft saved in this browser.';
+   }catch{$('draftState').textContent='Unable to save. Print before leaving.'}
+  };
+ }
+ bindDraft($('author'),$('credit'));
+ selected.forEach(([,id])=>bindDraft($('draft-'+id),$('copy-'+id)));
+ $('printPortfolio').onclick=()=>window.print();
+}
 function route(){
  const [key,target]=(location.hash.slice(1)||'lab').split('/');
- const pages={lab,learn,verilog:playground,tools,projects:library,progress};
+ const pages={lab,learn,verilog:playground,tools,projects:library,progress,portfolio};
  (Object.hasOwn(pages,key)?pages[key]:lab)();
  document.title=app.querySelector('h1').textContent+' · VLSI Lab';
  document.querySelectorAll('header a').forEach(link=>{
