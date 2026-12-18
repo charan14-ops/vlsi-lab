@@ -5,7 +5,6 @@ import os
 from pathlib import Path
 import re
 import subprocess
-import sys
 
 from vcd2json import convert
 
@@ -34,6 +33,8 @@ def parse(text):
 
 
 def run(stage, args, timeout=120):
+    if args[0] == "verilator" and os.getenv("VERILATOR_EXE"):
+        args = [os.environ["VERILATOR_EXE"], *args[1:]]
     log = Path("build", stage + ".log")
     print("+", *args, flush=True)
     with log.open("w") as output:
@@ -61,6 +62,10 @@ def main(action):
     vcd = Path("build/window.vcd")
     stats = Path("build/stat.json")
     if action == "report":
+        # Never let a failed run upload an old proof file or a stale tool log.
+        for log in Path("build").glob("*.log"):
+            log.unlink()
+        stats.unlink(missing_ok=True)
         report.unlink(missing_ok=True)
     if action in ("wave", "report"):
         wave.unlink(missing_ok=True)
@@ -79,7 +84,7 @@ def main(action):
         if action != "sim":
             with vcd.open() as stream:
                 write(wave, convert(stream))
-    if action in ("cross", "report") and (action == "cross" or os.getenv("CROSS") == "1"):
+    if action == "cross" or (action == "report" and os.getenv("CROSS") == "1"):
         run("verilate", ["verilator", "--binary", "--timing", "-j", "2", "--top-module",
                          "tb", "--Mdir", "build/obj", *rtl, *tb], 300)
         other, totals = parse(run("cross", ["build/obj/Vtb"], 30))
@@ -93,7 +98,7 @@ def main(action):
         cells = design["num_cells_by_type"]
         if not cells or sum(cells.values()) != design["num_cells"]:
             raise ValueError("invalid synthesis results")
-        print(cells)
+        print(f"{sum(cells.values())} generic cells", cells)
     if action == "report":
         revision = os.getenv("GITHUB_SHA") or run("revision", ["git", "rev-parse", "HEAD"]).strip()
         versions = {tool: run(tool, [tool, arg]).splitlines()[0] for tool, arg in
@@ -103,6 +108,13 @@ def main(action):
                            verilator="pass" if os.getenv("CROSS") == "1" else "not_run",
                            yosys=dict(status="pass", cells=sum(cells.values()), byType=cells),
                            openlane=None))
+        if os.getenv("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8") as out:
+                out.write(f"### {top}\n\n")
+                out.write(f"{summary['pass']} checks passed, {summary['fail']} failed. ")
+                if os.getenv("CROSS") == "1":
+                    out.write("Icarus and Verilator agree on every check. ")
+                out.write(f"Yosys counted {sum(cells.values())} generic cells.\n\n")
 
 
 if __name__ == "__main__":

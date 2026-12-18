@@ -2,6 +2,35 @@
 
 [Engineering contracts](PLAN.md) · [Approved Instrument Bench design](SITE.md)
 
+## Run verification
+
+Start in this directory. On Ubuntu use the [workstation setup](PLAN.md) plus `sudo apt install g++` for Verilator simulation. Use Python 3.10 or newer. The [Actions workflow](../.github/workflows/rtl.yml) runs on relevant pushes to ip-library and main, and on pull requests that touch the library or workflow. It uses a read-only token. No secrets or local installation are needed for CI.
+
+```sh
+make verify                 # unit tests and all block reports
+CROSS=1 make verify         # Linux, also require both simulators to agree
+make -C blocks/pwm_timer wave
+gtkwave blocks/pwm_timer/build/window.vcd
+```
+
+On native Windows use GNU Make, Git, Python and an activated OSS CAD Suite. Set VERILATOR_ROOT to the suite's share/verilator directory and VERILATOR_EXE to its bin/verilator_bin.exe when the Perl wrapper is unavailable. Run `make verify` in the same terminal. The second simulator build runs on Linux CI.
+
+| Target | What it checks |
+|---|---|
+| unit | Wave conversion and malformed simulation summaries |
+| lint | Verilator --lint-only -Wall on synthesizable RTL |
+| sim | Icarus compilation and self-checking testbench |
+| cross | Linux Verilator compiled simulation with timing |
+| wave | Icarus simulation with a short VCD and website JSON |
+| synth | Yosys hierarchy, synth, check -assert and JSON cell counts |
+| report | Fresh lint, simulation, waveform and synthesis with versions and revision |
+
+In Actions open the regression job, then download the rtl artifact from the run summary within 14 days. Extract the ZIP to see the logs, window.vcd, stat.json, wave JSON and report JSON. Failed stages stop that block, retain diagnostic logs and withhold its success report. Review uncommitted local edits before relying on a local revision. Use CI artifacts for published evidence.
+
+### Adding a block
+
+Copy the [PWM/timer](blocks/pwm_timer/) layout. The folder name must match the top module. Put synthesizable .sv sources in rtl/ and a tb top in tb/. Include ../../tools/block.mk in the Makefile. Adapt synth.ys, write build/stat.json and have the testbench honor +wave, write build/window.vcd and emit the [required check markers](PLAN.md). All direct subdirectories of blocks/ enter the regression automatically.
+
 ## Twenty-day delivery plan
 
 18 December 2026 through 6 January 2027 inclusive, IST. These are targets. A merged design or a passing run requires separate evidence.

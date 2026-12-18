@@ -15,3 +15,7 @@ class ReportTests(unittest.TestCase):
                     "[PASS] one\nSUMMARY pass=1 fail=0\n[FAIL] late"):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 parse(bad)
+
+    def test_missing_check_label(self):
+        with self.assertRaises(ValueError):
+            parse("[PASS]\nSUMMARY pass=1 fail=0")
