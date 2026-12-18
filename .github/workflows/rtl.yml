@@ -1,0 +1,60 @@
+name: RTL verification
+on:
+  push:
+    branches: [ip-library, main]
+    paths: ['ip-library/**', '.github/workflows/rtl.yml']
+  pull_request:
+    paths: ['ip-library/**', '.github/workflows/rtl.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ip-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test waveform and verification tools
+        run: python3 -m unittest discover -s tools -v
+      - name: Install HDL tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends iverilog verilator yosys make g++
+          iverilog -V
+          verilator --version
+          yosys -V
+      - name: Lint, simulate twice, check traces and synthesize
+        env:
+          CROSS: '1'
+        run: |
+          set -euo pipefail
+          test -f blocks/pwm_timer/Makefile
+          failed=0
+          for block in blocks/*/; do
+            echo "::group::$block"
+            if ! make -C "$block" report; then
+              failed=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "$failed"
+      - name: Preserve logs and proof files
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rtl-${{ github.sha }}
+          retention-days: 14
+          if-no-files-found: error
+          path: |
+            ip-library/blocks/*/build/*.log
+            ip-library/blocks/*/build/*.vcd
+            ip-library/blocks/*/build/stat.json
+            ip-library/docs/blocks/*.report.json
+            ip-library/waves/*.json

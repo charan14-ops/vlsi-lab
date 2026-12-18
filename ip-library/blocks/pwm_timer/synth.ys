@@ -1,0 +1,5 @@
+read_verilog -sv rtl/pwm_timer.sv
+hierarchy -check -top pwm_timer
+synth -top pwm_timer
+check -assert
+tee -o build/stat.json stat -json
