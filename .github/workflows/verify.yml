@@ -1,0 +1,36 @@
+name: Verify digital designs
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'test.mjs', '.github/workflows/verify.yml']
+permissions:
+  contents: read
+jobs:
+  circuits:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node test.mjs
+      - run: sudo apt-get update -qq && sudo apt-get install -y iverilog
+      - name: Simulate every downloadable module
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const {execFileSync} = require('node:child_process');
+          const html = fs.readFileSync('index.html','utf8');
+          const code = html.slice(html.indexOf('const projects='), html.indexOf('function library()'));
+          const designs = vm.runInNewContext(code+'\nprojects.map(artifacts)', {}, {timeout:1000});
+          if (designs.length < 6) throw Error('Missing designs');
+          for (const {source,bench} of designs) {
+            fs.writeFileSync('design.v',source);
+            fs.writeFileSync('bench.sv',bench);
+            execFileSync('iverilog',['-g2012','-s','tb','-o','simulation','design.v','bench.sv'],{stdio:'inherit'});
+            const result=execFileSync('vvp',['simulation'],{encoding:'utf8',timeout:5000});
+            console.log(result);
+            if (!result.includes('PASS ')) throw Error('Missing pass marker');
+          }
+          NODE
