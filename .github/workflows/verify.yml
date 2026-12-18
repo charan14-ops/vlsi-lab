@@ -78,6 +78,7 @@ jobs:
                       const result=await card.locator('output').innerText();
                       assert.deepEqual(result.match(/[01]/g),expected);
                     }
+                    await cards.first().getByRole('checkbox').check();
                     console.log('Checked six interactive project cards at '+width);
                   }
                   if(tab==='Learn'){
@@ -85,7 +86,25 @@ jobs:
                     await page.reload();
                     await page.getByText('Completed',{exact:true}).waitFor();
                   }
-                  if(tab==='My progress')await page.getByText('1 of 8 lessons completed').waitFor();
+                  if(tab==='My progress'){
+                    await page.getByText('1 of 8 lessons completed').waitFor();
+                    await page.getByText('Saved projects (1)').waitFor();
+                    const upload=page.getByLabel('Import a backup');
+                    const importFile=data=>upload.setInputFiles({name:'progress.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
+                    await importFile({format:'vlsi-lab/1',lessons:[99],projects:[]});
+                    await page.getByText(/Choose a valid VLSI/).waitFor();
+                    await importFile({format:'vlsi-lab/1',lessons:[0,1],projects:['mux2']});
+                    await page.getByText('2 of 8 lessons completed').waitFor();
+                    await page.getByText('Saved projects (2)').waitFor();
+                    const backup=await page.getByText('Export backup').getAttribute('href');
+                    assert.deepEqual(JSON.parse(decodeURIComponent(backup.split(',')[1])).lessons,[0,1]);
+                    await page.getByText('Continue · Universal gates').click();
+                    await page.locator('#lesson-2').waitFor();
+                    await page.getByRole('link',{name:'My progress',exact:true}).click();
+                    await page.getByRole('link',{name:/Half adder/}).click();
+                    await page.locator('#project-half_adder details[open]').waitFor();
+                    console.log('PASS dashboard '+width);
+                  }
                   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),tab+' overflow at '+width);
                 }
                 assert.deepEqual(errors,[]);
