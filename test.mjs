@@ -9,4 +9,18 @@ for(const [expr,expected] of [['a ^ b','0110'],['~(a & b)','1110'],['a | b & 0',
 for(const bad of ['a; alert(1)','a b','(a','a && b','a |','2','a)']){let rejected=false;try{compile('assign y = '+bad+';')(0,0)}catch{rejected=true}expect(rejected,bad)}
 calculators.forEach(([, ,values,fn],i)=>expect(Math.abs(fn(...values)-[10/3,47,10,500][i])<1e-8,'calculator '+i));
 console.log('PASS: 28 gate vectors, 20 expression vectors, 7 invalid expressions, 4 calculators');`,{console});
-
+const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+const labs=html.slice(html.indexOf('const projects='),html.indexOf('function library()'));
+runInNewContext(source+labs+`
+let count=0;
+for(const project of projects){
+ const {headers,rows}=artifacts(project);
+ for(const [bits,want] of rows){
+  const inBits=Object.fromEntries([...bits].map((v,i)=>[headers[i],Number(v)]));
+  const values=traceSignals(project[1],inBits);
+  const got=headers.slice(bits.length).map(k=>values[k]).join('');
+  if(got!==want)throw Error(project[1]+' inputs '+bits+': '+got+' != '+want);
+  count++;
+ }
+}
+console.log('PASS: '+count+' input combinations across '+projects.length+' walkthroughs');`,{console});
