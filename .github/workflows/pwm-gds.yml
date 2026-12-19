@@ -6,7 +6,7 @@ on:
       - '.github/workflows/pwm-gds.yml'
       - 'ip-library/physical/pwm_timer/config.json'
       - 'ip-library/physical/pwm_timer/*.sdc'
-      - 'ip-library/physical/pwm_timer/run.sh'
+      - 'ip-library/physical/pwm_timer/*.sh'
       - 'ip-library/blocks/pwm_timer/rtl/**'
   workflow_dispatch:
 permissions:
@@ -21,7 +21,8 @@ jobs:
           persist-credentials: false
       - name: Run OpenLane 2.3.10 with its matching SKY130A PDK
         run: |
-          docker run --rm -v "$PWD/ip-library:/design" -w /design/physical/pwm_timer \
+          bash ip-library/physical/pwm_timer/fetch-pdk.sh "$RUNNER_TEMP/pdk"
+          docker run --rm -v "$RUNNER_TEMP/pdk:/pdk:ro" -e PWM_PDK_ROOT=/pdk -v "$PWD/ip-library:/design" -w /design/physical/pwm_timer \
             ghcr.io/efabless/openlane2@sha256:1c85892f7e745780c4c6bf634205f53761e34e1eab124b057889975cc5908000 \
             bash run.sh
       - name: Save layout and diagnosis
