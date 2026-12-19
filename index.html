@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/Nz1k5xEj0DFbiq1NFm2K2Z/oAT3D0E9OP1bqdy3fd4=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PXm8OOuIL0ZGKEIH7vMJdEyOk/xHQ1Bqp5nF1lQSehE=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>VLSI Lab · Digital logic simulator</title>
 <meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
 <style>
@@ -140,6 +140,12 @@ button:active,.btn:active{transform:scale(.98)}
 .destinations .card:nth-child(6){background:linear-gradient(115deg,#161b25,#142b39)}.card:nth-child(6) svg{color:#71d0ff}
 @media(max-width:850px){.workbench{grid-template-columns:minmax(0,1fr)}.bitrow{gap:4px;grid-template-columns:38px repeat(8,1fr)}}
 @media(max-width:560px){.workbench article,.adder{padding:14px}.kgrid{gap:4px;grid-template-columns:32px repeat(4,1fr);font-size:.85rem}.kgrid button{min-height:66px}.bitrow{gap:3px;grid-template-columns:27px repeat(8,1fr);font-size:.84rem}.bitrow button,.bit{font-size:1rem;border-radius:6px}.adder .row{margin-top:20px}}
+.adder .bitrow .column{padding:9px 0;min-width:0;font-size:1rem}
+.column[aria-pressed=true]{background:#c7b6ff;color:#17132e}
+.bitrow .selectedBit{outline:2px solid #c7b6ff;outline-offset:-2px;border-radius:5px}
+.adder .column:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+#traceInfo{border-left:3px solid #c7b6ff;padding:4px 14px;line-height:1.6;margin:18px 0}
+#traceInfo b{color:var(--mint)}
 </style></head>
 <body><a class="skip" href="#app" id="skip">Skip to content</a>
 <header><div class="wrap"><a class="brand" href="#lab" aria-label="VLSI Lab home"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="currentColor"/><path stroke="#092520" stroke-width="3" d="M5 21h7V11h7v14h6V15h6"/></svg>VLSI Lab</a>
@@ -227,6 +233,16 @@ function simplifyMap(cells){
 function mapModule(groups){
  const sum=groups.map(g=>g.terms.length?'('+g.terms.join(' & ')+')':"1'b1").join(' | ')||"1'b0";
  return 'module kmap(input A, B, C, output Y);\n  assign Y = '+sum+';\nendmodule\n';
+}
+// Trace one full adder per column, starting at the least significant bit.
+function carryTrace(left,right){
+ let carry=0;
+ return Array.from({length:8},(_,bit)=>{
+  const a=(left>>bit)&1,b=(right>>bit)&1,input=carry;
+  const partial=a^b;
+  carry=(a&b)|(partial&input);
+  return {a,b,input,sum:partial^input,output:carry};
+ });
 }
 function addByte(left,right){
  const total=left+right, result=total&255;
@@ -846,19 +862,32 @@ function kmap(){
  render();
 }
 function byteLab(){
- let left=127,right=1;
+ let left=127,right=1,selected=0;
  const cases=[['127 + 1',127,1],['255 + 1',255,1],['−128 + (−1)',128,255],['Clear',0,0]];
  const names=['A','B','Sum'];
  app.innerHTML=title('8-bit adder','Toggle the input bits to compare unsigned addition with signed two’s complement addition.')+
  '<section class="panel adder"><div class="tabs">'+cases.map(([label],i)=>'<button data-sum="'+i+'">'+label+'</button>').join('')+'</div>'+
- '<div class="bitrow"><span>Bit</span>'+[7,6,5,4,3,2,1,0].map(n=>'<span>'+n+'</span>').join('')+'</div>'+
+ '<b>Follow the carry</b><p>Select a bit number to inspect its full adder. Start at bit 0 on the right and follow the carry left.</p>'+
+ '<div class="bitrow"><span>Bit</span>'+[7,6,5,4,3,2,1,0].map(n=>'<button class="column" data-stage="'+n+'" aria-label="Inspect bit '+n+'">'+n+'</button>').join('')+'</div>'+
+ '<div class="bitrow"><span>In</span>'+'<span class="carryIn"></span>'.repeat(8)+'</div>'+
  names.map((name,row)=>'<div class="bitrow"><b>'+name+'</b>'+Array.from({length:8},(_,i)=>row===2?'<span class="bit"></span>':'<button data-bitrow="'+row+'" data-place="'+(7-i)+'"></button>').join('')+'</div>').join('')+
+ '<div id="traceInfo" role="status"></div>'+
  '<div class="row"><p>Bit 7 is the sign bit when read as signed.</p><button id="swap">Swap A and B</button></div></section>'+
  '<div class="grid" aria-live="polite"><article><small>Unsigned · 0 to 255</small><h2 id="unsignedSum"></h2><b id="carryFlag"></b><p id="carryReason"></p></article>'+
  '<article><small>Signed · −128 to 127</small><h2 id="signedSum"></h2><b id="overflowFlag"></b><p id="overflowReason"></p></article></div>'+
  '<div class="section row"><a class="btn" href="#projects/full_adder">Trace a full adder</a><a class="btn" href="#learn/3">Review binary addition</a></div>';
  function paint(){
   const {carry,overflow,result}=addByte(left,right);
+  const stages=carryTrace(left,right),stage=stages[selected];
+  app.querySelectorAll('[data-stage]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.stage)===selected)));
+  app.querySelectorAll('.carryIn').forEach((el,i)=>el.textContent=stages[7-i].input);
+  app.querySelectorAll('.bitrow').forEach(row=>{
+   Array.from(row.children).forEach((el,i)=>el.classList.toggle('selectedBit',i===8-selected&&!el.classList.contains('column')));
+  });
+  const note=selected===7
+   ? 'The final carry is '+stage.output+'. Signed overflow = carry in XOR carry out = '+stage.input+' XOR '+stage.output+' = '+overflow+'.'
+   : 'Bit '+(selected+1)+' receives '+stage.output+' as its carry in.';
+  $('traceInfo').innerHTML='<b>Bit '+selected+' · Sum '+stage.sum+' · Carry out '+stage.output+'</b><br>A ('+stage.a+') + B ('+stage.b+') + carry in ('+stage.input+') = '+(stage.a+stage.b+stage.input)+'. '+note;
   app.querySelectorAll('[data-place]').forEach(el=>{
    const row=Number(el.dataset.bitrow),n=Number(el.dataset.place),bit=(row?right:left)>>n&1;
    el.textContent=bit;el.setAttribute('aria-pressed',String(!!bit));
@@ -880,6 +909,7 @@ function byteLab(){
   if(el.dataset.bitrow==='0')left^=weight;else right^=weight;
   paint();
  });
+ app.querySelectorAll('[data-stage]').forEach(el=>el.onclick=()=>{selected=Number(el.dataset.stage);paint()});
  app.querySelectorAll('[data-sum]').forEach(el=>el.onclick=()=>{[,left,right]=cases[el.dataset.sum];paint()});
  $('swap').onclick=()=>{[left,right]=[right,left];paint()};paint();
 }

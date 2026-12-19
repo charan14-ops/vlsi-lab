@@ -96,7 +96,12 @@ jobs:
                 await local.getByRole('link',{name:'Simulator',exact:true}).click();
                 await local.getByRole('link',{name:'8-bit adder',exact:true}).click();
                 await local.getByText('Signed overflow = 1',{exact:true}).waitFor();
+                const trace=local.locator('#traceInfo');
+                assert.match(await trace.innerText(),/Bit 0 · Sum 0 · Carry out 1/);
+                await press('Inspect bit 7');
+                assert.match(await trace.innerText(),/1 XOR 0 = 1/);
                 await press('255 + 1');
+                assert.match(await trace.innerText(),/1 XOR 1 = 0/);
                 await local.getByText('Carry out = 1',{exact:true}).waitFor();
                 await local.getByText('Signed overflow = 0',{exact:true}).waitFor();
                 await press('A bit 7, value 1');

@@ -91,7 +91,14 @@ for(let n=0;n<6561;n++){
  if((possible&ones)!==ones||(possible&zeroes)||cost!==minimum)throw Error('Map '+n);
 }
 for(let x=0;x<256;x++)for(let y=0;y<256;y++){
+ const stages=carryTrace(x,y);
+ for(let n=0;n<8;n++){
+  const s=stages[n],weight=1<<n;
+  const input=Number(x%weight+y%weight>=weight);
+  if(s.input!==input||s.sum!==((x+y)>>n&1)||s.output!==Number(x%(2*weight)+y%(2*weight)>=2*weight))throw Error('Carry trace '+x+' '+y+' bit '+n);
+ }
  const {result,carry,overflow}=addByte(x,y),signed=signedByte(x)+signedByte(y);
+ if((stages[7].input^stages[7].output)!==overflow)throw Error('Sign bit carries');
  if(result!==(x+y)%256||carry!==Number(x+y>255)||overflow!==Number(signed>127||signed< -128))throw Error('Adder '+x+' '+y);
 }
-console.log('PASS: all 6561 ternary maps and 65536 byte pairs');`,{console});
+console.log('PASS: 524288 full adder stages, all 6561 ternary maps and 65536 byte pairs');`,{console});

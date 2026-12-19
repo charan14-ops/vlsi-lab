@@ -7,7 +7,7 @@ Explore seven gates with live inputs and truth tables. Practice binary arithmeti
 ## Interactive experiments
 
 - [Karnaugh map](https://charan14-ops.github.io/vlsi-lab/#kmap) cycles each cell through 0, 1 and X. X means either output is acceptable. Select a term to see its group. The three-input solver minimizes product terms first and total literals second. Other equally short solutions may exist. Download the design as Verilog.
-- [8-bit adder](https://charan14-ops.github.io/vlsi-lab/#adder) adds two bytes with no carry-in. Compare 127 + 1 with 255 + 1. The first overflows signed two’s complement and the second sets unsigned carry.
+- [8-bit adder](https://charan14-ops.github.io/vlsi-lab/#adder) adds two bytes with no carry-in. Compare 127 + 1 with 255 + 1. Choose bit 0 and follow the **In** row toward bit 7. Each column sends its carry to the next column. Select bit 7 to see why the two examples differ. The XOR of the carries into and out of the sign bit detects signed overflow. The first example overflows signed two’s complement and the second sets unsigned carry.
 
 ## Maintaining the page
 
