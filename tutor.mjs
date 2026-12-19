@@ -20,9 +20,20 @@ self.onmessage=async({data:{question,context}})=>{
    });
   }
   postMessage({status:'Generating on this device…'});
-  const [answer]=await generator('question: '+question+' context: '+context,{
-   max_new_tokens:64,do_sample:false,no_repeat_ngram_size:4
-  });
-  postMessage({answer:answer.generated_text.trim()});
+  // Try different instruction formats before falling back to an excerpt.
+  // Reject echoes of the question and require a verbatim span in the evidence.
+  for(const prompt of [
+   context+'\n\nBased on the paragraph above, '+question,
+   'Read the text and answer the question.\n'+context+'\nQuestion: '+question+'\nAnswer:',
+   'question: '+question+' context: '+context
+  ]){
+   const [result]=await generator(prompt,{max_new_tokens:64,do_sample:false,no_repeat_ngram_size:4});
+   const answer=result.generated_text.trim();
+   const span=answer.toLowerCase().replace(/[.!?]+$/,'');
+   if(span.length>=4&&!question.toLowerCase().includes(span)&&context.toLowerCase().includes(span)){
+    postMessage({answer});return;
+   }
+  }
+  postMessage({unsupported:true});
  }catch{postMessage({error:true})}
 };

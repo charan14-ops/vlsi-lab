@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hjBzTAG4cIONBae6NnUF8FZ8JprlHVfJ+N6Oi4ATRB0=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; worker-src 'self'; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/rZ/zs+56oqJgYXpmk2crbniRgWMujr5RUiW179Icws=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; worker-src 'self'; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>VLSI Lab · Digital logic simulator</title>
 <meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
 <style>
@@ -1071,12 +1071,12 @@ function setupTutor(){
    worker.onmessage=({data})=>{
     if(active!==run)return;
     if(data.status){label.textContent=data.status;return}
-    if(!data.answer){failed();return}
+    if(!data.answer&&!data.unsupported){failed();return}
     clearTimeout(timer);
     // This small model can invent facts. Show only a supported span, with
     // its surrounding sentence, or visibly fall back to the retrieved text.
-    const span=data.answer.trim().replace(/[.!?]+$/,'').toLowerCase();
-    const support=span.length>=4&&refs.find(ref=>ref.text.toLowerCase().includes(span));
+    const span=(data.answer||'').trim().replace(/[.!?]+$/,'').toLowerCase();
+    const support=span.length>=4&&!question.toLowerCase().includes(span)&&refs.find(ref=>ref.text.toLowerCase().includes(span));
     if(support){
      const sentence=support.text.split(/(?<=[.!?])\s+/).find(s=>s.toLowerCase().includes(span))||support.text;
      label.textContent='AI answer · '+support.name;
