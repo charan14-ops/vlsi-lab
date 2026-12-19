@@ -1,0 +1,252 @@
+{
+  "id": "spi",
+  "fixture": false,
+  "revision": "6d657993bc395424c37986824195e29e160d506b",
+  "versions": {
+    "iverilog": "Icarus Verilog version 12.0 (stable) ()",
+    "verilator": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+    "yosys": "Yosys 0.33 (git sha1 2584903a060)"
+  },
+  "tests": [
+    {
+      "name": "reset polarity and output disable",
+      "status": "pass"
+    },
+    {
+      "name": "A5 and 3C all four modes",
+      "status": "pass"
+    },
+    {
+      "name": "zeros versus ones",
+      "status": "pass"
+    },
+    {
+      "name": "first and last bits",
+      "status": "pass"
+    },
+    {
+      "name": "early deselect cancels slave",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 0",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 1",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 2",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 3",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 4",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 5",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 6",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 7",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 8",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 9",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 10",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 11",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 12",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 13",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 14",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 15",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 16",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 17",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 18",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 19",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 20",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 21",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 22",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 23",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 24",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 25",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 26",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 27",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 28",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 29",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 30",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 31",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 32",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 33",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 34",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 35",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 36",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 37",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 38",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 39",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 40",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 41",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 42",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 43",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 44",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 45",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 46",
+      "status": "pass"
+    },
+    {
+      "name": "random full duplex 47",
+      "status": "pass"
+    }
+  ],
+  "summary": {
+    "pass": 53,
+    "fail": 0
+  },
+  "lint": "pass",
+  "verilator": "pass",
+  "yosys": {
+    "status": "pass",
+    "cells": 322,
+    "byType": {
+      "$_ANDNOT_": 80,
+      "$_AND_": 3,
+      "$_DFFE_PN0P_": 60,
+      "$_DFFE_PN1P_": 1,
+      "$_DFF_PN0_": 9,
+      "$_DFF_PN1_": 2,
+      "$_MUX_": 17,
+      "$_NAND_": 15,
+      "$_NOR_": 7,
+      "$_NOT_": 15,
+      "$_ORNOT_": 19,
+      "$_OR_": 81,
+      "$_XNOR_": 4,
+      "$_XOR_": 9
+    }
+  },
+  "openlane": null,
+  "rtlRun": "https://github.com/charan14-ops/vlsi-lab/actions/runs/50497509077"
+}

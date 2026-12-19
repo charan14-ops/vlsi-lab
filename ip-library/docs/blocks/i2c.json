@@ -1,0 +1,115 @@
+{
+  "id": "i2c",
+  "title": "I²C master",
+  "summary": "Read or write one byte on an open-drain bus.",
+  "difficulty": "advanced",
+  "problem": "A controller needs to communicate with an addressed device over two shared wires. This master waits for the observed clock to rise and reports a missing acknowledgment.",
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": 1,
+      "description": "System clock"
+    },
+    {
+      "name": "rst_n",
+      "direction": "input",
+      "width": 1,
+      "description": "Active-low reset"
+    },
+    {
+      "name": "start",
+      "direction": "input",
+      "width": 1,
+      "description": "Pulse for one idle clock to launch"
+    },
+    {
+      "name": "read",
+      "direction": "input",
+      "width": 1,
+      "description": "High for a read, low for a write"
+    },
+    {
+      "name": "addr",
+      "direction": "input",
+      "width": 7,
+      "description": "Seven-bit target address"
+    },
+    {
+      "name": "wdata",
+      "direction": "input",
+      "width": 8,
+      "description": "Byte to write"
+    },
+    {
+      "name": "scl_i",
+      "direction": "input",
+      "width": 1,
+      "description": "Observed SCL pad level"
+    },
+    {
+      "name": "sda_i",
+      "direction": "input",
+      "width": 1,
+      "description": "Observed SDA pad level"
+    },
+    {
+      "name": "scl_low",
+      "direction": "output",
+      "width": 1,
+      "description": "Drive SCL low when high"
+    },
+    {
+      "name": "sda_low",
+      "direction": "output",
+      "width": 1,
+      "description": "Drive SDA low when high"
+    },
+    {
+      "name": "busy",
+      "direction": "output",
+      "width": 1,
+      "description": "Request active including waits"
+    },
+    {
+      "name": "done",
+      "direction": "output",
+      "width": 1,
+      "description": "One-cycle completion after STOP"
+    },
+    {
+      "name": "nack",
+      "direction": "output",
+      "width": 1,
+      "description": "Target rejected address or data"
+    },
+    {
+      "name": "rdata",
+      "direction": "output",
+      "width": 8,
+      "description": "Last successful read"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "DIV",
+      "default": 125,
+      "meaning": "Clocks per nominal quarter bit, at least 4"
+    }
+  ],
+  "keyIdeas": [
+    "Address and direction occupy the first byte",
+    "A low ninth bit acknowledges a byte",
+    "The controller ends a one-byte read with a deliberate NACK",
+    "Observe the actual clock line for clock stretching"
+  ],
+  "commonMistakes": [
+    "Driving a shared line high",
+    "Shifting an eight-bit address into the seven-bit port",
+    "Treating the final read NACK as a target failure"
+  ],
+  "related": [
+    "spi",
+    "uart"
+  ]
+}

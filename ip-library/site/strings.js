@@ -1,5 +1,5 @@
 export const t = {
- brand:'VLSI Lab', nav:'Blocks', pack:'Get the pack', theme:'Switch color theme', title:'Explore digital design', accent:'one signal at a time.',
+ ask:'Ask Lab',brand:'VLSI Lab', nav:'Blocks', pack:'Get the pack', theme:'Switch color theme', title:'Explore digital design', accent:'one signal at a time.',
  pitch:'Try a block, trace its signals and check the results against real Verilog simulations.',
  browse:'Browse blocks', sample:'Explore PWM', library:'IP library', count:'09 blocks', search:'Find a block', clear:'Clear search',
  status:'RTL capture', scope:'PWM / Timer', time:'10 ns/div', traces:['Clock','PWM','Tick'], waveAlt:'Two PWM periods at half duty, with a tick after every four clock cycles.',
@@ -27,3 +27,44 @@ export const catalog = [
  ['alu_rf','ALU + Registers','Arithmetic and logic operations','32-bit operands','16 registers','Status flags','register file opcode overflow carry'],
  ['soc','Tiny SoC','Peripherals on a shared bus','APB-style bus','UART + GPIO','Timer interrupt','psel penable pwrite paddr']
 ].map(([id,title,summary,fact,second,third,terms],i)=>({id,title,summary,fact,second,third,terms,index:i}))
+
+
+export const waveText={
+  zoomIn:'Zoom in',zoomOut:'Zoom out',fit:'Fit',pin:'Pin',unpin:'Unpin',radix:'Number format',jump:'Time or cycle',go:'Go',example:'20 ns or #3',
+  help:'Click to pin, drag to pan or scrub with touch. Use ← → for clock edges, + / − to zoom, Home / End for limits. Jump by ns or cycle, starting at #1.',
+  description:'Captured signal transitions',badTime:'Enter a time inside the capture or a valid cycle such as #1.',
+  start:'Start',end:'End',label:'Signal inspector',stepBack:'Previous edge',stepNext:'Next edge',diagram:'Signal path',inside:'Internal',inputs:'Inputs',outputs:'Outputs',select:'Select a trace in Signals to highlight its path.',focus:'Selected signal',clock:'Clock',clear:'Clear',legend:'Hatching means unknown (x). A dotted midline means high impedance (z).',
+  labels:{pwm_timer:'Half-duty PWM with a four-cycle period and rollover ticks.',uart:'Loopback of byte 0x41, least significant bit first.',spi:'Mode 0 exchange. The master sends 0xA5 and the slave sends 0x3C.',i2c:'Write 0xA5 to address 0x50. Both bytes receive an ACK.',async_fifo:'Filling a 16-word queue, rejecting extra writes and reading it back.'}
+}
+
+
+export const tutorText={
+ title:'Lab assistant',description:'Answers from the lab notes and measured results. Questions stay in this browser.',
+ placeholder:'Ask about a signal or a block…',send:'Send',clear:'Clear chat',evidence:'Source',busy:'Looking through the lab…',
+ welcome:'What would you like to explore?',local:'Local Q&A',native:'On-device AI',expand:'Explain with AI',thinking:'Explaining…',unavailable:'On-device generation is unavailable here. The project answer is still shown.',
+ unknown:'I couldn’t find that in the lab. Ask about one of the verified blocks, a port, or a test result.',
+ general:['SPI vs I²C','Why Gray code?','How many tests passed?'],
+ suggestions:{spi:['How does SPI mode 3 work?','What is MISO?'],i2c:['What is clock stretching?','Why NACK a read?'],uart:['What is parity?','What causes overrun?'],async_fifo:['Why Gray code?','Why do flags lag?'],pwm_timer:['What is duty cycle?','What is setup slack?']},
+ prompt:'Explain the given lab answer to a beginner in two short sentences. Only use the supplied evidence. Do not invent measurements or add instructions.',
+ passed:'checks passed per simulator',cells:'generic Yosys cells',both:'Icarus and Verilator',measured:'Verification',source:'Lab repository',tests:'checks across',blocks:'verified blocks',noData:'No verified results are available for this planned block yet.'
+}
+export const lessons=[
+ ['spi','spi vs i2c compare difference between interfaces which bus','SPI uses a select line and separate data paths to exchange bits simultaneously. I²C shares two open-drain lines, sends an address and uses a ninth clock for acknowledgment.'],
+ ['spi','spi mode modes cpol cpha polarity phase sampling edges clock','CPOL sets idle SCLK. CPHA 0 samples the first edge of each bit, CPHA 1 the second. Modes 0, 1, 2 and 3 use CPOL/CPHA 00, 01, 10 and 11 respectively. Modes 0 and 3 sample rising edges.'],
+ ['spi','miso mosi output enable high impedance select cs_n','MOSI carries master data to the slave. MISO carries the reply. Gate the slave’s MISO pad with miso_oe so a deselected device releases the shared wire.'],
+ ['spi','spi speed frequency clock divider div sclk','SCLK frequency is the system clock divided by twice DIV. With DIV 4 the master uses eight system clocks per bit. The slave needs at least that many to synchronize incoming signals.'],
+ ['i2c','i2c clock stretching stretch scl wait stalled','The controller releases SCL and reads the pin back. A target can hold it low to pause the transfer. The controller waits for a synchronized high level before continuing.'],
+ ['i2c','i2c ack nack acknowledge ninth bit read final','The receiver pulls SDA low on the ninth clock for ACK. This master intentionally leaves SDA high after the last read byte. A missing target ACK on an address or write instead raises nack.'],
+ ['i2c','i2c open drain pullups pull up resistors sda scl','A low-enable output pulls a wire to zero. Otherwise the pad is high impedance and a pull-up returns it to one. A participant holding the wire low therefore wins.'],
+ ['i2c','i2c start stop bus condition address','START is SDA falling while SCL is high. The first byte holds seven address bits followed by the direction bit. STOP is SDA rising while SCL is high.'],
+ ['async_fifo','async fifo pointers gray code cdc binary why','Adjacent Gray pointers differ in one bit, so a crossing does not expose several changing binary bits together. Register them before the crossing and constrain routing skew. Simulation cannot prove metastability safety.'],
+ ['async_fifo','fifo full empty flags lag delay synchronizer','A remote pointer crosses two synchronizer stages before the receiving side registers its flag. This can briefly delay permission to read or write even after the other side has moved.'],
+ ['async_fifo','cdc metastability synchronizer two flops','An input changing near a clock edge may leave the first flop unsettled. A second flop gives it more time to settle. This reduces risk but cannot eliminate it.'],
+ ['uart','uart parity odd even error corrupt','Even parity makes the total number of ones even. Odd parity makes it odd. A single inverted bit changes parity, but two inverted bits can go undetected.'],
+ ['uart','uart baud divider bit period frequency speed','Round CLK_HZ divided by BAUD to the nearest integer. At 50 MHz and 115200 baud the result is 434 clocks per bit. The accelerated capture uses 16 clocks per bit.'],
+ ['uart','uart frame framing stop overrun overflow','A low stop sample sets frame_error on that byte. Overrun means another byte arrived while the receive queue was full and no simultaneous read made space.'],
+ ['pwm_timer','pwm duty cycle brightness period timer','Duty is the number of high clocks in each period. For period 4 and duty 2 the output is high for 50% of the time. A zero period stops the timer after the active period.'],
+ ['pwm_timer','setup hold slack timing openlane frequency','Setup measures arrival before a clock edge. Hold measures stability after it. The 50 MHz PWM layout achieved +7.782 ns worst setup and +0.114 ns worst hold slack.'],
+ ['pwm_timer','gds layout sky130 drc lvs area physical design','DRC checks layout rules. LVS checks extracted connectivity against the circuit. Both DRC engines and LVS reported zero errors for PWM on SKY130A. The instance area was 3,799.89 µm².'],
+ ['pwm_timer','viewer wave waveform cursor zoom marker jump keyboard','Open Signals. Select a trace to highlight it, click to pin a time, then use the arrow keys to step through edges. Enter #3 to jump to the third rising edge.']
+]

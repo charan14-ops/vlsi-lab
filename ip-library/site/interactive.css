@@ -1,0 +1,90 @@
+@keyframes panel-in{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:translateX(0)}}
+@keyframes appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){
+ html{scroll-behavior:smooth}
+ dialog[open]{animation:panel-in .21s ease-out}
+ .reveal,.turn,details[open]>:not(summary){animation:appear .18s ease-out}
+ button,.actions a,summary,.tile,.screen{transition:transform .16s ease-out,opacity .16s ease-out}
+ button:active,.actions a:active,.tile:active,.screen:active{transform:scale(.965)}
+ button:hover,.actions a:hover{opacity:.85}
+}
+.ask{background:var(--accent);color:var(--on);border-radius:24px;gap:8px;padding-inline:15px}
+.floating{position:fixed;right:22px;bottom:max(22px,env(safe-area-inset-bottom));z-index:4;box-shadow:0 4px 16px #001b2233;min-height:50px}
+.inline{margin-left:auto}
+#tutor{width:min(424px,100%);padding:18px 20px max(16px,env(safe-area-inset-bottom));overflow:hidden}
+#tutor[open]{display:flex;flex-direction:column}
+#tutor .bar{gap:4px;margin:0 0 12px}
+#tutor h2{font-size:22px;margin-right:auto}
+#tutor .bar button{min-width:44px;padding:0 5px}
+#tutor .dismiss{font-size:27px}
+#tutor .intro{background:var(--sub);border-radius:12px;padding:14px}
+#tutor .intro strong{color:var(--accent)}
+#tutor .intro p{font-size:14px;margin:4px 0 0}
+.conversation{overflow:auto;flex:1;min-height:75px;padding-block:16px;overscroll-behavior:contain}
+.turn{margin-bottom:12px;width:fit-content;max-width:93%;padding:12px 16px;overflow-wrap:anywhere;border-radius:16px 16px 16px 3px;background:var(--bg);border:1px solid var(--line)}
+.mine{margin-left:auto;background:var(--accent);color:var(--on);border-radius:16px 16px 3px 16px}
+.turn a,.turn button{font-size:14px}
+.prompts{display:flex;gap:7px;flex-wrap:wrap;padding:10px 0}
+.prompts button{font-size:14px;border:1px solid var(--line);border-radius:14px;text-align:left}
+#tutor form,.jump{display:flex;gap:7px}
+#tutor input,.jump input,.jump select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:0 10px;font:inherit;min-height:44px;min-width:0}
+#tutor input,.jump input{flex:1}
+#tutor form button,.jump button{background:var(--accent);color:var(--on);border-radius:9px}
+.board{border-radius:14px;background:#081e2b;color:#d9f1f3;padding:12px 12px 10px}
+.instrument,.axis,.tools{display:flex;align-items:center;justify-content:space-between}
+.instrument{padding-bottom:12px;border-bottom:1px solid #2c4b59;font-size:14px}
+.instrument strong{text-transform:uppercase;letter-spacing:.09em;font-size:12px}
+.instrument output,.axis,.bubble,.keys button,.plot text{font:13px var(--mono)}
+.instrument output{color:#7ae5ce}
+.plotrow{display:flex;padding-top:26px}
+.keys{width:92px;flex:none}
+.keys button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;height:48px;min-height:48px;width:100%;border:0;border-radius:4px;gap:2px;padding:0 3px;background:none;color:#c2d7df}
+.keys code{font:12px var(--mono);color:#7ae5ce;max-width:100%;overflow-wrap:anywhere}
+.keys button[aria-pressed=true]{background:#1a4652;box-shadow:inset 2px 0 #7ae5ce;padding-left:6px;text-decoration:underline}
+.plot{position:relative;flex:1;min-width:0;cursor:crosshair;touch-action:pan-y;user-select:none}
+.plot svg{display:block;width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+.plot text{font-size:12px}
+.board :focus-visible{outline:2px solid #fff;outline-offset:1px}
+.cursor{pointer-events:none;position:absolute;top:0;bottom:0;width:1px;background:#f9fcff}
+.bubble{position:absolute;top:-22px;transform:translateX(-50%);white-space:nowrap;color:#081e2b;background:#b8faed;border-radius:4px;padding:2px 4px;font-size:11px;pointer-events:none}
+.axis{margin:6px 0 14px 92px;color:#b9cdd9;font-size:11px}
+.tools{gap:5px}
+.tools button{background:#183642;border:1px solid #365867;padding:0;min-width:44px;flex:1;color:#e5ffff;font-size:18px}
+.tools button:last-child,.tools button:nth-child(3){font-size:14px}
+.tools button[aria-pressed=true]{background:#78ecda;color:#081e2b}
+.jump{margin:12px 0}
+.feedback{color:var(--accent)}
+#instructions{font-size:14px}
+.values div{max-height:290px;overflow:auto;max-width:100%}
+.values table{white-space:nowrap;font:13px var(--mono)}
+.values thead{position:sticky;top:0;background:var(--sub)}
+.viewer{min-width:0}
+#content{overflow-wrap:anywhere}
+.diagram{display:flex;align-items:center;gap:5px;font-size:13px;margin:12px 0}
+.diagram>div{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px}
+.diagram b,.diagram code,.diagram mark{display:block;margin:5px 0;overflow-wrap:anywhere}
+.diagram mark{background:var(--accent);color:var(--on);padding:4px;border-radius:4px}
+footer{padding-bottom:64px}
+@media(max-width:580px){
+ .floating{right:12px;bottom:14px;padding:0 12px}
+ .floating span{display:none}
+ .board{padding:10px 8px}
+ .keys{width:80px}
+ .keys button,.keys code{font-size:11px}
+ .axis{margin-left:80px}
+ .axis span:nth-child(2){display:none}
+ .tools{gap:3px;flex-wrap:wrap}
+ .tools button:last-child{flex:1.4}
+ .jump select{padding:0 4px}
+ #tutor{padding-inline:14px}
+ #tutor h2{font-size:20px}
+ .diagram{font-size:12px}
+ .diagram>div{padding:5px}
+}
+@media(max-height:590px){
+ #tutor .intro{display:none}
+ .prompts{max-height:65px;overflow:auto}
+}
+@media(prefers-reduced-motion:reduce){
+ .bubble{margin-left:-38px}
+}

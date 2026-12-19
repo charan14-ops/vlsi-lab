@@ -18,7 +18,7 @@ const mark=icon('M1 16h6V6h7v20h7V16h10',34)
 const arrow=icon('M8 24 24 8M9 8h15v15',20)
 const sun=icon('M16 10a6 6 0 1 0 .01 0M16 2v4m0 20v4M2 16h4m20 0h4M6 6l3 3m14 14 3 3M6 26l3-3M23 9l3-3')
 const moon=icon('M26 21A12 12 0 0 1 11 5a12 12 0 1 0 15 16')
-const verified=id=>['uart','async_fifo','pwm_timer'].includes(id)
+const verified=id=>['uart','spi','i2c','async_fifo','pwm_timer'].includes(id)
 const route=id=>'#/block/'+id
 const num=b=>String(b.index+1).padStart(2,'0')
 $('#app').innerHTML=`<header><nav><a class="brand" href="#/">${mark}${t.brand}</a>
@@ -71,11 +71,25 @@ search.oninput=()=>{
 }
 $('#empty button').onclick=()=>{search.value='';search.oninput();search.focus()}
 document.addEventListener('keydown',e=>{
- if(!modal.open&&((e.key==='/'&&e.target!==search)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'))){
+ if(!document.querySelector('#tutor[open]')&&!modal.open&&((e.key==='/'&&e.target!==search)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'))){
   e.preventDefault();search.focus();search.select()
  }
 })
 new IntersectionObserver(([entry])=>$('.screen').classList.toggle('visible',entry.isIntersecting)).observe($('.screen'))
+const launch=document.createElement('button')
+launch.className='ask floating'
+launch.setAttribute('aria-haspopup','dialog')
+launch.setAttribute('aria-label',t.ask)
+launch.innerHTML=icon('M4 5H28V23H15L8 29V23H4ZM8 14H12L14 10L18 18L20 14H24')+'<span>'+t.ask+'</span>'
+document.body.append(launch)
+async function ask(){
+ const btn=document.activeElement
+ try{
+  const {openTutor}=await import('./tutor.js')
+  openTutor(catalog.find(b=>location.hash===route(b.id)))
+ }catch{btn.textContent=t.retry}
+}
+launch.onclick=ask
 let previous,version=0
 function close(){
  if(history.state?.panel)history.back()
@@ -99,14 +113,18 @@ async function activate(b,i){
  const stamp=++version
  const tabs=[...modal.querySelectorAll('[role=tab]')]
  tabs.forEach((tab,k)=>{tab.setAttribute('aria-selected',k===i);tab.tabIndex=k===i?0:-1})
+ $('.viewer')?.cleanup?.()
  const body=$('#content')
  body.setAttribute('aria-labelledby','tab'+i)
  body.textContent=t.loading
  try{
   const [view,data]=await Promise.all([views[i](),load(b.id)])
   if(stamp!==version)return
-  body.replaceChildren()
-  await view.default(body,b,data?.default)
+  const section=document.createElement('div')
+  section.className='reveal'
+  body.replaceChildren(section)
+  await view.default(section,b,data?.default)
+  if(stamp!==version)section.querySelector('.viewer')?.cleanup?.()
  }catch{
   if(stamp!==version)return
   body.innerHTML='<p>'+t.err+'</p><button>'+t.retry+'</button>'
@@ -114,6 +132,8 @@ async function activate(b,i){
  }
 }
 function render(){
+ $('.viewer')?.cleanup?.()
+ if(document.querySelector('#tutor[open]'))$('#tutor').close()
  const b=catalog.find(x=>location.hash===route(x.id))
  const pack=location.hash==='#/pack'
  ++version
@@ -122,11 +142,12 @@ function render(){
   if(location.hash.startsWith('#/block/')){$('#empty span').textContent=t.unknown;$('#empty').hidden=false;$('#blocks').scrollIntoView()}
   return
  }
- modal.innerHTML=`<div class="handle" aria-hidden="true"></div><div class="bar"><span>${b?num(b)+' / 09':t.brand}</span><button id="close" aria-label="${t.close}">×</button></div>
+ modal.innerHTML=`<div class="handle" aria-hidden="true"></div><div class="bar"><span>${b?num(b)+' / 09':t.brand}</span><button class="ask inline" type="button" aria-haspopup="dialog">${t.ask}</button><button id="close" aria-label="${t.close}">×</button></div>
  <h2 id="title">${b?.title||t.packTitle}</h2>
  ${b?`<p>${b.summary}</p><div role="tablist" aria-label="${t.tablist}">${t.tabs.map((name,i)=>`<button role="tab" id="tab${i}" aria-controls="content">${name}</button>`).join('')}</div>
  <article id="content" role="tabpanel" tabindex="0"></article><div class="pager"><button id="prev">← ${t.prev}</button><button id="next">${t.next} →</button></div>`:
  `<p>${t.packInfo}</p><details><summary>${t.included}</summary><p>${t.contents}</p></details><a class="primary" href="${root}labs/pwm_timer.md">${t.sampleLink} ↗</a>`}`
+ modal.querySelector('.ask').onclick=ask
  if(!modal.open)modal.showModal()
  $('#close').onclick=close; $('#close').focus(); modal.scrollTop=0
  const grip=$('.handle')

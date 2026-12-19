@@ -1,0 +1,155 @@
+{
+  "id": "spi",
+  "title": "SPI",
+  "summary": "Exchange words on two data lines using a shared serial clock.",
+  "difficulty": "intermediate",
+  "problem": "A controller must shift data in both directions while a peripheral samples it on the correct edges. These independent endpoints support all four clock polarity and phase combinations.",
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": 1,
+      "description": "System clock for each endpoint"
+    },
+    {
+      "name": "rst_n",
+      "direction": "input",
+      "width": 1,
+      "description": "Active-low reset"
+    },
+    {
+      "name": "start",
+      "direction": "input",
+      "width": 1,
+      "description": "One-cycle master request when idle"
+    },
+    {
+      "name": "tx_data",
+      "direction": "input",
+      "width": 8,
+      "description": "Master word, MSB first"
+    },
+    {
+      "name": "miso",
+      "direction": "input",
+      "width": 1,
+      "description": "Master serial input"
+    },
+    {
+      "name": "mosi",
+      "direction": "output",
+      "width": 1,
+      "description": "Master serial output"
+    },
+    {
+      "name": "sclk",
+      "direction": "output",
+      "width": 1,
+      "description": "Master serial clock"
+    },
+    {
+      "name": "cs_n",
+      "direction": "output",
+      "width": 1,
+      "description": "Active-low master select"
+    },
+    {
+      "name": "busy",
+      "direction": "output",
+      "width": 1,
+      "description": "Transfer in progress"
+    },
+    {
+      "name": "done",
+      "direction": "output",
+      "width": 1,
+      "description": "One-cycle master completion"
+    },
+    {
+      "name": "rx_data",
+      "direction": "output",
+      "width": 8,
+      "description": "Completed master result"
+    },
+    {
+      "name": "slave_cs_n",
+      "direction": "input",
+      "width": 1,
+      "description": "Slave select input"
+    },
+    {
+      "name": "slave_sclk",
+      "direction": "input",
+      "width": 1,
+      "description": "External clock input"
+    },
+    {
+      "name": "slave_mosi",
+      "direction": "input",
+      "width": 1,
+      "description": "External serial data input"
+    },
+    {
+      "name": "slave_tx",
+      "direction": "input",
+      "width": 8,
+      "description": "Slave word for next selection"
+    },
+    {
+      "name": "slave_miso",
+      "direction": "output",
+      "width": 1,
+      "description": "Slave serial response"
+    },
+    {
+      "name": "miso_oe",
+      "direction": "output",
+      "width": 1,
+      "description": "MISO pad drive enable"
+    },
+    {
+      "name": "slave_done",
+      "direction": "output",
+      "width": 1,
+      "description": "One-cycle slave completion"
+    },
+    {
+      "name": "slave_rx",
+      "direction": "output",
+      "width": 8,
+      "description": "Last completed slave word"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "WIDTH",
+      "default": 8,
+      "meaning": "Bits per frame, at least 2"
+    },
+    {
+      "name": "DIV",
+      "default": 4,
+      "meaning": "Master half-period in system clocks, at least 4"
+    },
+    {
+      "name": "MODE",
+      "default": 0,
+      "meaning": "0–3, high bit CPOL and low bit CPHA"
+    }
+  ],
+  "keyIdeas": [
+    "CPOL selects the idle clock level",
+    "CPHA zero samples on the leading edge, one on the trailing edge",
+    "The master and slave exchange the most significant bits first",
+    "Release MISO immediately on deselect"
+  ],
+  "commonMistakes": [
+    "Leaving MISO driven when deselected",
+    "Sampling on the launch edge",
+    "Changing slave_tx during select synchronization"
+  ],
+  "related": [
+    "i2c",
+    "uart"
+  ]
+}

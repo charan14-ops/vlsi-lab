@@ -1,0 +1,228 @@
+{
+  "id": "i2c",
+  "fixture": false,
+  "revision": "6d657993bc395424c37986824195e29e160d506b",
+  "versions": {
+    "iverilog": "Icarus Verilog version 12.0 (stable) ()",
+    "verilator": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+    "yosys": "Yosys 0.33 (git sha1 2584903a060)"
+  },
+  "tests": [
+    {
+      "name": "reset releases wires",
+      "status": "pass"
+    },
+    {
+      "name": "write A5 to address 50",
+      "status": "pass"
+    },
+    {
+      "name": "read 3C and terminate with NACK",
+      "status": "pass"
+    },
+    {
+      "name": "address NACK stops early",
+      "status": "pass"
+    },
+    {
+      "name": "data NACK",
+      "status": "pass"
+    },
+    {
+      "name": "stretch then read",
+      "status": "pass"
+    },
+    {
+      "name": "stretch then write",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 0",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 1",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 2",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 3",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 4",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 5",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 6",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 7",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 8",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 9",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 10",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 11",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 12",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 13",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 14",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 15",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 16",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 17",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 18",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 19",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 20",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 21",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 22",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 23",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 24",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 25",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 26",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 27",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 28",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 29",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 30",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 31",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 32",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 33",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 34",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 35",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 36",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 37",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 38",
+      "status": "pass"
+    },
+    {
+      "name": "seeded bus transaction 39",
+      "status": "pass"
+    }
+  ],
+  "summary": {
+    "pass": 47,
+    "fail": 0
+  },
+  "lint": "pass",
+  "verilator": "pass",
+  "yosys": {
+    "status": "pass",
+    "cells": 401,
+    "byType": {
+      "$_ANDNOT_": 109,
+      "$_AND_": 10,
+      "$_DFFE_PN0N_": 7,
+      "$_DFFE_PN0P_": 43,
+      "$_DFF_PN0_": 15,
+      "$_DFF_PN1_": 1,
+      "$_MUX_": 16,
+      "$_NAND_": 6,
+      "$_NOR_": 8,
+      "$_NOT_": 10,
+      "$_ORNOT_": 14,
+      "$_OR_": 153,
+      "$_XNOR_": 1,
+      "$_XOR_": 8
+    }
+  },
+  "openlane": null,
+  "rtlRun": "https://github.com/charan14-ops/vlsi-lab/actions/runs/50497509077"
+}
