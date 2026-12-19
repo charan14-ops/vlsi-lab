@@ -2,7 +2,7 @@ name: Verify digital designs
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'test.mjs', '.github/workflows/verify.yml']
+    paths: ['index.html', 'tests/account.cjs', 'test.mjs', '.github/workflows/verify.yml']
 permissions:
   contents: read
 jobs:
@@ -38,7 +38,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     steps:
-      - run: npm install --no-save --ignore-scripts playwright@1.56.1
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --no-save --ignore-scripts playwright@1.56.1 @supabase/supabase-js@2.120.1
       - run: npx playwright install chromium --only-shell
       - name: Check the published site on desktop and mobile
         run: |
@@ -56,6 +59,16 @@ jobs:
                 assert.equal(response.status(),200);
                 await page.getByRole('button',{name:'Input B'}).click();
                 await page.getByText('Y = A XOR B = 0',{exact:true}).waitFor();
+                await page.getByRole('link',{name:'D flip-flop timing lab'}).click();
+                await page.getByText('Toggle D · 0').click();
+                await page.getByText('Raise clock').click();
+                await page.getByText('Toggle D · 1').click();
+                await page.getByText('Q held its value. D = 0, CLK = 1, Q = 1.').waitFor();
+                await page.getByText('Lower clock').click();
+                await page.getByText('Raise clock').click();
+                await page.getByText('Rising edge sampled D. D = 0, CLK = 1, Q = 0.').waitFor();
+                assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+                console.log('PASS timing '+width);
                 for(const [tab,title] of [['Projects','Project library'],['Learn','Learn digital logic'],['My progress','My progress'],['Verilog','Verilog playground'],['Calculators','Electronics calculators'],['Simulator','Logic gate simulator']]){
                   await page.getByRole('link',{name:tab,exact:true}).click();
                   await page.getByRole('heading',{level:1,name:title,exact:true}).waitFor();
@@ -127,3 +140,5 @@ jobs:
             }finally{await browser.close()}
           })().catch(err=>{console.error(err);process.exitCode=1});
           NODE
+      - name: Test accounts against simulated provider responses
+        run: node tests/account.cjs
