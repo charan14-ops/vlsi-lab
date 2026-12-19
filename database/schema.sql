@@ -49,7 +49,7 @@ grant execute on function vlsi_private.summary_totals() to authenticated;
 create function public.vlsi_summary()
 returns table (learners bigint, completed_lessons bigint, bookmarks bigint)
 language sql stable security invoker set search_path = ''
-as $ select * from vlsi_private.summary_totals() $;
+as $$ select * from vlsi_private.summary_totals() $$;
 revoke all on function public.vlsi_summary() from public, anon, authenticated;
 grant execute on function public.vlsi_summary() to authenticated;
 commit;
