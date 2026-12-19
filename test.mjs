@@ -37,3 +37,19 @@ for(const value of ['{}','null','bad',...[
  if(!invalid)throw Error('Accepted invalid file');
 }
 console.log('PASS: backup round trip and nine invalid imports');`,{console});
+
+const extensions=html.slice(html.indexOf('function tick('),html.indexOf('function route()'));
+runInNewContext(dashboard+extensions+`
+for(let d=0;d<2;d++)for(let clk=0;clk<2;clk++)for(let q=0;q<2;q++){
+ const changed=tick({d,clk,q},'d'),edge=tick({d,clk,q},'clk');
+ if(changed.q!==q||changed.d===d||changed.clk!==clk||edge.q!==(clk?q:d)||edge.clk===clk||edge.d!==d)throw Error('Incorrect timing');
+}
+const owner='learner';
+done.add(3);bookmarks.add('parity3');
+const rows=syncRows(owner),result=decodeRows(rows,owner);
+if(result.lessons[0]!==3||result.projects[0]!=='parity3')throw Error('Sync mismatch');
+for(const invalid of [{...rows[0],user_id:'other'},{...rows[0],item:'8'},{...rows[1],item:'unknown'}]){
+ let rejected=false;try{decodeRows([invalid],owner)}catch{rejected=true}
+ if(!rejected)throw Error('Invalid row');
+}
+console.log('PASS: 16 flip-flop transitions, sync round trip and 3 row rejection checks');`,{console});
