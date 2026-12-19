@@ -49,6 +49,7 @@ details{width:100%}summary{cursor:pointer;color:var(--cyan);padding:8px 0}
  .studyGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:12px 0}.studyGrid>div{overflow:visible}
  pre,table,.study p{font-size:10pt}pre{padding:0;line-height:1.4}th,td{border-color:#aaa}
 }
+.identity{overflow-wrap:anywhere;max-width:100%}#accountBox button:disabled{opacity:.6;cursor:wait}#accountBox form{margin-top:10px}#wave{width:100%}
 </style></head>
 <body><a class="skip" href="#app" onclick="document.getElementById('app').focus();return false">Skip to content</a>
 <header><div class="wrap"><a class="brand" href="#lab"><svg width="37" height="37" viewBox="0 0 40 40" fill="none" stroke="#54e6ff" stroke-width="2.5" stroke-linejoin="round"><rect x="6" y="6" width="28" height="28" rx="7"/><path d="M13 1v5m7-5v5m7-5v5M13 34v5m7-5v5m7-5v5M1 13h5m-5 7h5m-5 7h5m28-14h5m-5 7h5m-5 7h5M10 23h6v-9h8v9h6"/></svg><div>VLSI<span> Lab</span></div></a>
@@ -116,7 +117,7 @@ function table(fn,unary=false,highlight=false){
 function lab(){
  app.innerHTML=title('Logic gate simulator','Choose a gate and toggle the inputs to see how the output changes.')+
  '<section class="panel"><div class="bar"><div class="tabs">'+Object.keys(gates).map(g=>'<button data-g="'+g+'">'+g+'</button>').join('')+'</div><button class="reset" id="reset">↺ &nbsp;Reset</button></div><div class="lab"><div class="board"><div class="row"><small>Circuit diagram</small><span class="live">Live</span></div><div class="diagram" id="diagram"></div><div class="row"><span id="eq" class="eq mono"></span><a href="#verilog" id="edit">View Verilog</a></div></div><div class="truth"><h2>Truth table</h2><div id="truth"></div></div></div></section>'+
- '<h2 class="section">Explore the lab</h2><div class="grid">'+
+ '<div class="row section"><h2>Explore the lab</h2><a class="btn" href="#timing">D flip-flop timing lab</a></div><div class="grid">'+
  [['learn','∿','Learn digital logic','Lessons and quick quizzes'],['verilog','&lt;/&gt;','Verilog playground','Test a logic expression'],['tools','Ω','Calculators','Voltage, timing and resistance']].map(([url,icon,name,desc],i)=>'<a class="card" href="#'+url+'"><div class="icon" style="'+['','color:#c4afff;background:#272343','color:#70edcc;background:#113532'][i]+'">'+icon+'</div><div><h3>'+name+'</h3><p>'+desc+'</p></div></a>').join('')+'</div>';
  document.querySelectorAll('[data-g]').forEach(el=>el.onclick=()=>{gate=el.dataset.g;draw()});
  $('reset').onclick=()=>{a=b=0;draw()};draw();
@@ -209,6 +210,7 @@ function progress(){
  const selected=projects.filter(([,id])=>bookmarks.has(id));
  app.innerHTML=title('My progress','This dashboard uses this browser’s storage. Export a backup to move your progress to another device.')+
  '<p id="storageNotice" role="status" class="error">'+(saved?'':'Storage unavailable. Back up before leaving.')+'</p>'+
+ (cloud?'<p><a class="btn" href="#account">Account and sync</a></p>':'')+
  '<div class="dashboard"><article><small>Learning path</small><h2>'+done.size+' of '+lessons.length+' lessons completed</h2>'+
  '<div class="row wide"><progress aria-label="Lessons completed" max="'+lessons.length+'" value="'+done.size+'"></progress><b>'+percent+'%</b></div>'+
  '<a class="btn primary" href="'+(next<0?'#projects':'#learn/'+next)+'">'+(next<0?'Practice with projects':'Continue · '+lessons[next][0])+'</a>'+
@@ -375,9 +377,172 @@ function portfolio(){
  selected.forEach(([,id])=>bindDraft($('draft-'+id),$('copy-'+id)));
  $('printPortfolio').onclick=()=>window.print();
 }
+// An ideal positive-edge D flip-flop. Each action changes one input.
+function tick(previous,signal){
+ const {d,clk,q}=previous;
+ return signal==='d'?{d:1-d,clk,q}:{d,clk:1-clk,q:clk===0?d:q};
+}
+function timing(){
+ let samples=[{d:0,clk:0,q:0}],step=0;
+ app.innerHTML=title('D flip-flop timing lab','Toggle D, then raise the clock. Change D again while the clock is high and watch what Q does.')+
+ '<section class="panel"><div class="bar"><div class="tabs"><button id="dataBit"></button><button id="clockBit" class="primary"></button></div><button id="clearWave">Reset timing</button></div><div class="board"><div class="row"><small>Signal history</small><b id="sampleCount"></b></div><div id="wave"></div><output id="eventText"></output></div></section>'+
+ '<div class="grid"><article><h2>What to look for</h2><p>On each rising edge, Q copies D. Falling edges and changes to D alone leave Q unchanged. The dashed lines mark rising edges.</p><a class="btn" href="#learn/5">Review clocked storage</a></article>'+
+ '<article><h2>Model limits</h2><p>Q starts at zero for this exercise. Each step is one input change. The diagram shows the last 12 states and assumes ideal signals with no delay or setup and hold violations.</p><a class="btn" href="#lab">Gate simulator</a></article></div>';
+ function paint(message){
+  const {d,clk,q}=samples.at(-1);
+  $('dataBit').textContent='Toggle D · '+d;
+  $('clockBit').textContent=clk?'Lower clock':'Raise clock';
+  $('sampleCount').textContent='Step '+step;
+  $('eventText').textContent=message+' D = '+d+', CLK = '+clk+', Q = '+q+'.';
+  let marks='',traces='';
+  const x=i=>64+44*i;
+  for(let i=1;i<samples.length;i++)if(!samples[i-1].clk&&samples[i].clk)
+   marks+='<path d="M'+x(i)+' 8V213" stroke="#7896bd" stroke-dasharray="5 5"/>';
+  for(const [k,key] of ['clk','d','q'].entries()){
+   const y=bit=>62+k*72-bit*40;
+   const color=['#c4afff','#54e6ff','#70edcc'][k];
+   let line='M64 '+y(samples[0][key]);
+   samples.forEach((sample,i)=>{line+=' V'+y(sample[key])+' H'+x(i+1)});
+   traces+='<text x="4" y="'+(y(0)-13)+'" fill="'+color+'" font-family="monospace" font-size="23">'+key.toUpperCase()+'</text><path stroke="'+color+'" fill="none" stroke-width="4" d="'+line+'"/>';
+  }
+  $('wave').innerHTML='<svg viewBox="0 0 600 224" role="img" aria-label="Clock, data and output waveforms" style="display:block;width:100%;max-width:860px;margin:16px auto">'+marks+traces+'</svg>';
+ }
+ function advance(signal){
+  const state=tick(samples.at(-1),signal);
+  samples.push(state);if(samples.length>12)samples.shift();step++;
+  paint(signal==='clk'&&state.clk?'Rising edge sampled D.':'Q held its value.');
+ }
+ $('dataBit').onclick=()=>advance('d');
+ $('clockBit').onclick=()=>advance('clk');
+ $('clearWave').onclick=timing;
+ paint('Initial state.');
+}
+
+// Activate only after the provider, email template and database are verified.
+const cloud=null;
+// Supabase is loaded only for a configured deployment, on the account page.
+// Identity is kept in memory. The browser's learning data stays separate.
+let servicePromise;
+async function connectAccount(){
+ if(!servicePromise){
+  servicePromise=new Promise((resolve,reject)=>{
+   const script=document.createElement('script');
+   script.crossOrigin='anonymous';
+   script.integrity='sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7';
+   script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js';
+   script.onerror=()=>reject(Error('SDK unavailable'));
+   script.onload=()=>{
+    try{
+     resolve(window.supabase.createClient(cloud.url,cloud.key,{auth:{
+      persistSession:false,detectSessionInUrl:false,autoRefreshToken:true
+     }}));
+    }catch(error){reject(error)}
+   };
+   document.head.append(script);
+  }).catch(error=>{servicePromise=null;throw error});
+ }
+ return servicePromise;
+}
+function syncRows(uid){
+ return [...done].map(i=>({user_id:uid,kind:'lesson',item:String(i)}))
+  .concat([...bookmarks].map(item=>({user_id:uid,kind:'bookmark',item})));
+}
+function decodeRows(rows,uid){
+ if(!Array.isArray(rows)||rows.some(row=>row.user_id!==uid||
+    (row.kind==='lesson'? !/^[0-7]$/.test(row.item):row.kind!=='bookmark'||!validProject(row.item))))
+   throw Error('Unexpected progress');
+ return {lessons:rows.filter(r=>r.kind==='lesson').map(r=>Number(r.item)),
+  projects:rows.filter(r=>r.kind==='bookmark').map(r=>r.item)};
+}
+async function account(){
+ app.innerHTML=title('Account','Sign-in lasts until this page is reloaded or closed.')+
+  '<article class="panel" id="accountBox"><p role="status">Connecting…</p></article>';
+ const box=$('accountBox');
+ let db;
+ try{
+  db=await connectAccount();
+  const {data,error}=await db.auth.getSession();
+  if(!box.isConnected)return;
+  if(error)throw error;
+  if(data.session)await signedIn(data.session.user);else start();
+ }catch{
+  box.innerHTML='<p role="alert">Account service unavailable. Your browser progress is unchanged.</p><a href="#progress" class="btn">My progress</a>';
+ }
+ // Keep duplicate submissions and delayed network responses out of the UI.
+ async function run(task,message){
+  if(box.getAttribute('aria-busy')==='true')return;
+  box.setAttribute('aria-busy','true');
+  const buttons=box.querySelectorAll('button');
+  buttons.forEach(b=>b.disabled=true);
+  const status=box.querySelector('output');
+  status.textContent='Working…';
+  try{await task(status)}catch{status.textContent=message}
+  finally{buttons.forEach(b=>b.disabled=false);box.removeAttribute('aria-busy')}
+ }
+ function start(){
+  box.innerHTML='<h2>Sign in or create an account</h2><p>Enter your email to receive a one-time code. A first sign-in creates an account.</p><form class="wide"><label>Email<input type="email" autocomplete="email" required maxlength="254"></label><button class="primary section">Send code</button></form><output></output>';
+  box.querySelector('form').onsubmit=e=>{
+   e.preventDefault();
+   const email=box.querySelector('input').value.trim();
+   run(async()=>{
+    const {error}=await db.auth.signInWithOtp({email});
+    if(error)throw error;
+    if(box.isConnected)confirmEmail(email);
+   },'Unable to send a code. Check your email address and wait before retrying.');
+  };
+ }
+ function confirmEmail(email){
+  box.innerHTML='<h2>Check your inbox</h2><form class="wide"><label>Email code<input required type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10"></label><div class="tabs section"><button class="primary">Verify code</button><button type="button">Start over</button></div></form><output></output>';
+  box.querySelector('[type=button]').onclick=start;
+  box.querySelector('form').onsubmit=e=>{
+   e.preventDefault();
+   const token=box.querySelector('input').value.trim();
+   run(async()=>{
+    const {data,error}=await db.auth.verifyOtp({email,token,type:'email'});
+    if(error||!data.session)throw Error('Verification failed');
+    if(box.isConnected)await signedIn(data.session.user);
+   },'Code verification failed. Try again or request a fresh code.');
+  };
+ }
+ async function signedIn(user){
+  box.innerHTML='<h2>Progress sync</h2><p class="identity"></p><p>Merge this browser’s completed lessons and saved projects with your account. This also copies cloud items to this browser. Removed bookmarks may return. Your name and notes stay local.</p><p>Only merge on a personal device. Signing out keeps local progress.</p><div class="tabs"><button class="primary">Merge progress</button><button>Sign out</button></div><output></output><div class="wide" id="summary"></div>';
+  box.querySelector('.identity').textContent=user.email;
+  const [merge,leave]=box.querySelectorAll('button');
+  merge.onclick=()=>run(async status=>{
+   const rows=syncRows(user.id);
+   if(rows.length){
+    const result=await db.from('vlsi_progress').upsert(rows,{onConflict:'user_id,kind,item',ignoreDuplicates:true});
+    if(result.error)throw result.error;
+   }
+   const {data,error}=await db.from('vlsi_progress').select('user_id,kind,item').eq('user_id',user.id);
+   if(error)throw error;
+   const incoming=decodeRows(data,user.id);
+   if(!box.isConnected)return;
+   incoming.lessons.forEach(i=>done.add(i));incoming.projects.forEach(id=>bookmarks.add(id));
+   saveProgress();
+   status.textContent=saved?'Merged '+done.size+' lessons and '+bookmarks.size+' saved projects.':'Cloud saved. Browser storage unavailable.';
+  },'Merge incomplete. Reopen your account and retry. Local progress is still available.');
+  leave.onclick=()=>run(async()=>{
+   const {error}=await db.auth.signOut({scope:'local'});
+   if(error)throw error;
+   if(box.isConnected)start();
+  },'Sign-out failed. Reload to clear the in-memory session.');
+  // The database checks the administrator allowlist before returning totals.
+  const summary=box.querySelector('#summary');
+  try{
+   const {data,error}=await db.rpc('vlsi_summary');
+   if(error||!summary.isConnected||!data?.length)return;
+   const {learners,completed_lessons,bookmarks}=data[0];
+   if(![learners,completed_lessons,bookmarks].every(Number.isSafeInteger))return;
+   summary.innerHTML='<h2>Admin dashboard</h2><p>Accounts with progress · '+learners+'</p><p>Lessons completed · '+completed_lessons+'</p><p>Projects saved · '+bookmarks+'</p>';
+  }catch{/* Reporting is optional and never grants access on a failed request. */}
+ }
+}
+
 function route(){
  const [key,target]=(location.hash.slice(1)||'lab').split('/');
- const pages={lab,learn,verilog:playground,tools,projects:library,progress,portfolio};
+ const pages={lab,learn,verilog:playground,tools,projects:library,progress,portfolio,timing};
+ if(cloud)pages.account=account;
  (Object.hasOwn(pages,key)?pages[key]:lab)();
  document.title=app.querySelector('h1').textContent+' · VLSI Lab';
  document.querySelectorAll('header a').forEach(link=>{
