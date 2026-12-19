@@ -51,6 +51,34 @@ jobs:
           (async()=>{
             const browser=await chromium.launch();
             try {
+              // Exercise the actual commit, even while Pages is rebuilding.
+              const local=await browser.newPage({viewport:{width:390,height:840}});
+              await local.route('https://preview.invalid/',r=>r.fulfill({contentType:'text/html',body:require('fs').readFileSync('index.html','utf8')}));
+              await local.goto('https://preview.invalid/');
+              local.setDefaultTimeout(5000);
+              const press=name=>local.getByRole('button',{name,exact:true}).click();
+              await press('Set A to 1 and B to 1, output 0');
+              await local.getByText('Y = A XOR B = 0',{exact:true}).waitFor();
+              await press('Auto cycle');
+              await local.getByRole('button',{name:'Set A to 0 and B to 0, output 0',pressed:true}).waitFor();
+              await press('Pause cycle');
+              await press('Practice mode');
+              for(let i=0;i<5;i++){
+                await press('Hint');await press('1');
+                await press(i===4?'Show score':'Next question');
+              }
+              await local.getByText(/You scored/).waitFor();
+              await press('Close');
+              await local.keyboard.press('/');
+              await local.getByRole('searchbox').fill('and gate');
+              await local.keyboard.press('Enter');
+              await local.getByText(/Y = A AND B =/).waitFor();
+              await local.getByText('View Verilog',{exact:true}).click();
+              assert.equal(await local.getByRole('textbox').inputValue(),'assign y = (a & b);');
+              await local.getByRole('combobox').selectOption('NAND');
+              assert.equal(await local.getByRole('textbox').inputValue(),'assign y = ~(a & b);');
+              await local.close();
+              console.log('PASS truth table, cycle, practice, search and gate presets');
               for(const width of [320,390,768,1280]){
                 const page=await browser.newPage({viewport:{width,height:850}});
                 const errors=[];

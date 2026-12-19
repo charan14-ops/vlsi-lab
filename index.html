@@ -51,11 +51,83 @@ details{width:100%}summary{cursor:pointer;color:var(--cyan);padding:8px 0}
 }
 .identity{overflow-wrap:anywhere;max-width:100%}#accountBox button:disabled{opacity:.6;cursor:wait}#accountBox form{margin-top:10px}#wave{width:100%}
 #summary:not(:empty){border-top:1px solid var(--line);padding-top:20px}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:12px;margin:18px 0}.metrics>div{background:#0b1422;border:1px solid var(--line);padding:16px;border-radius:12px;color:var(--dim);font-size:.92rem}.metrics b{display:block;font-size:1.9rem;margin-top:6px}
+/* Shared workspace */
+:root{--surface:#131821;--canvas:#0e131c;--lift:#1a212d;--mint:#62e8c4}
+body{--cyan:var(--mint);--dim:#a9b2c3;--line:#29303e;background:radial-gradient(ellipse at 25% 0,#13232955,transparent 55%),#0b0f16;color:#f3f6fb;font-family:Inter,"Segoe UI",Arial,sans-serif}
+.wrap,main,footer{width:min(1176px,92%)}header{background:#0e121a}.brand{gap:11px;letter-spacing:-.9px;font-size:1.33rem}.brand svg{color:var(--mint)}.wrap{min-height:72px}
+nav{gap:29px}nav a{padding:25px 0 23px;font-size:.92rem;font-weight:500}
+.utilities,.utilities a,.utilities button,.primary,.reset,.quiet,#edit,.truth h2,.gateList button{display:inline-flex;align-items:center;justify-content:center;gap:9px}
+.utilities svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.utilities{gap:13px}.utilities a,#find{padding:9px 14px;min-height:40px}.utilities a svg,#edit,.section>a{color:var(--mint)}
+#find{padding:8px 10px;color:var(--dim);background:none}
+kbd{font:13px monospace;border:1px solid #394253;padding:1px 6px;border-radius:4px}
+main{padding:38px 0 55px}h1{font-size:clamp(2rem,3vw,2.55rem);letter-spacing:-1.5px;font-weight:680}h2{font-size:1.28rem}.intro p{margin-top:8px}
+article,.panel,.card,dialog{background:var(--surface);border:1px solid var(--line);border-radius:16px}
+button,.btn,input,textarea,select{background:var(--lift);border-color:#323b4b;color:#e6ebf6}
+button,.btn,a{transition:background .16s,color .16s,box-shadow .16s,border-color .16s,transform .16s}
+button:hover,.btn:hover,button.active{background:#1a3436;color:var(--mint);border-color:#4b927f}
+.primary{color:#08231f;background:var(--mint);border-color:transparent;font-weight:650}
+.primary:hover{background:#94fbdc;color:#092926}
+button:active,.btn:active{transform:scale(.98)}
+.quiet,.reset{background:none;border-color:transparent;color:var(--dim);padding:6px 9px;font-size:.9rem;font-weight:500}
+#practice{padding:12px 19px}#challenge:not([hidden]){display:grid;gap:12px;margin-top:22px;padding:18px 24px;border:1px solid #504770;background:linear-gradient(105deg,#26233c,#151925);border-radius:15px}
+#challenge small{color:#c3b4ff}#challenge output:empty{display:none}
+.simulator{margin-top:26px;box-shadow:0 12px 36px #0002}
+.bar{padding:15px 20px;gap:8px;background:#151b25}
+.gateList{display:flex;gap:7px;flex-wrap:wrap}
+.gateList button{font:600 .9rem/1.4 "Segoe UI",Arial,sans-serif;background:transparent;border:1px solid transparent;color:#b8c3d4;padding:10px 14px}
+.gateList button:hover,.matrix button:hover{background:#202936;color:white}
+.gateList [aria-pressed=true],.gateList [aria-pressed=true]:hover{background:#183934;color:var(--mint);border-color:#347564}
+.symbol{width:28px;height:20px}
+.lab{grid-template-columns:minmax(0,2.05fr) minmax(308px,1fr)}
+.board{min-width:0;background:radial-gradient(ellipse at 50% 47%,#194c4936,transparent 50%),radial-gradient(#303848 1px,transparent 1.15px) center/19px 19px,var(--canvas);padding:22px 26px}
+.live{color:#81eacb;letter-spacing:.3px;font-weight:500}.live:before{width:7px;height:7px;margin-right:10px;box-shadow:0 0 0 4px #5bdcb516,0 0 12px #6bfed979}
+#auto{background:var(--surface);border:1px solid var(--line);padding:7px 12px;color:#c8d1dd}
+#auto:hover{border-color:var(--mint)}
+.diagram{max-width:678px;margin:3px auto 9px;font-family:Consolas,monospace}
+.trace{stroke:#59657b;stroke-width:3.5;stroke-linejoin:round}.lit{stroke:#49dcb5;filter:drop-shadow(0 0 5px #4ef3c05c)}
+.flow{stroke:#c4fff1;stroke-dasharray:6 42;stroke-linecap:round;stroke-width:3;animation:signal 2s linear infinite}
+@keyframes signal{to{stroke-dashoffset:-96}}
+.gateFace{filter:drop-shadow(0 0 12px #42ebc429)}
+.switch,.lamp{position:absolute;display:flex;align-items:center;justify-content:center;background:#1a2230;border:1px solid #455166;transform:translateY(-50%);color:#c6d2e0;font-weight:600;font-family:Consolas,monospace}
+.switch{width:19%;left:0;gap:9%;padding:10px 5px;min-height:42px;border-radius:12px;font-size:clamp(1rem,1.6vw,1.22rem)}
+.switch span{color:#f1f6fd}.switch i{width:42%;max-width:46px;background:#3e4a5d;padding:4px}.switch i:before{background:#dce4ef}
+.switch.active{background:#112f30;border-color:#388675}.switch.active i{background:#51dfb9}.switch.active i:before{background:#082821;box-shadow:none}
+.diagram .switch:before{display:none}.switch:active{transform:translateY(-50%) scale(.98)}
+.lamp{top:50%;right:2%;width:15%;border-radius:50%;aspect-ratio:1;font-size:clamp(1.45rem,3.2vw,2.4rem);box-shadow:inset 0 0 0 6px #141a25}
+.lamp span{position:absolute;bottom:110%;font-size:1rem;color:#bcc6d5}
+.lamp.powered{background:radial-gradient(circle at 50% 30%,#87ffdb,#40d7ac);box-shadow:0 0 0 6px #10342c,0 0 0 7px #388570,0 0 35px #47f4c454,inset 0 0 15px #e6fff791;border-color:#83ffe4;color:#07392e}
+.eq{background:#161f2b;color:#c5f3e8;border-color:#2a3a44;font-size:.95rem}
+#edit,.section>a{font-size:.91rem;font-weight:600}.section>a:hover,#edit:hover{text-decoration:underline}
+.truth{display:flex;flex-direction:column;padding:25px 26px;justify-content:center}.truth h2{align-self:flex-start;gap:11px;font-size:1.18rem}.truth h2 svg{color:var(--dim)}
+.matrix{margin-top:13px;font-family:Consolas,monospace}
+.matrix>*{display:grid;grid-auto-columns:1fr;grid-auto-flow:column;width:100%;text-align:center;padding:10px 0;font-size:1rem}
+.matrix>div{font-size:.9rem;color:var(--dim);padding-bottom:9px}
+.matrix button{background:none;border:0;border-top:1px solid var(--line);border-radius:0;font:inherit;position:relative;min-height:44px}
+.matrix button b{color:inherit}.matrix button[aria-pressed=true]{border-radius:8px;background:#163733;color:var(--mint);border-color:transparent}
+.matrix button[aria-pressed=true]:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--mint);position:absolute;left:5%;top:calc(50% - 3px)}
+.matrix button[aria-pressed=true]+button{border-color:transparent}.truth p{display:flex;gap:11px;border-top:1px solid var(--line);padding-top:16px;min-height:60px;line-height:1.55;margin-top:10px}.truth p svg{flex:none;color:#ffcc76;margin-top:3px}
+.destinations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{padding:21px 23px;gap:7px;justify-content:space-between;min-height:130px;background:linear-gradient(112deg,#161b25 44%,#23243c)}
+.card:nth-child(2){background:linear-gradient(112deg,#161b25 44%,#132d2d)}.card:nth-child(3){background:linear-gradient(112deg,#161b25 44%,#14293e)}
+.card svg{width:31%;max-width:114px;color:#aca2ff}.card:nth-child(2) svg{color:#59edc3}.card:nth-child(3) svg{color:#71c8ff}
+.card:hover{transform:translateY(-3px);border-color:#64758a;box-shadow:0 8px 22px #0004}
+.card p{margin-top:5px}article small{color:var(--mint)}.grid article{gap:16px}article:focus-within{border-color:#446b69}
+#finder{color:#edf4ff;width:min(540px,94vw);padding:18px;box-shadow:0 18px 95px #0009;margin:10vh auto auto}#finder::backdrop{background:#040911b8;backdrop-filter:blur(6px)}
+#finder input{flex:1;margin:0}#matches{margin-top:16px;max-height:56vh;overflow:auto}#matches a{padding:12px}#matches a:hover,#matches a:focus-visible{background:var(--lift);outline-offset:-3px}#matches small{font-size:.76rem}
+@media(max-width:1060px){.gateList{gap:3px}.gateList button{padding:9px 10px}nav{gap:18px}.card{padding:18px}.wrap{gap:8px}.bar{padding:14px}.truth{padding:19px}.board{padding:18px}.symbol{width:23px}}
+@media(max-width:900px){.wrap{flex-wrap:wrap;padding-top:13px}nav{display:flex;order:3;width:100%;justify-content:center;gap:30px}nav a{padding:7px 0 13px}.gateList{display:grid;grid-template-columns:repeat(7,1fr);flex:1}.gateList button{flex-direction:column;gap:4px}.lab{grid-template-columns:minmax(0,1fr)}.truth{border:0;border-top:1px solid var(--line);display:block}.truth p{min-height:0}.diagram{max-width:560px}.card{flex-direction:column-reverse;align-items:flex-start}.card svg{width:75px}.intro{gap:16px}.intro>div{flex:1}.section{margin-top:26px}}
+@media(max-width:620px){main{padding:24px 0 34px}.wrap{min-height:auto}.brand{font-size:1.12rem;gap:7px}.brand svg{width:29px}.utilities{gap:6px}.utilities a,#find{padding:8px;font-size:.84rem}.utilities kbd{display:none}nav{justify-content:space-between;gap:12px}nav a{font-size:.83rem}.intro{align-items:start;display:grid;gap:13px}#practice{padding:9px 13px}.intro p{font-size:.95rem}.simulator{margin-top:16px}.gateList{grid-template-columns:repeat(4,1fr);gap:3px;width:100%}.gateList button{padding:6px 2px;min-width:0;font-size:.8rem}.bar{position:relative;padding:10px}.reset{position:absolute;bottom:13px;right:12px;width:calc(25% - 9px);height:44px;gap:4px;font-size:.8rem}.diagram{margin:22px auto}.board{padding:15px}.switch{gap:5px;font-size:.92rem;width:23%;padding:7px 2px;min-height:38px}.switch i{padding:2px}.lamp{width:14%;font-size:1.32rem}.lamp span{bottom:119%;font-size:.9rem}.readout{gap:6px}.eq,#edit{font-size:.83rem}.eq{padding:8px}.destinations{grid-template-columns:1fr}.card{flex-direction:row;align-items:center;min-height:100px}.card svg{width:88px}.truth{padding:16px}.tabs{display:flex}.truth p{font-size:.92rem}#challenge:not([hidden]){padding:14px}.quiet{min-height:38px}}
+@media(max-width:420px){nav{gap:9px}nav a{font-size:.78rem}.utilities a svg{display:none}.brand{font-size:1rem}.switch{font-size:.82rem;gap:3px}#edit svg{display:none}.eq,#edit{font-size:.78rem}.eq{padding:6px}.board{padding:12px}#auto{font-size:.8rem;padding:6px 8px}.symbol{width:25px}}
+@media(max-width:370px){nav{display:grid;grid-template-columns:repeat(3,1fr);gap:1px}nav a{padding:7px 0}.utilities a{font-size:.79rem}.switch i{width:38%}.switch{width:24%}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.card:hover{transform:none}}
+.studyPath{display:flex;align-items:center;gap:20px;margin:24px 0;flex-wrap:wrap}.studyPath progress{flex:1;min-width:90px}.lessonCard output:empty{display:none}.lessonCard a{color:var(--cyan);font-weight:600;font-size:.9rem}.lessonCard a:hover{text-decoration:underline}.lessonCard strong{font-weight:600}.lessonCard [data-state=correct]{background:#173e35;border-color:var(--mint)}.lessonCard [data-state=retry]{background:#49272c;border-color:#ff9680}.grid select{cursor:pointer}#example{margin-bottom:2px}#src{color:#aff4e0;background:#0b111a}
+@media(max-width:480px){.studyPath{gap:12px}.studyPath a{width:100%;text-align:center}.switch{min-height:40px}.diagram text{font-size:27px}}
 </style></head>
 <body><a class="skip" href="#app" onclick="document.getElementById('app').focus();return false">Skip to content</a>
-<header><div class="wrap"><a class="brand" href="#lab"><svg width="37" height="37" viewBox="0 0 40 40" fill="none" stroke="#54e6ff" stroke-width="2.5" stroke-linejoin="round"><rect x="6" y="6" width="28" height="28" rx="7"/><path d="M13 1v5m7-5v5m7-5v5M13 34v5m7-5v5m7-5v5M1 13h5m-5 7h5m-5 7h5m28-14h5m-5 7h5m-5 7h5M10 23h6v-9h8v9h6"/></svg><div>VLSI<span> Lab</span></div></a>
-<nav><a href="#lab">Simulator</a><a href="#learn">Learn</a><a href="#verilog">Verilog</a><a href="#tools">Calculators</a><a href="#projects">Projects</a></nav>
-<a class="btn" href="#progress">My progress</a></div></header>
+<header><div class="wrap"><a class="brand" href="#lab" aria-label="VLSI Lab home"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="currentColor"/><path stroke="#092520" stroke-width="3" d="M5 21h7V11h7v14h6V15h6"/></svg>VLSI Lab</a>
+<nav aria-label="Lab tools"><a href="#lab">Simulator</a><a href="#learn">Learn</a><a href="#verilog">Verilog</a><a href="#tools">Calculators</a><a href="#projects">Projects</a></nav>
+<div class="utilities"><button id="find" aria-label="Search the lab" title="Search the lab (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><kbd>/</kbd></button><a class="btn" href="#progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-5m7 5V9m7 11V4" stroke-width="3"/></svg>My progress</a></div></div></header>
+<dialog id="finder" aria-label="Search the lab"><div class="row"><input type="search" aria-label="Search lessons, projects and tools" id="query" placeholder="Search lessons, projects and tools" autocomplete="off"><button id="closeFind" aria-label="Close search">✕</button></div><div id="matches"></div></dialog>
 <main id="app" tabindex="-1"></main>
 <footer><span>VLSI Lab · Digital design playground</span><a href="#portfolio">Project portfolio</a><a href="https://github.com/charan14-ops/vlsi-lab">Source on GitHub</a></footer>
 <script>
@@ -115,36 +187,84 @@ function table(fn,unary=false,highlight=false){
   rows+='<tr class="'+(highlight&&a===i&&(unary||b===j)?'on':'')+'"><td>'+i+'</td>'+(unary?'':'<td>'+j+'</td>')+'<td>'+fn(i,j)+'</td></tr>';
  return '<table><thead><tr><th>A</th>'+(unary?'':'<th>B</th>')+'<th>Y</th></tr></thead><tbody>'+rows+'</tbody></table>';
 }
-function lab(){
- app.innerHTML=title('Logic gate simulator','Choose a gate and toggle the inputs to see how the output changes.')+
- '<section class="panel"><div class="bar"><div class="tabs">'+Object.keys(gates).map(g=>'<button data-g="'+g+'">'+g+'</button>').join('')+'</div><button class="reset" id="reset">↺ &nbsp;Reset</button></div><div class="lab"><div class="board"><div class="row"><small>Circuit diagram</small><span class="live">Live</span></div><div class="diagram" id="diagram"></div><div class="row"><span id="eq" class="eq mono"></span><a href="#verilog" id="edit">View Verilog</a></div></div><div class="truth"><h2>Truth table</h2><div id="truth"></div></div></div></section>'+
- '<div class="row section"><h2>Explore the lab</h2><a class="btn" href="#timing">D flip-flop timing lab</a></div><div class="grid">'+
- [['learn','∿','Learn digital logic','Lessons and quick quizzes'],['verilog','&lt;/&gt;','Verilog playground','Test a logic expression'],['tools','Ω','Calculators','Voltage, timing and resistance']].map(([url,icon,name,desc],i)=>'<a class="card" href="#'+url+'"><div class="icon" style="'+['','color:#c4afff;background:#272343','color:#70edcc;background:#113532'][i]+'">'+icon+'</div><div><h3>'+name+'</h3><p>'+desc+'</p></div></a>').join('')+'</div>';
- document.querySelectorAll('[data-g]').forEach(el=>el.onclick=()=>{gate=el.dataset.g;draw()});
- $('reset').onclick=()=>{a=b=0;draw()};draw();
+/* The simulator uses the same gate geometry at both scales. */
+const glyph=(path,size=20)=>'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
+function gateShape(name){
+ const body=name==='NOT'?'M246 50L407 125 246 200Z':name.includes('OR')?'M228 51Q360 51 407 125Q360 199 228 199Q294 125 228 51Z':'M246 51H333A74 74 0 0 1 333 199H246Z';
+ return '<path d="'+body+'"/>'+(name.includes('X')?'<path d="M208 51Q274 125 208 199" fill="none"/>':'')+(gates[name][0].startsWith('~')?'<circle cx="417" cy="125" r="10"/>':'');
 }
+function symbol(name){
+ return '<svg class="symbol" viewBox="145 12 330 226" fill="none" stroke="currentColor" stroke-width="17" stroke-linejoin="round" aria-hidden="true"><path d="'+(name==='NOT'?'M156 125H246':'M156 88H246M156 162H246')+' M'+(gates[name][0].startsWith('~')?427:407)+' 125H470"/>'+gateShape(name)+'</svg>';
+}
+const illustrations=[
+ '<g stroke-linejoin="round"><path d="M8 54 58 29 108 54 58 80Z" fill="#1b2454"/><path d="M8 41 58 16 108 41 58 67Z" fill="#303576"/><path d="M8 28 58 3 108 28 58 53Z" fill="#514ba4"/><path d="M29 28 58 14 87 28 58 42Z M8 28v26M108 28v26M58 53v27" stroke-dasharray="3 4"/></g>',
+ '<path d="M6 14H113M6 42H113M6 70H113M23 4V80M57 4V80M91 4V80" opacity=".25"/><path d="M2 56H24V22H53V56H82V22H110" stroke-width="3"/><circle cx="24" cy="22" r="4" fill="currentColor"/><circle cx="82" cy="56" r="4" fill="currentColor"/>',
+ '<g transform="rotate(-9 60 42)"><rect x="12" y="11" width="92" height="62" rx="8" fill="#152e48"/><path d="M12 26H104M21 19H25M30 19H34M39 19H43"/><path d="M43 38 31 49 43 60M72 38 84 49 72 60M63 34 53 64" stroke-width="3"/></g>'
+];
+function lab(){
+ const cards=[['learn','Digital logic','8 interactive lessons','Learn digital logic'],['timing','Timing lab','Explore clock edges','D flip-flop timing lab'],['verilog','Verilog playground','Test an expression','Open Verilog playground']];
+ app.innerHTML='<div class="row intro"><div>'+title('Logic gate simulator','Switch the inputs or select a truth-table row to see the circuit respond.')+'</div><button id="practice" class="primary">'+glyph('M8 3h8v6a4 4 0 0 1-8 0ZM8 5H3q0 7 6 7m7-7h5q0 7-6 7m-3 2v5m-5 2h10')+'Practice mode</button></div>'+
+ '<div id="challenge" hidden></div><section class="panel simulator" aria-label="Interactive circuit"><div class="bar"><div class="gateList">'+Object.keys(gates).map(g=>'<button data-g="'+g+'">'+symbol(g)+g+'</button>').join('')+'</div><button class="reset" id="reset">'+glyph('M3 4v6h6M3 10a9 9 0 1 1 1 7',17)+'Reset</button></div>'+
+ '<div class="lab"><div class="board"><div class="row"><span class="live">Live circuit</span><button class="quiet" id="auto">'+glyph('M6 4 20 12 6 20Z',16)+'Auto cycle</button></div><div class="diagram" id="diagram"></div><div class="row readout"><span id="eq" class="eq mono" aria-live="polite"></span><a href="#verilog" id="edit">'+glyph('m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',18)+'View Verilog</a></div></div>'+
+ '<div class="truth"><h2>'+glyph('M3 4h18v16H3ZM3 9h18m-12 0v11m6-11v11M3 14h18',19)+'Truth table</h2><div id="truth"></div></div></div></section>'+
+ '<div class="section row"><h2>Explore the lab</h2><a href="#projects">All projects</a></div><div class="destinations">'+cards.map(([url,name,desc,label],i)=>'<a class="card" aria-label="'+label+'" href="#'+url+'"><div><h3>'+name+'</h3><p>'+desc+'</p></div><svg viewBox="0 0 116 84" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">'+illustrations[i]+'</svg></a>').join('')+'</div>';
+ document.querySelectorAll('[data-g]').forEach(el=>el.onclick=()=>{stopCycle();gate=el.dataset.g;draw()});
+ $('reset').onclick=()=>{stopCycle();a=b=0;draw()};
+ $('practice').onclick=()=>{stopCycle();startQuiz()};
+ $('auto').onclick=()=>{
+  if(cycling){stopCycle();return}
+  $('auto').innerHTML=glyph('M8 5v14M16 5v14',16)+'Pause cycle';
+  cycling=setInterval(()=>{
+   if(gate==='NOT')a^=1;else{a^=b;b^=1}
+   draw();
+  },1400);
+ };
+ draw();
+}
+let cycling=null;
+function stopCycle(){
+ if(!cycling)return;
+ clearInterval(cycling);cycling=null;
+ if($('auto'))$('auto').innerHTML=glyph('M6 4 20 12 6 20Z',16)+'Auto cycle';
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCycle()});
 function draw(){
- const y=gateValue(gate,a,b),unary=gate==='NOT',or=gate.includes('OR'),inv=gate.includes('N'),xor=gate.includes('X');
- const color=n=>n?'#54e6ff':'#7186a3';
- const shape=unary?'M248 42L420 120 248 198Z':or?'M238 42Q376 42 420 120Q376 198 238 198Q302 120 238 42Z':'M248 42H342A78 78 0 0 1 342 198H248Z';
- const wire=(d,n)=>'<path d="'+d+'" stroke="'+color(n)+'" stroke-width="4" fill="none" '+(n?'filter="url(#lit)"':'')+'/>';
- const toggle=(key,n,top)=>'<button aria-label="Input '+key+'" aria-pressed="'+!!n+'" class="switch '+(n?'active':'')+'" style="top:'+top+'%" id="'+key+'"><i></i>'+n+'</button>';
- const input=(key,n,t)=>'<text x="57" y="'+(t-33)+'">'+key+'</text>'+wire('M96 '+t+'H'+(or?262:248),n);
- $('diagram').innerHTML='<svg viewBox="0 0 640 240" aria-hidden="true" fill="#cbdaf0" font-family="monospace" font-size="22" text-anchor="middle"><defs><filter id="lit" x="-50%" y="-50%" width="200%" height="200%" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="4" result="glow"/><feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
- input('A',a,unary?120:75)+(unary?'':input('B',b,165))+wire('M420 120H552',y)+
- '<g stroke="#62ddff" stroke-width="4" fill="#102c47"><path d="'+shape+'"/>'+(xor?'<path d="M218 42Q282 120 218 198" fill="none"/>':'')+(inv?'<circle cx="431" cy="120" r="10"/>':'')+'</g><text x="'+(unary?303:328)+'" y="128" font-weight="bold" fill="#b8f4ff">'+gate+'</text><text x="578" y="69">Y</text><circle cx="578" cy="120" r="32" fill="'+(y?'#0e4659':'#182536')+'" stroke="'+color(y)+'" stroke-width="3"/><text x="578" y="130" font-size="32" fill="'+color(y)+'">'+y+'</text></svg>'+
- toggle('A',a,unary?50:31.25)+(unary?'':toggle('B',b,68.75));
- for(const key of unary?['A']:['A','B'])$(key).onclick=()=>{if(key==='A')a^=1;else b^=1;draw();$(key).focus({preventScroll:true})};
- $('truth').innerHTML=table((i,j)=>gateValue(gate,i,j),unary,true)+'<p>'+gates[gate][1]+'</p>';
- $('eq').setAttribute('aria-live','polite');$('eq').textContent='Y = '+(unary?'NOT A':'A '+gate+' B')+' = '+y;
- document.querySelectorAll('[data-g]').forEach(el=>{el.classList.toggle('active',el.dataset.g===gate);el.setAttribute('aria-pressed',el.dataset.g===gate)});
+ const y=gateValue(gate,a,b),unary=gate==='NOT';
+ const wire=(d,n)=>'<path class="trace '+(n?'lit':'')+'" d="'+d+'"/>'+(n?'<path class="flow" d="'+d+'"/>':'');
+ const toggle=(key,n,top)=>'<button aria-label="Input '+key+'" aria-pressed="'+!!n+'" class="switch '+(n?'active':'')+'" style="top:'+top+'%" id="'+key+'"><span>'+key+'</span><i></i>'+n+'</button>';
+ const oldFocus=document.activeElement?.id;
+ const pin=gate.includes('OR')?253:246;
+ $('diagram').innerHTML='<svg viewBox="0 0 640 250" aria-hidden="true" text-anchor="middle" fill="none"><defs><linearGradient id="gateFace" x2="0" y2="1"><stop stop-color="#224e51"/><stop offset="1" stop-color="#112e39"/></linearGradient></defs>'+
+ (unary?wire('M100 125H246',a):wire('M100 60H167L195 88H'+pin,a)+wire('M100 190H167L195 162H'+pin,b))+
+ wire('M'+(gates[gate][0].startsWith('~')?427:407)+' 125H557',y)+
+ '<g stroke="#64f4d0" stroke-linejoin="round" stroke-width="3" fill="url(#gateFace)" class="gateFace">'+gateShape(gate)+'</g><text x="'+(unary?300:322)+'" y="133" font-size="23" font-weight="700" fill="#d3fff3">'+gate+'</text></svg>'+
+ toggle('A',a,unary?50:24)+(unary?'':toggle('B',b,76))+'<div class="lamp '+(y?'powered':'')+'"><span>Y</span>'+y+'</div>';
+ for(const key of unary?['A']:['A','B'])$(key).onclick=()=>{stopCycle();if(key==='A')a^=1;else b^=1;draw()};
+ const rows=Array.from({length:unary?2:4},(_,i)=>{
+  const x=unary?i:i>>1,z=i%2,v=gateValue(gate,x,z),active=x===a&&(unary||b===z);
+  return '<button id="row'+i+'" data-row="'+i+'" aria-pressed="'+active+'" aria-label="Set A to '+x+(unary?'':' and B to '+z)+', output '+v+'"><span>'+x+'</span>'+(unary?'':'<span>'+z+'</span>')+'<b>'+v+'</b></button>';
+ }).join('');
+ $('truth').innerHTML='<div class="matrix"><div><span>A</span>'+(unary?'':'<span>B</span>')+'<span>Y</span></div>'+rows+'</div><p>'+glyph('M9 18h6M10 21h4M9 15c0-3-4-3-4-7a7 7 0 0 1 14 0c0 4-4 4-4 7',18)+gates[gate][1]+'</p>';
+ document.querySelectorAll('[data-row]').forEach(el=>el.onclick=()=>{stopCycle();const i=Number(el.dataset.row);a=unary?i:i>>1;if(!unary)b=i%2;draw()});
+ $('eq').textContent='Y = '+(unary?'NOT A':'A '+gate+' B')+' = '+y;
+ document.querySelectorAll('[data-g]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.g===gate));
+ if(/^(A|B|row\d)$/.test(oldFocus))$(oldFocus)?.focus({preventScroll:true});
+}
+function assignment(name){
+ const op=gates[name][0].slice(-1);
+ return name==='NOT'?'~a':(gates[name][0].startsWith('~')?'~':'')+'(a '+op+' b)';
 }
 function playground(){
- const op=gates[gate][0].slice(-1);
- const expr=gate==='NOT'?'~a':(gate.includes('N')?'~':'')+'(a '+op+' b)';
+ const expr=assignment(gate);
  app.innerHTML=title('Verilog playground','Evaluate a single continuous assignment over all four input combinations.')+
- '<div class="grid"><article><h2>Expression editor</h2><label for="src">One-bit inputs a, b and output y</label><textarea spellcheck="false" rows="5" id="src">assign y = '+expr+';</textarea><p>Supported subset only: 0, 1, ~, &amp;, |, ^ and parentheses. No modules, delays or unknown states.</p><button class="primary" id="run">Run expression</button></article><article><h2>Simulation result</h2><div id="result" style="width:100%" aria-live="polite"></div></article></div>';
- $('src').oninput=()=>{$('result').textContent='Run to update the table.'};
+ '<div class="grid"><article><h2>Expression editor</h2><label>Try a gate<select id="example">'+Object.keys(gates).map(name=>'<option '+(name===gate?'selected':'')+'>'+name+'</option>').join('')+'<option disabled>Custom</option></select></label><label for="src">One-bit inputs a, b and output y</label><textarea spellcheck="false" rows="3" id="src" maxlength="300">assign y = '+expr+';</textarea><p>Supported subset only: 0, 1, ~, &amp;, |, ^ and parentheses. No modules, delays or unknown states.</p><button class="primary" id="run">Run expression</button></article><article><h2>Simulation result</h2><div id="result" style="width:100%" aria-live="polite"></div></article></div>';
+ $('example').onchange=()=>{
+  gate=$('example').value;
+  $('src').value='assign y = '+assignment(gate)+';';
+  $('run').click();
+ };
+ $('src').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('run').click()}};
+ $('src').oninput=()=>{$('example').value='Custom';$('result').textContent='Run to update the table.'};
  $('run').onclick=()=>{
   try{$('result').innerHTML=table(compile($('src').value));$('result').className=''}
   catch(e){$('result').textContent=e.message;$('result').className='error'}
@@ -173,13 +293,26 @@ const lessons=[
 let done=new Set(),saved=true;
 try{done=new Set(JSON.parse(localStorage.getItem('vlsi.completed')||'[]').filter(i=>Number.isInteger(i)&&lessons[i]))}catch{saved=false}
 function learn(){
- app.innerHTML=title('Learn digital logic','Answer each question to record your progress.')+'<p id="storageNotice" role="status" class="error"></p><div class="grid">'+lessons.map(([name,body,q,opts],i)=>'<article id="lesson-'+i+'"><small id="tag'+i+'">'+(done.has(i)?'Completed':'Lesson '+(i+1))+'</small><h2>'+name+'</h2><p>'+body+'</p><strong>'+q+'</strong><div class="tabs">'+opts.map((o,j)=>'<button data-quiz="'+i+','+j+'">'+o+'</button>').join('')+'</div><output id="answer'+i+'"></output></article>').join('')+'</div>';
+ const related=['lab','lab/XOR','lab/NAND','projects/half_adder','projects/mux2','timing','projects/parity3','projects/half_sub'];
+ const showProgress=()=>{
+  $('learnCount').textContent=done.size+' of '+lessons.length+' complete';
+  $('journey').value=done.size;
+  const next=lessons.findIndex((_,i)=>!done.has(i));
+  $('nextStudy').href=next===-1?'#projects':'#learn/'+next;
+  $('nextStudy').textContent=next===-1?'Try projects':done.size?'Resume lessons':'Start learning';
+ };
+
+ app.innerHTML=title('Learn digital logic','Answer a question to mark the lesson complete, then try its circuit.')+'<div class="studyPath"><b id="learnCount"></b><progress aria-label="Course progress" id="journey" max="'+lessons.length+'"></progress><a class="btn" id="nextStudy"></a></div><p id="storageNotice" role="status" class="error"></p><div class="grid">'+lessons.map(([name,body,q,opts],i)=>'<article class="lessonCard" id="lesson-'+i+'"><small id="tag'+i+'">'+(done.has(i)?'Completed':'Lesson '+(i+1))+'</small><h2>'+name+'</h2><p>'+body+'</p><strong>'+q+'</strong><div class="tabs">'+opts.map((o,j)=>'<button data-quiz="'+i+','+j+'">'+o+'</button>').join('')+'</div><output id="answer'+i+'"></output><a href="#'+related[i]+'">Explore circuit</a></article>').join('')+'</div>';
+ showProgress();
  document.querySelectorAll('[data-quiz]').forEach(el=>el.onclick=()=>{
   const [i,j]=el.dataset.quiz.split(',').map(Number),ok=lessons[i][4]===j;
+  $('lesson-'+i).querySelectorAll('button').forEach(button=>button.removeAttribute('data-state'));
+  el.dataset.state=ok?'correct':'retry';
+  $('answer'+i).classList.toggle('error',!ok);
   $('answer'+i).textContent=ok?'Correct. '+lessons[i][5]:'Try again. Review the example above.';
   if(ok){
    done.add(i);$('tag'+i).textContent='Completed';
-   saveProgress()
+   saveProgress();showProgress();
   }
  });
 }
@@ -565,8 +698,76 @@ async function account(){
  }
 }
 
+// A short retrieval exercise with no progress or identity sent to the server.
+function startQuiz(){
+ const panel=$('challenge');
+ panel.hidden=false;
+ let turn=0,points=0;
+ const pool=Object.keys(gates);
+ const questions=Array.from({length:5},()=>[pool.splice(Math.floor(Math.random()*pool.length),1)[0],Math.random()<.5?1:0,Math.random()<.5?1:0]);
+ const close=()=>{panel.hidden=true;panel.replaceChildren();$('practice').focus()};
+ function ask(){
+  const [name,x,z]=questions[turn],answer=gateValue(name,x,z);
+  panel.innerHTML='<div class="row"><small>Practice · '+(turn+1)+' of 5</small><button class="quiet" id="endQuiz">End practice</button></div><h2 tabindex="-1" id="prompt">'+name+' gate · A = '+x+(name==='NOT'?'':', B = '+z)+'. What is Y?</h2><div class="tabs"><button data-answer="0">0</button><button data-answer="1">1</button><button class="quiet" id="hint">Hint</button></div><output id="feedback"></output>';
+  $('endQuiz').onclick=close;
+  $('prompt').focus({preventScroll:true});
+  $('hint').onclick=()=>{$('feedback').textContent=gates[name][1]};
+  panel.querySelectorAll('[data-answer]').forEach(button=>button.onclick=()=>{
+   const correct=Number(button.dataset.answer)===answer;
+   if(correct)points++;
+   stopCycle();gate=name;a=x;b=z;draw();
+   panel.querySelector('.tabs').innerHTML='<button class="primary" id="nextQuiz">'+(turn===4?'Show score':'Next question')+'</button>';
+   $('feedback').textContent=(correct?'Correct! ':'Y is '+answer+'. ')+gates[name][1];
+   $('nextQuiz').focus({preventScroll:true});
+   $('nextQuiz').onclick=()=>{
+    if(++turn<5)return ask();
+    panel.innerHTML='<h2 tabindex="-1" id="score">You scored '+points+' out of 5</h2><div class="tabs"><button id="again">Try again</button><a class="btn" href="#learn/1">Review gates</a><button class="quiet" id="endQuiz">Close</button></div>';
+    $('score').focus();$('again').onclick=startQuiz;$('endQuiz').onclick=close;
+   };
+  });
+ }
+ ask();panel.scrollIntoView({block:'nearest'});
+}
+function setupSearch(){
+ const modal=$('finder'),input=$('query'),results=$('matches');
+ const entries=[['Logic gate simulator','lab','Simulator'],['D flip-flop timing lab','timing','Simulator'],['Verilog playground','verilog','Tool'],['My progress','progress','Dashboard'],['Project portfolio','portfolio','Dashboard'],
+ ...(cloud?[['Account and sync','account','Sign in']]:[]),
+ ...Object.keys(gates).map(name=>[name+' gate','lab/'+name,'Circuit']),
+ ...lessons.map(([name],i)=>[name,'learn/'+i,'Lesson']),
+ ...projects.map(([name,id])=>[name,'projects/'+id,'Project']),
+ ...calculators.map(([name],i)=>[name,'tools/'+i,'Calculator'])];
+ function filter(){
+  const words=input.value.toLowerCase().trim().split(/\s+/);
+  const found=entries.filter(([name,,type])=>words.every(word=>(name+' '+type).toLowerCase().includes(word)));
+  results.innerHTML=found.map(([name,url,type])=>'<a class="item row" href="#'+url+'">'+name+'<small>'+type+'</small></a>').join('')||'<p>No matches. Try “adder” or “clock”.</p>';
+ }
+ function open(){stopCycle();input.value='';filter();modal.showModal();input.focus()}
+ $('find').onclick=open;
+ $('closeFind').onclick=()=>modal.close();
+ input.oninput=filter;
+ results.onclick=e=>{
+  const link=e.target.closest('a');if(!link)return;
+  modal.close();
+  if(link.hash===location.hash){e.preventDefault();route()}
+ };
+ modal.onkeydown=e=>{
+  if(e.key==='Enter'&&e.target===input){e.preventDefault();results.querySelector('a')?.click()}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+   e.preventDefault();
+   const items=[input,...results.querySelectorAll('a')];
+   items[(items.indexOf(e.target)+(e.key==='ArrowDown'?1:-1)+items.length)%items.length].focus();
+  }
+ };
+ document.addEventListener('keydown',e=>{
+  if(modal.open||e.altKey||e.metaKey||e.ctrlKey||e.target.matches('input,textarea,select,[contenteditable]'))return;
+  if(e.key==='/'){e.preventDefault();open()}
+  if(!e.repeat&&['a','b'].includes(e.key.toLowerCase()))$(e.key.toUpperCase())?.click();
+ });
+}
 function route(){
+ stopCycle();
  const [key,target]=(location.hash.slice(1)||'lab').split('/');
+ if(key==='lab'&&Object.hasOwn(gates,target))gate=target;
  const pages={lab,learn,verilog:playground,tools,projects:library,progress,portfolio,timing};
  if(cloud)pages.account=account;
  (Object.hasOwn(pages,key)?pages[key]:lab)();
@@ -578,7 +779,7 @@ function route(){
  });
  if(location.hash)app.querySelector('h1').setAttribute('tabindex','-1');
  if(location.hash)app.querySelector('h1').focus({preventScroll:true});
- const focus=key==='learn'&&/^\d+$/.test(target)?$('lesson-'+target):key==='projects'&&validProject(target)?$('project-'+target):null;
+ const focus=key==='tools'&&/^\d+$/.test(target)?app.querySelectorAll('article')[Number(target)]:key==='learn'&&/^\d+$/.test(target)?$('lesson-'+target):key==='projects'&&validProject(target)?$('project-'+target):null;
  if(focus){
   focus.tabIndex=-1;focus.focus({preventScroll:true});focus.scrollIntoView({block:'center'});
   if(key==='projects')focus.querySelector('details').open=true;
@@ -588,5 +789,5 @@ try{
  const stored=JSON.parse(localStorage.getItem('vlsi.bookmarks')||'[]');
  if(Array.isArray(stored))stored.filter(validProject).forEach(id=>bookmarks.add(id));
 }catch{saved=false}
-window.addEventListener('hashchange',route);route();
+setupSearch();window.addEventListener('hashchange',route);route();
 </script></body></html>

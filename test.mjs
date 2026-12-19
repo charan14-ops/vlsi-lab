@@ -53,3 +53,13 @@ for(const invalid of [{...rows[0],user_id:'other'},{...rows[0],item:'8'},{...row
  if(!rejected)throw Error('Invalid row');
 }
 console.log('PASS: 16 flip-flop transitions, sync round trip and 3 row rejection checks');`,{console});
+
+const icon=html.slice(html.indexOf('function gateShape('),html.indexOf('function symbol('));
+const example=html.slice(html.indexOf('function assignment('),html.indexOf('function playground('));
+runInNewContext(source+icon+example+`
+for(const g of Object.keys(gates)){
+ const f=compile('assign y = '+assignment(g)+';');
+ for(let i=0;i<=1;i++)for(let j=0;j<=1;j++)if(f(i,j)!==gateValue(g,i,j))throw Error(g);
+ if(gateShape(g).includes('<circle')!==['NOT','NOR','NAND','XNOR'].includes(g))throw Error(g+' shape');
+}
+console.log('PASS: 28 Verilog preset cases and 7 gate inversion symbols');`,{console});

@@ -14,6 +14,12 @@ Explore seven gates with live inputs and truth tables. Practice binary arithmeti
 
 [Try the D flip-flop](https://charan14-ops.github.io/vlsi-lab/#timing). Set D high and raise the clock. Set D low while the clock stays high. Q holds 1 until the next rising edge. Lower and raise the clock to sample 0. This is a discrete teaching model with a known initial state and ideal edges.
 
+## Interactive controls
+
+Select a truth-table row to set the inputs, or use **Auto cycle** to visit each combination. The A and B keys toggle input signals. Open **Practice mode** for a five-question round with hints. The score stays in the current session.
+
+Press **/** to search the catalog, use the up and down keys to choose a result, and press Enter to open it. In Verilog, select a gate example or edit the assignment and run it with Ctrl+Enter or Command+Enter.
+
 ## Try a design
 
 Open [Projects](https://charan14-ops.github.io/vlsi-lab/#projects) and download the full adder module and its testbench into the same folder. With Icarus Verilog installed, run these commands there.
