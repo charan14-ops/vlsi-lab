@@ -52,7 +52,8 @@ module tb;
                     ok=ok && !scl_i && !scl_low && busy && !done;
                     hold_clock=0;
                 end
-                @(posedge scl_i);observed[j]=sda_i;
+                // Releasing our own stretch can raise SCL in this same time slot.
+                wait(scl_i); #1; observed[j]=sda_i;
                 @(negedge scl_i);
             end
             ok=ok && observed==={address,rd};
