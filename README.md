@@ -37,9 +37,15 @@ Run `node test.mjs` to check the gates, timing transitions, parser, calculators,
 
 VLSI Lab has a dedicated Mumbai Supabase project. Its URL and browser publishable key are in projectConfig. The deployed database uses [owner-only progress policies](database/schema.sql) and private administrator membership. The [database workflow](.github/workflows/database.yml) verifies permissions against a disposable database. Never run the permissions fixture against a real service.
 
-Public sign-in is gated by emailReady. While it is false, the site uses local storage and does not send visitor data to Supabase. The [account test](tests/account.cjs) uses isolated responses. It does not verify email delivery.
+## Signing in
 
-1. Configure an authorized [custom SMTP sender](https://supabase.com/docs/guides/auth/auth-smtp) in Authentication → Emails. Keep credentials in the Supabase dashboard only.
-2. Use the [email OTP guide](https://supabase.com/docs/guides/auth/auth-email-passwordless) to set numeric codes in both first-time confirmation and returning-user emails. Check the HTTPS site URL and delivery limits.
-3. VERIFY in an isolated preview with emailReady enabled and two authorized accounts. Confirm code delivery, explicit merge and sign-out. A merge adds missing lessons and bookmarks in both directions. Removed bookmarks may return. Notes and display names remain local.
-4. Provision the verified owner by user ID in the private administrator allowlist. VERIFY aggregate reporting with the owner and access denial with an ordinary account. Only then enable emailReady on the public site.
+Open [Account and sync](https://charan14-ops.github.io/vlsi-lab/#account) and request a one-time email code. To resume after a reload, type the same address and select **I already have a code**. Enter the code only on the VLSI Lab account page. Authentication is handled by Supabase with Brevo SMTP. Reloading or closing the page clears the in-memory session.
+
+Use **Merge progress** on a personal device to combine completed lessons and bookmarks in both directions. Removed bookmarks may return. Signing out leaves local data on the device. Names and portfolio drafts remain local.
+
+## Operational checks
+
+- Keep delivery credentials in Supabase only. The emailReady flag controls the website UI. It does not modify server-side authentication settings.
+- Both signup and returning-user templates must include the numeric [email code](https://supabase.com/docs/guides/auth/auth-email-passwordless). Monitor delivery and rate limits before expanding access.
+- The [browser test](tests/account.cjs) uses simulated provider responses. VERIFY production sign-in, sign-out and cross-device merge with real accounts separately.
+- Provision the verified owner by Supabase user ID through the private administrator allowlist. Ordinary learners must never have access to aggregate reports.
