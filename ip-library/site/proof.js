@@ -1,0 +1,10 @@
+import {t} from './strings.js'
+export default async function(body,b){
+ if(b.id!=='pwm_timer'){body.innerHTML='<p>'+t.noProof+'</p><a href="#/block/pwm_timer">'+t.sample+' →</a>';return}
+ const {default:r}=await import('../docs/blocks/pwm_timer.report.json')
+ if(r.fixture)throw Error()
+ const m=r.openlane
+ const layout=new URL('../docs/blocks/pwm_timer.layout.png',import.meta.url)
+ body.innerHTML=`<h3>${t.summary}</h3><dl>${[[t.checks,r.summary.pass+' / '+r.tests.length],[t.cells,r.yosys.cells],[t.setup,m.setupSlackNs.toFixed(3)+' ns'],[t.hold,m.holdSlackNs.toFixed(3)+' ns'],[t.corners,m.drc],[t.lvs,m.lvs==='pass'?t.yes:t.no]].map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')}</dl>
+ <div class="actions"><a href="${r.rtlRun}">${t.rtl} ↗</a><a href="${m.flowRun}">${t.physical} ↗</a></div><h3>${t.layout}</h3><a href="${layout}"><img width="1080" height="1180" src="${layout}" alt="${t.layout}"></a>`
+}

@@ -1,0 +1,1 @@
+{"note":"The controller selects a device and supplies its clock. The clock polarity and phase decide which edge samples each bit.","ports":["sclk","mosi","miso","cs_n"]}

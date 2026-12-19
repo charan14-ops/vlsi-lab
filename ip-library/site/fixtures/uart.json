@@ -1,0 +1,1 @@
+{"note":"A start bit tells the receiver when to sample eight data bits. A parity bit can detect an odd number of bit errors.","ports":["tx","rx","tx_data","rx_data"]}

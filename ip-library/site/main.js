@@ -1,0 +1,148 @@
+import {t,catalog} from './strings.js'
+import {scope} from './scope.js'
+const $=q=>document.querySelector(q)
+const root='https://github.com/charan14-ops/vlsi-lab/tree/ip-library/ip-library/'
+const icon=(d,size=24)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'
+const symbols=[
+ 'M2 9h26l-5-5m5 5-5 5M30 23H4l5-5m-5 5 5 5',
+ 'M2 24h4V9h7v15h7V9h7v15h3M9 4v3m15-3v3',
+ 'M3 9h26M3 23h26M9 9v14m14-14v14M6 6h6v6H6zM20 20h6v6h-6z',
+ 'M3 8h26v16H3zM9 8v16m7-16v16m7-16v16M2 16h3m22 0h3',
+ 'M1 24h4V8h5v16h6V8h10v16h5',
+ 'M5 8h22v16H5zM2 16h9m10 0h9M16 11a5 5 0 1 0 .01 0M13 16h6m-3-3v6',
+ 'M2 22h4V10h3v12h3V10h3v12h4V10h11',
+ 'M4 4l10 5v5h4V9l10-5v16l-12 8-12-8z',
+ 'M6 6h20v20H6zM12 12h8v8h-8zM11 2v4m10-4v4M11 26v4m10-4v4M2 11h4m-4 10h4m20-10h4m-4 10h4'
+]
+const mark=icon('M1 16h6V6h7v20h7V16h10',34)
+const arrow=icon('M8 24 24 8M9 8h15v15',20)
+const sun=icon('M16 10a6 6 0 1 0 .01 0M16 2v4m0 20v4M2 16h4m20 0h4M6 6l3 3m14 14 3 3M6 26l3-3M23 9l3-3')
+const moon=icon('M26 21A12 12 0 0 1 11 5a12 12 0 1 0 15 16')
+const route=id=>'#/block/'+id
+const num=b=>String(b.index+1).padStart(2,'0')
+$('#app').innerHTML=`<header><nav><a class="brand" href="#/">${mark}${t.brand}</a>
+<a href="#blocks">${t.nav}</a><a href="#/pack">${t.pack}</a><button id="theme" aria-label="${t.theme}" title="${t.theme}"></button></nav></header>
+<main><section class="hero"><div><h1>${t.title}<br><span>${t.accent}</span></h1><p>${t.pitch}</p>
+<div class="actions"><a class="primary" href="#blocks">${t.browse} ↓</a><a href="${route('pwm_timer')}">${t.sample} ${arrow}</a></div></div>
+<a class="screen" href="${route('pwm_timer')}"><div class="readout"><strong><i></i>${t.status}</strong><span>${t.scope}</span><span>${t.time}</span></div>${scope()}</a></section>
+<section id="blocks"><div class="toolbar"><h2>${t.library}</h2><small>${t.count}</small><label>${icon('M13 4a9 9 0 1 0 .01 0M20 20l8 8',20)}<input type="search" placeholder="${t.search}" aria-label="${t.search}"><kbd>/</kbd></label></div>
+<div class="tiles">${catalog.map(b=>`<a class="tile" href="${route(b.id)}" data-id="${b.id}">
+<span class="head"><span class="symbol">${icon(symbols[b.index],31)}</span>${b.id==='pwm_timer'?'<svg class="micro" aria-hidden="true" viewBox="0 0 80 20"><path d="M0 17H12V3H28V17H44V3H60V17H76V3H80"/></svg>':''}<span class="num">${num(b)}</span>${arrow}</span>
+<strong>${b.title}</strong><span class="desc">${b.summary}</span><span class="fact">${b.fact}${b.id==='pwm_timer'?' · '+t.verified:''}</span>
+<span class="peek">${b.second} · ${b.third}</span></a>`).join('')}</div>
+<p id="empty" role="status" hidden><span>${t.noResults}</span> <button>${t.clear}</button></p></section>
+<footer>${t.footer}<a href="${root}">${t.source} ↗</a></footer></main>`
+let saved
+try{saved=localStorage.getItem('instrumentTheme')}catch{}
+const scheme=matchMedia('(prefers-color-scheme: dark)')
+function paint(){
+ const dark=(saved|| (scheme.matches?'dark':'light'))==='dark'
+ document.documentElement.dataset.theme=dark?'dark':'light'
+ $('#theme').innerHTML=dark?sun:moon
+}
+paint()
+scheme.onchange=paint
+$('#theme').onclick=()=>{
+ saved=document.documentElement.dataset.theme==='dark'?'light':'dark'
+ try{localStorage.setItem('instrumentTheme',saved)}catch{}
+ paint()
+}
+const search=$('input'),modal=$('#panel')
+const tiles=[...document.querySelectorAll('.tile')]
+const fixtures=import.meta.glob('./fixtures/*.json')
+const load=id=>id==='pwm_timer'?import('../docs/blocks/pwm_timer.json'):fixtures['./fixtures/'+id+'.json']?.()
+const views=[()=>import('./try.js'),()=>import('./learn.js'),()=>import('./signals.js'),()=>import('./proof.js')]
+tiles.forEach((tile,i)=>{
+ const prefetch=()=>{load(catalog[i].id)?.catch(()=>{});views[0]().catch(()=>{})}
+ for(const evt of ['focus','pointerenter','touchstart'])tile.addEventListener(evt,prefetch,{passive:true})
+ tile.onpointermove=e=>{
+  if(e.pointerType==='touch'||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  const r=tile.getBoundingClientRect()
+  requestAnimationFrame(()=>{tile.style.setProperty('--x',e.clientX-r.left+'px');tile.style.setProperty('--y',e.clientY-r.top+'px')})
+ }
+})
+search.oninput=()=>{
+ const q=search.value.trim().toLowerCase()
+ tiles.forEach((el,i)=>el.hidden=!Object.values(catalog[i]).join(' ').toLowerCase().includes(q))
+ $('#empty span').textContent=t.noResults
+ $('#empty').hidden=tiles.some(el=>!el.hidden)
+}
+$('#empty button').onclick=()=>{search.value='';search.oninput();search.focus()}
+document.addEventListener('keydown',e=>{
+ if(!modal.open&&((e.key==='/'&&e.target!==search)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'))){
+  e.preventDefault();search.focus();search.select()
+ }
+})
+new IntersectionObserver(([entry])=>$('.screen').classList.toggle('visible',entry.isIntersecting)).observe($('.screen'))
+let previous,version=0
+function close(){
+ if(history.state?.panel)history.back()
+ else {history.replaceState(null,'','#/');render()}
+}
+modal.oncancel=e=>{e.preventDefault();close()}
+modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left)close()}
+function openPanel(hash,replace=false){
+ if(!modal.open)previous=document.activeElement
+ if(replace)history.replaceState(history.state,'',hash)
+ else history.pushState({panel:true},'',hash)
+ render()
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href^="#/"]')
+ if(a&&a.hash!=='#/'&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
+  e.preventDefault();if(!modal.open)previous=a;openPanel(a.hash,modal.open)
+ }
+})
+async function activate(b,i){
+ const stamp=++version
+ const tabs=[...modal.querySelectorAll('[role=tab]')]
+ tabs.forEach((tab,k)=>{tab.setAttribute('aria-selected',k===i);tab.tabIndex=k===i?0:-1})
+ const body=$('#content')
+ body.setAttribute('aria-labelledby','tab'+i)
+ body.textContent=t.loading
+ try{
+  const [view,data]=await Promise.all([views[i](),load(b.id)])
+  if(stamp!==version)return
+  body.replaceChildren()
+  await view.default(body,b,data?.default)
+ }catch{
+  if(stamp!==version)return
+  body.innerHTML='<p>'+t.err+'</p><button>'+t.retry+'</button>'
+  body.querySelector('button').onclick=()=>activate(b,i)
+ }
+}
+function render(){
+ const b=catalog.find(x=>location.hash===route(x.id))
+ const pack=location.hash==='#/pack'
+ ++version
+ if(!b&&!pack){
+  if(modal.open){modal.close();previous?.focus({preventScroll:true})}
+  if(location.hash.startsWith('#/block/')){$('#empty span').textContent=t.unknown;$('#empty').hidden=false;$('#blocks').scrollIntoView()}
+  return
+ }
+ modal.innerHTML=`<div class="handle" aria-hidden="true"></div><div class="bar"><span>${b?num(b)+' / 09':t.brand}</span><button id="close" aria-label="${t.close}">×</button></div>
+ <h2 id="title">${b?.title||t.packTitle}</h2>
+ ${b?`<p>${b.summary}</p><div role="tablist" aria-label="${t.tablist}">${t.tabs.map((name,i)=>`<button role="tab" id="tab${i}" aria-controls="content">${name}</button>`).join('')}</div>
+ <article id="content" role="tabpanel" tabindex="0"></article><div class="pager"><button id="prev">← ${t.prev}</button><button id="next">${t.next} →</button></div>`:
+ `<p>${t.packInfo}</p><details><summary>${t.included}</summary><p>${t.contents}</p></details><a class="primary" href="${root}labs/pwm_timer.md">${t.sampleLink} ↗</a>`}`
+ if(!modal.open)modal.showModal()
+ $('#close').onclick=close; $('#close').focus(); modal.scrollTop=0
+ const grip=$('.handle')
+ let start
+ grip.onpointerdown=e=>{grip.setPointerCapture(e.pointerId);start=e.clientY}
+ grip.onpointerup=e=>{if(e.clientY-start>65)close()}
+ if(!b)return
+ const tabs=[...modal.querySelectorAll('[role=tab]')]
+ tabs.forEach((tab,i)=>{
+  tab.onclick=()=>activate(b,i)
+  tab.onkeydown=e=>{
+   const k={ArrowRight:(i+1)%4,ArrowLeft:(i+3)%4,Home:0,End:3}[e.key]
+   if(k!==undefined){e.preventDefault();tabs[k].focus();activate(b,k)}
+  }
+ })
+ for(const [id,n] of [['prev',-1],['next',1]])$('#'+id).onclick=()=>openPanel(route(catalog[(b.index+n+9)%9].id),true)
+ activate(b,0)
+}
+window.addEventListener('hashchange',render)
+render()
+

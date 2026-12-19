@@ -1,0 +1,2 @@
+:root{color-scheme:light;--bg:#f5f8fa;--surface:#fff;--ink:#102a43;--muted:#455b70;--accent:#00645c;--line:#ccd8dc;--sub:#e5f5f2;--on:#fff;--sans:"Segoe UI",system-ui,sans-serif;--mono:Consolas,monospace}
+:root[data-theme=dark]{color-scheme:dark;--bg:#091820;--surface:#102530;--ink:#edf7fa;--muted:#b2c5cc;--accent:#5eead4;--line:#34505b;--sub:#123d40;--on:#091820}

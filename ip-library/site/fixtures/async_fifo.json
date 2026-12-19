@@ -1,0 +1,1 @@
+{"note":"The writer and reader use separate clocks. Synchronizers carry Gray-coded pointers across the boundary, so full and empty flags can lag.","ports":["wclk","rclk","push","pop","full","empty"]}
