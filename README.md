@@ -33,16 +33,13 @@ Open index.html directly or run `python -m http.server 8000 --bind 127.0.0.1` an
 
 Run `node test.mjs` to check the gates, timing transitions, parser, calculators, circuit models and data validation. The [verification workflow](.github/workflows/verify.yml) runs these checks and simulates all six downloadable modules with Icarus. Its production job tests the public Pages URL at four viewport widths. Pages publishes independently, so check the deployment revision before interpreting production results.
 
-## Database preparation
+## Supabase rollout
 
-The public site currently uses local storage. The optional PostgreSQL schema in [schema.sql](database/schema.sql) has no active connection to the browser. Its access policies restrict records to their owners. A separate allowlist permits aggregate reporting. The [database workflow](.github/workflows/database.yml) runs against a disposable PostgreSQL instance using test identities. Never run the permissions fixture against a real service.
+VLSI Lab has a dedicated Mumbai Supabase project. Its URL and browser publishable key are in projectConfig. The deployed database uses [owner-only progress policies](database/schema.sql) and private administrator membership. The [database workflow](.github/workflows/database.yml) verifies permissions against a disposable database. Never run the permissions fixture against a real service.
 
-## Optional account rollout
+Public sign-in is gated by emailReady. While it is false, the site uses local storage and does not send visitor data to Supabase. The [account test](tests/account.cjs) uses isolated responses. It does not verify email delivery.
 
-Account UI is disabled while `cloud` in index.html is null. Guest mode has no remote account dependency. The [account browser test](tests/account.cjs) intercepts network requests and uses synthetic data. It cannot establish that a deployed identity provider, email delivery or live policies work.
-
-1. Use a dedicated Supabase project. Apply database/schema.sql once and review the resulting permissions. Follow the [row security documentation](https://supabase.com/docs/guides/database/postgres/row-level-security).
-2. Configure the email template for numeric codes following [Supabase email OTP guidance](https://supabase.com/docs/guides/auth/auth-email-passwordless). VERIFY delivery to authorized test recipients, sender configuration and rate limits before enabling public registration.
-3. In an isolated preview set `cloud` to an object with the project HTTPS URL in `url` and the browser publishable key in `key`. Never embed a secret key, service role key or administrator credential. The browser uses the pinned SDK only when opening the account screen.
-4. VERIFY with two independent accounts that merge is explicit, preserves existing data and never returns another account's rows. The merge adds missing lessons and bookmarks in both directions. It does not propagate deletions. Reload clears the in-memory session. Browser progress, portfolio drafts and notes remain local after sign-out.
-5. Provision an administrator through the private database allowlist using the verified owner's user ID. VERIFY the owner sees only aggregate reporting and an ordinary learner cannot request it. Enable accounts in production only after these checks succeed.
+1. Configure an authorized [custom SMTP sender](https://supabase.com/docs/guides/auth/auth-smtp) in Authentication → Emails. Keep credentials in the Supabase dashboard only.
+2. Use the [email OTP guide](https://supabase.com/docs/guides/auth/auth-email-passwordless) to set numeric codes in both first-time confirmation and returning-user emails. Check the HTTPS site URL and delivery limits.
+3. VERIFY in an isolated preview with emailReady enabled and two authorized accounts. Confirm code delivery, explicit merge and sign-out. A merge adds missing lessons and bookmarks in both directions. Removed bookmarks may return. Notes and display names remain local.
+4. Provision the verified owner by user ID in the private administrator allowlist. VERIFY aggregate reporting with the owner and access denial with an ordinary account. Only then enable emailReady on the public site.
