@@ -1,0 +1,38 @@
+name: PWM SKY130 physical verification
+on:
+  push:
+    branches: [ip-library, main]
+    paths:
+      - '.github/workflows/pwm-gds.yml'
+      - 'ip-library/physical/pwm_timer/config.json'
+      - 'ip-library/physical/pwm_timer/*.sdc'
+      - 'ip-library/physical/pwm_timer/run.sh'
+      - 'ip-library/blocks/pwm_timer/rtl/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Run OpenLane 2.3.10 with its matching SKY130A PDK
+        run: |
+          docker run --rm -v "$PWD/ip-library:/design" -w /design/physical/pwm_timer \
+            ghcr.io/efabless/openlane2@sha256:1c85892f7e745780c4c6bf634205f53761e34e1eab124b057889975cc5908000 \
+            bash run.sh
+      - name: Save layout and diagnosis
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: pwm-sky130-${{ github.sha }}
+          retention-days: 30
+          path: |
+            ip-library/physical/pwm_timer/runs/*/final/
+            ip-library/physical/pwm_timer/runs/*/resolved.json
+            ip-library/physical/pwm_timer/runs/*/*.log
+            ip-library/physical/pwm_timer/runs/*/*/reports/
+            ip-library/physical/pwm_timer/runs/*/*/*.rpt
