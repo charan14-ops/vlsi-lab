@@ -4,7 +4,11 @@ set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p source
 # Physical tools use delay-free RTL and untimed PDK black boxes.
-sed '/^`timescale /d' ../../blocks/pwm_timer/rtl/pwm_timer.sv > source/pwm_timer.sv
+python3 - <<'PY'
+from pathlib import Path
+rtl = Path("../../blocks/pwm_timer/rtl/pwm_timer.sv").read_text()
+Path("source/pwm_timer.sv").write_text(rtl.removeprefix("`timescale 1ns/1ps\n"))
+PY
 openlane --version
 tag="pwm_$(date -u +%Y%m%d_%H%M%S)"
 args=()
