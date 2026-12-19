@@ -1,0 +1,73 @@
+{
+  "id": "pwm_timer",
+  "title": "PWM and periodic timer",
+  "summary": "Control how long an output stays high and produce regular timer ticks.",
+  "difficulty": "beginner",
+  "problem": "A digital output can only switch high or low. Pulse-width modulation controls average on-time while a rollover pulse schedules periodic work.",
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": 1,
+      "description": "Rising-edge system clock"
+    },
+    {
+      "name": "rst_n",
+      "direction": "input",
+      "width": 1,
+      "description": "Asynchronous active-low reset with synchronous release"
+    },
+    {
+      "name": "enable",
+      "direction": "input",
+      "width": 1,
+      "description": "Low stops the timer on the next clock edge"
+    },
+    {
+      "name": "period",
+      "direction": "input",
+      "width": 16,
+      "description": "Length in clock cycles, zero stops at rollover"
+    },
+    {
+      "name": "duty",
+      "direction": "input",
+      "width": 16,
+      "description": "High cycles per period, saturates at period"
+    },
+    {
+      "name": "pwm",
+      "direction": "output",
+      "width": 1,
+      "description": "High while count is below active duty and the timer is running"
+    },
+    {
+      "name": "tick",
+      "direction": "output",
+      "width": 1,
+      "description": "High on rollover, including the transition to zero period"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "WIDTH",
+      "default": 16,
+      "meaning": "Positive counter width in bits, also sets period and duty widths"
+    }
+  ],
+  "keyIdeas": [
+    "Count from zero through period minus one",
+    "Capture period and duty together at rollover",
+    "Duty at or above period gives continuous high output",
+    "Enable can interrupt a pulse on the next edge"
+  ],
+  "commonMistakes": [
+    "Using less than or equal in the duty comparison",
+    "Changing the active threshold halfway through a pulse",
+    "Counting rising edges of tick when period equals one"
+  ],
+  "related": [
+    "soc",
+    "debounce"
+  ]
+}

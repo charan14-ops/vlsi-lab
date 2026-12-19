@@ -28,7 +28,9 @@ tick           0 0 0 0 1 0 0 0 1
 
 From this directory run `make lint`, `make sim`, `make wave`, `make synth` or `make report`. Open `build/window.vcd` in GTKWave. For a second simulator on Linux use `make cross` or `CROSS=1 make report`.
 
-[First regression](https://github.com/charan14-ops/vlsi-lab/actions/runs/50317154062) used Icarus 12.0, Verilator 5.020 and Yosys 0.33. Each simulator passed 10 directed checks and 64 seeded cases. The bench checks every sampled cycle for two periods against a modulo reference. Seed 0x1a2b3c4d reproduces the same stream. Directed checks cover asynchronous reset, enable, rollover, changing settings and limits. Random periods span a subset of 0–95. Other widths, full 16-bit timing ranges and analog pin behavior remain unverified.
+[First regression](https://github.com/charan14-ops/vlsi-lab/actions/runs/50317154062) used Icarus 12.0, Verilator 5.020 and Yosys 0.33. Each simulator passed 10 directed checks and 64 seeded cases. The bench checks every sampled cycle for two periods against a modulo reference. Seed 0x1a2b3c4d reproduces the same stream. Directed checks cover asynchronous reset, enable, rollover, changing settings and limits. Random periods span a subset of 0–95. The extended suite runs **85 checks**. Eleven additional cases cover a 65,535-cycle period with one low cycle, concurrent 1-, 4- and 8-bit instances, reset while high, stopping at rollover, resuming and disabling mid-pulse. The tests sample after the clock edge. They do not exhaust all input sequences or model analog transitions, metastability or reset recovery timing.
+
+[Try the lab](../../labs/pwm_timer.md) · [Physical flow](../../physical/pwm_timer/) · [Website metadata](../../docs/blocks/pwm_timer.json)
 
 The default configuration synthesized to 333 generic cells, including 49 flip-flops. The count depends on synthesis settings and does not measure SKY130 area.
 
