@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-URhrbmgTBgWcIIzrZadqE1ax/Q7BsxyLNDrc1ZXGk0s=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; worker-src 'self'; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+t7geLu5Ghb7ObW5kn9dq+EN4aO64iupbR9tRpFeITw=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>VLSI Lab · Digital logic simulator</title>
 <meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
 <style>
@@ -167,7 +167,10 @@ button:active,.btn:active{transform:scale(.98)}
 #composer{padding:14px 16px max(16px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 #composer textarea{display:block;width:100%;min-height:50px;margin:9px 0;resize:vertical;max-height:18vh;font:inherit}
 #composer label{display:flex;align-items:center;gap:8px;font-size:.92rem}
-#composer input{width:18px;height:18px;margin:0}
+#composer select{flex:1;margin:0;min-width:0}
+#aiPrivacy a{color:var(--mint);text-decoration:underline}
+#messages .reference{display:block;font-size:.92rem;margin:9px 0}
+#messages .reply{border-color:var(--mint);color:var(--mint)}
 #composer p{font-size:.82rem;line-height:1.4}
 #composer button{width:100%}
 @media(max-width:650px){#askAI{padding:10px 8px;font-size:.84rem;flex-direction:column;gap:2px;border-radius:15px 0 0 15px;bottom:14vh}#tutor{border-radius:0}footer{padding-bottom:120px}}
@@ -184,11 +187,11 @@ button:active,.btn:active{transform:scale(.98)}
  <div class="bar row"><strong>VLSI AI tutor</strong><button id="clearChat">Clear</button><button id="closeChat" aria-label="Close AI tutor">✕</button></div>
  <div id="messages" role="log" aria-label="Questions and answers"></div>
  <form id="composer">
-  <label><input type="checkbox" id="useWiki"> Search Wikipedia too</label>
-  <p>When checked, search terms from your question go to Wikipedia. Leave out private information.</p>
+  <label>Source <select id="aiMode"><option value="web">Web AI</option><option value="wiki">Wikipedia</option><option value="notes">Lab notes</option></select></label>
+  <p id="aiPrivacy"></p>
   <textarea id="askText" rows="2" maxlength="240" aria-label="Ask a digital design question" placeholder="What does a full adder do?" required></textarea>
   <button id="sendAI" class="primary">Ask AI</button>
-  <p>Runs on your device. First use downloads about 120 MB. AI can make mistakes. Check the sources.</p>
+  <p>Check sources before relying on answers. Keep private details out of questions.</p>
  </form>
 </dialog>
 <footer><span>VLSI Lab · Digital design playground</span><a href="#portfolio">Project portfolio</a><a href="https://github.com/charan14-ops/vlsi-lab">Source on GitHub</a></footer>
@@ -776,6 +779,7 @@ async function account(){
   leave.onclick=()=>run(async()=>{
    const {error}=await db.auth.signOut({scope:'local'});
    if(error)throw error;
+   $('clearChat').click();
    if(box.isConnected)start();
   },'Sign-out failed. Reload to clear the in-memory session.');
   // Never infer a role from the browser. Recheck permissions on every refresh.
@@ -952,8 +956,15 @@ function byteLab(){
  $('swap').onclick=()=>{[left,right]=[right,left];paint()};paint();
 }
 function setupTutor(){
- const panel=$('tutor'),log=$('messages'),input=$('askText'),send=$('sendAI'),wiki=$('useWiki');
- let worker,active;
+ const panel=$('tutor'),log=$('messages'),input=$('askText'),send=$('sendAI'),mode=$('aiMode');
+ let active,previous='';
+ function describe(){
+  if(previous)return;
+  $('aiPrivacy').textContent=mode.value==='web'?'Tavily receives your question. Sign in for up to 10 searches per day while credits last.':mode.value==='wiki'?'Wikipedia receives keywords from your question. No sign-in needed.':'Only local lab notes are searched.';
+  if(mode.value==='web'&&!servicePromise)add('a',' Sign in','',$('aiPrivacy')).href='#account';
+ }
+ mode.onchange=()=>{previous='';describe()};
+ describe();
  const sources=[
   ['XOR gate','A two-input XOR gate outputs 1 when its inputs are different. It outputs 0 when the inputs are equal.','lab/XOR'],
   ...Object.entries(gates).slice(1).map(([name,[,text]])=>[name+' gate',name+' gate. '+text,'lab/'+name]),
@@ -971,7 +982,7 @@ function setupTutor(){
  function intro(){
   log.replaceChildren();
   add('b','Ask about digital design');
-  add('p','Ask one complete question at a time. I use lab notes and optional Wikipedia excerpts. This chat clears on reload.');
+  add('p','Search across the web with AI or use Wikipedia and lab notes as a guest. This chat clears on reload.');
   for(const q of ['When does XOR output 1?','What causes signed overflow?','What is a Karnaugh map?']){
    const btn=add('button',q);
    btn.onclick=()=>{input.value=q;input.focus()};
@@ -979,14 +990,14 @@ function setupTutor(){
  }
  function cancel(){
   active?.abort();active=null;
-  worker?.terminate();worker=null;
+  mode.disabled=false;
   input.disabled=false;send.textContent='Ask AI';
  }
- $('askAI').onclick=()=>{panel.showModal();input.focus()};
+ $('askAI').onclick=()=>{describe();panel.showModal();input.focus()};
  $('closeChat').onclick=()=>panel.close();
  panel.onclose=()=>{if(active){cancel();add('p','Generation stopped.')}};
- $('clearChat').onclick=()=>{cancel();intro();input.value='';input.focus()};
- log.onclick=e=>{if(e.target.matches('a[href^="#"]'))panel.close()};
+ $('clearChat').onclick=()=>{cancel();previous='';describe();intro();input.value='';input.focus()};
+ panel.onclick=e=>{if(e.target.matches('a[href^="#"]'))panel.close()};
  input.onkeydown=e=>{
   if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('composer').requestSubmit()}
  };
@@ -1010,11 +1021,62 @@ function setupTutor(){
   const question=input.value.trim();
   if(!question)return;
   const run=active=new AbortController();
-  const online=wiki.checked;
+  const online=mode.value==='wiki',web=mode.value==='web';
+  mode.disabled=true;
   input.disabled=true;input.value='';send.textContent='Stop';
   add('p',question,'question');
-  const status=add('p',online?'Searching Wikipedia…':'Checking lab notes…');
+  const status=add('p',web?'Searching the web…':online?'Searching Wikipedia…':'Checking lab notes…');
   log.scrollTop=log.scrollHeight;
+  run.signal.addEventListener('abort',()=>status.remove());
+  function finish(){
+   active=null;mode.disabled=false;input.disabled=false;send.textContent='Ask AI';
+   log.scrollTop=log.scrollHeight;input.focus();
+  }
+  if(web){
+   const errors={signin:'Sign in for Web AI or choose Wikipedia or Lab notes above.',setup:'Web AI is awaiting its API key. Try Wikipedia or Lab notes.',daily:'Daily search limit reached. Try again after midnight UTC.',monthly:'This month’s shared search allowance is used up.',limit:'The search provider is at its limit. Please try later.',empty:'No usable sources found. Try a different question.',unavailable:'Web AI is unavailable. Try Wikipedia or Lab notes.'};
+   try{
+    const db=servicePromise?await connectAccount():null;
+    const session=db?(await db.auth.getSession()).data.session:null;
+    if(active!==run)return;
+    if(!session)throw Error('signin');
+    const query=previous?'Previous question: '+previous.slice(0,96)+' Follow-up: '+question:question;
+    const response=await fetch(cloud.url+'/functions/v1/vlsi-tutor',{
+     method:'POST',headers:{apikey:cloud.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},
+     body:JSON.stringify({question:query}),signal:AbortSignal.any([run.signal,AbortSignal.timeout(40000)])
+    });
+    const result=await response.json();
+    if(active!==run)return;
+    if(!response.ok)throw Error(response.status===401?'signin':result.error);
+    status.remove();
+    add('b',result.answer?'Web AI · Tavily':'Web results · no generated answer');
+    if(result.answer)add('p',result.answer,'answer');
+    add('b','Search sources');
+    for(const ref of result.sources){
+     let url;try{url=new URL(ref.url)}catch{continue}
+     if(url.protocol!=='https:'||url.username||url.password)continue;
+     const link=add('a',ref.title+' · '+url.hostname+' ↗','reference');
+     link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';
+    }
+    previous='';
+    const follow=add('button','Ask a follow-up','reply');
+    follow.onclick=()=>{
+     if(active)return;
+     mode.value='web';previous=question;
+     $('aiPrivacy').textContent='Tavily will also receive the start of your previous question. ';
+     const reset=add('button','Cancel follow-up','',$('aiPrivacy'));
+     reset.type='button';reset.onclick=()=>{previous='';describe()};
+     input.focus();
+    };
+    describe();
+   }catch(error){
+    if(active!==run)return;
+    status.remove();
+    add('p',Object.hasOwn(errors,error.message)?errors[error.message]:errors.unavailable);
+    if(error.message==='signin')add('a','Sign in to VLSI Lab').href='#account';
+    input.value=question;
+   }
+   finish();return;
+  }
   const terms=[...new Set((question.toLowerCase().match(/[a-z0-9]+/g)||[]).filter(t=>!('a an the when how what is does do are for of to in on why explain can you me it between with please tell give about outputs output'.split(' ').includes(t))))];
   const matches=sources.map(([name,text,path])=>{
    const title=name.toLowerCase().match(/[a-z0-9]+/g),words=text.toLowerCase().match(/[a-z0-9]+/g);
@@ -1023,7 +1085,7 @@ function setupTutor(){
   const refs=[];
   if(matches[0].score>=2||terms.some(t=>t.length>3&&matches[0].text.toLowerCase().split(/\W+/).includes(t)))refs.push(matches[0]);
   let notice='';
-  run.signal.addEventListener('abort',()=>status.remove());
+
   if(online){
    try{
     const result=await lookup(terms.join(' ')||question,AbortSignal.any([run.signal,AbortSignal.timeout(9000)]));
@@ -1034,62 +1096,16 @@ function setupTutor(){
   }
   status.remove();
   if(notice)add('p',notice);
-  function finish(){
-   active=null;input.disabled=false;send.textContent='Ask AI';
-   log.scrollTop=log.scrollHeight;input.focus();
-  }
-  if(!refs.length){
-   add('p',online?'No source found. Try a specific term such as “multiplexer”.':'No matching lab note. Try a different term or enable Wikipedia.');
-   finish();return;
-  }
+  if(!refs.length)add('p','No match. Try a specific term such as “multiplexer”.');
   for(const ref of refs){
-   const box=add('details','');
-   add('summary',ref.name,'',box);
-   add('p',ref.text,'',box);
-   const link=add('a',ref.path.startsWith('https')?'Read Wikipedia ↗':'Open in lab','',box);
-   link.href=ref.path.startsWith('https')?ref.path:'#'+ref.path;
-   if(link.protocol==='https:'&&link.origin!==location.origin){link.target='_blank';link.rel='noopener noreferrer'}
+   add('b',ref.name);
+   add('p',ref.text,'answer');
+   const external=ref.path.startsWith('https:');
+   const link=add('a',external?'Read Wikipedia ↗':'Open in lab','reference');
+   link.href=external?ref.path:'#'+ref.path;
+   if(external){link.target='_blank';link.rel='noopener noreferrer'}
   }
-  // Keep the reference readable even on a slow first model download.
-  if(!worker)log.querySelectorAll('details')[log.querySelectorAll('details').length-refs.length].open=true;
-  const label=add('b','Preparing AI…');
-  const context=refs.map(ref=>ref.text).join(' ').slice(0,940);
-  let settled=false;
-  log.scrollTop=log.scrollHeight;
-  function failed(){
-   if(active!==run)return;
-   settled=true;
-   label.textContent='AI unavailable · source excerpt';
-   add('p',refs[0].text,'answer');
-   cancel();input.value=question;log.scrollTop=log.scrollHeight;input.focus();
-  }
-  const timer=setTimeout(failed,600000);
-  run.signal.addEventListener('abort',()=>{clearTimeout(timer);if(!settled)label.remove()});
-  try{
-   worker??=new Worker('tutor.mjs');
-   worker.onerror=failed;
-   worker.onmessage=({data})=>{
-    if(active!==run)return;
-    if(data.status){label.textContent=data.status;return}
-    if(!data.answer&&!data.unsupported){failed();return}
-    clearTimeout(timer);
-    // This small model can invent facts. Show only a supported span, with
-    // its surrounding sentence, or visibly fall back to the retrieved text.
-    const span=(data.answer||'').trim().replace(/[.!?]+$/,'').toLowerCase();
-    const support=span.length>=4&&!question.toLowerCase().includes(span)&&refs.find(ref=>ref.text.toLowerCase().includes(span));
-    if(support){
-     const sentence=support.text.split(/(?<=[.!?])\s+/).find(s=>s.toLowerCase().includes(span))||support.text;
-     label.textContent=(data.constrained?'AI answer from ':'AI answer · ')+support.name;
-     add('p',data.answer,'answer');
-     if(sentence.toLowerCase().replace(/[.!?]+$/,'')!==span)add('p',sentence);
-    }else{
-     label.textContent='Source excerpt · AI wording could not be verified';
-     add('p',refs[0].text,'answer');
-    }
-    finish();
-   };
-   worker.postMessage({question,context});
-  }catch{failed()}
+  finish();
  };
  intro();
 }

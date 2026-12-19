@@ -2,7 +2,7 @@ name: Verify digital designs
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'tutor.mjs', 'tests/tutor.cjs', 'tests/inference.cjs', 'tests/account.cjs', 'test.mjs', 'scripts/hash.mjs', '.github/workflows/verify.yml']
+    paths: ['index.html', 'supabase/functions/vlsi-tutor/index.ts', 'tests/tutor.cjs', 'tests/web-ai.mjs', 'tests/account.cjs', 'test.mjs', 'scripts/hash.mjs', '.github/workflows/verify.yml']
 permissions:
   contents: read
 jobs:
@@ -15,6 +15,7 @@ jobs:
           persist-credentials: false
       - run: node scripts/hash.mjs --check
       - run: node test.mjs
+      - run: node tests/web-ai.mjs
       - run: sudo apt-get update -qq && sudo apt-get install -y iverilog
       - name: Simulate every downloadable module
         run: |
@@ -208,6 +209,3 @@ jobs:
 
       - name: Test tutor controls and source handling
         run: node tests/tutor.cjs
-      - name: Check real browser inference on tutor releases
-        if: contains(github.event.head_commit.message, '[check model]')
-        run: node tests/inference.cjs

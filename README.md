@@ -67,12 +67,13 @@ Use **Merge progress** on a personal device to combine completed lessons and boo
 
 ## Ask AI
 
-Choose the floating **Ask AI** button on the right of any lab. Ask one complete digital design question at a time. Try “When does XOR output 1?” or “What causes signed overflow?” Close with Escape or the × button. Clear removes the chat and stops the worker.
+Open the floating **Ask AI** panel. **Web AI** requires [student sign-in](https://charan14-ops.github.io/vlsi-lab/#account). Tavily searches the public web and generates an answer with a list of search results. Check the links for relevance. **Ask a follow-up** includes up to 96 characters from the selected earlier question. Otherwise only your new question is submitted. Keep private information out of questions.
 
-The browser runs [FLAN-T5-small](https://huggingface.co/Xenova/flan-t5-small) through [Transformers.js](https://huggingface.co/docs/transformers.js/en/index) in a dedicated worker. Allow about 120 MB for the initial download. The browser may cache model files. No API key or student login is needed. Serve index.html and tutor.mjs together over HTTPS or localhost. Opening the HTML file directly will not work for inference.
+**Lab notes** runs locally. **Wikipedia** sends keywords to English Wikipedia and links to the article. Both work without login. No mode downloads a model. Answers and chat history stay in page memory until cleared, signed out or reloaded. The site stores only search counters for quota enforcement. Providers process requests under their own policies.
 
-The model generates a short answer from a matching lab note and optional English Wikipedia excerpt. If a free response cannot be matched, a second pass restricts generation to complete sentences from the sources. The panel shows generated wording only when it occurs in a source. Otherwise it labels a source excerpt separately. Matching text can still be irrelevant or incomplete. Check the linked material before relying on an answer. This is a study tool for standalone questions, without conversation memory or general web browsing.
+### Server setup
 
-Questions stay in memory on this page. With **Search Wikipedia too** checked, Wikipedia receives search terms derived from your question, which may include the whole question. Avoid personal information. Excerpts link to their [Wikipedia contributors and licensing terms](https://en.wikipedia.org/wiki/Wikipedia:Copyrights). The model host and runtime CDN receive asset requests. Closing the panel cancels active generation. Reloading clears the chat.
-
-Run `node tests/tutor.cjs` with Playwright and Chromium installed for isolated UI checks. Run `node tests/inference.cjs` to exercise the live model download. Include `[check model]` in the release commit message to run this network-dependent check in Actions.
+1. Apply [the quota schema](database/search-usage.sql) once. The service role alone can reserve usage. Limits are 10 attempts per account per UTC day and 950 across the site per UTC month. Stopping after dispatch or a provider error may still use a reservation.
+2. Deploy [vlsi-tutor](supabase/functions/vlsi-tutor/index.ts) with gateway JWT verification enabled. Update the allowed origin for another deployment.
+3. Save a free [Tavily](https://app.tavily.com/) key as TAVILY_API_KEY in Supabase Edge Function Secrets. Never put it in the page or repository. Keep pay-as-you-go disabled. Each request uses [basic search with a detailed answer](https://docs.tavily.com/documentation/api-reference/endpoint/search).
+4. Run `node tests/web-ai.mjs` and `node tests/tutor.cjs` with Playwright installed for the latter. Both use simulated provider responses. VERIFY a live signed-in question and a follow-up after secret setup.
