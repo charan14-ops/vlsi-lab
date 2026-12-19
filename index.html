@@ -419,7 +419,9 @@ function timing(){
 }
 
 // Activate only after the provider, email template and database are verified.
-const cloud=null;
+const projectConfig={"url":"https://hyhlaxisigkiejmeqvll.supabase.co","key":"sb_publishable__SPk4vHshtphk5DD3NFrkA_bDHaE1D5"};
+const emailReady=false;
+const cloud=emailReady?projectConfig:null;
 // Supabase is loaded only for a configured deployment, on the account page.
 // Identity is kept in memory. The browser's learning data stays separate.
 let servicePromise;
