@@ -6,6 +6,7 @@ revoke all on schema vlsi_private from public, anon, authenticated;
 create table vlsi_private.administrators (
   user_id uuid primary key references auth.users(id) on delete cascade
 );
+alter table vlsi_private.administrators enable row level security;
 revoke all on vlsi_private.administrators from public, anon, authenticated;
 
 create table public.vlsi_progress (
@@ -26,7 +27,7 @@ create policy own_progress on public.vlsi_progress for all to authenticated
   with check (user_id = (select auth.uid()));
 
 -- Administrators get totals only. No account can grant itself this role.
-create function public.vlsi_summary()
+create function vlsi_private.summary_totals()
 returns table (learners bigint, completed_lessons bigint, bookmarks bigint)
 language plpgsql stable security definer set search_path = ''
 as $$
@@ -40,6 +41,15 @@ begin
     from public.vlsi_progress;
 end;
 $$;
+revoke all on function vlsi_private.summary_totals() from public, anon, authenticated;
+grant usage on schema vlsi_private to authenticated;
+grant execute on function vlsi_private.summary_totals() to authenticated;
+
+-- Only a caller-privilege wrapper is exposed to the Data API.
+create function public.vlsi_summary()
+returns table (learners bigint, completed_lessons bigint, bookmarks bigint)
+language sql stable security invoker set search_path = ''
+as $ select * from vlsi_private.summary_totals() $;
 revoke all on function public.vlsi_summary() from public, anon, authenticated;
 grant execute on function public.vlsi_summary() to authenticated;
 commit;
