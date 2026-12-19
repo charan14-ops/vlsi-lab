@@ -3,7 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p source
-cp ../../blocks/pwm_timer/rtl/pwm_timer.sv source/
+# Physical tools use delay-free RTL and untimed PDK black boxes.
+sed '/^`timescale /d' ../../blocks/pwm_timer/rtl/pwm_timer.sv > source/pwm_timer.sv
 openlane --version
 tag="pwm_$(date -u +%Y%m%d_%H%M%S)"
 args=()
@@ -13,4 +14,20 @@ fi
 openlane "${args[@]}" --pdk sky130A --jobs 2 --run-tag "$tag" config.json
 test -s "runs/$tag/final/gds/pwm_timer.gds"
 test -s "runs/$tag/final/metrics.json"
-cat "runs/$tag/final/metrics.json" | grep -E 'design__instance__area|timing__.*__ws|drc_error|lvs_error|fanout_violation|slew_violation|cap_violation|die__area' || true
+python3 - "runs/$tag/final/metrics.json" <<'PY'
+import json, math, sys
+with open(sys.argv[1]) as stream:
+    metrics = json.load(stream)
+for key in ("design__instance__area", "design__die__area", "timing__setup__ws", "timing__hold__ws"):
+    value = metrics[key]
+    print(key, value)
+    if not math.isfinite(value) or value < 0:
+        sys.exit("Invalid area or negative slack: " + key)
+for key in ("design__max_fanout_violation__count", "design__max_cap_violation__count",
+            "design__max_slew_violation__count", "antenna__violating__nets",
+            "magic__drc_error__count", "klayout__drc_error__count",
+            "route__drc_errors", "design__lvs_error__count", "design__lint_error__count"):
+    print(key, metrics[key])
+    if metrics[key] != 0:
+        sys.exit("Physical verification failed: " + key)
+PY
