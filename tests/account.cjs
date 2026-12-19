@@ -1,0 +1,70 @@
+// Browser integration test only. All account traffic stays inside Playwright.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const fixture={url:'https://fixture.supabase.co',key:'fixture-only'};
+const html=fs.readFileSync('index.html','utf8').replace('const cloud=null;', 'const cloud='+JSON.stringify(fixture)+';');
+const sdk=fs.readFileSync('node_modules/@supabase/supabase-js/dist/umd/supabase.js');
+async function main(){
+ const browser=await chromium.launch();
+ try{
+  for(const admin of [false,true]){
+   const page=await browser.newPage({viewport:{width:360,height:800}});
+   page.setDefaultTimeout(7000);
+   const user={id:'demo-learner',email:'learner@example.invalid',app_metadata:{},user_metadata:{}};
+   let writes=0,attempts=0;
+   const unexpected=[];
+   const headers={'access-control-allow-origin':'https://lab.invalid','access-control-allow-methods':'GET, POST, OPTIONS','access-control-allow-headers':'*'};
+   await page.route('**/*',async route=>{
+    const req=route.request(),url=new URL(req.url());
+    if(url.origin==='https://lab.invalid')return route.fulfill({contentType:'text/html',body:html});
+    if(url.hostname==='cdn.jsdelivr.net')return route.fulfill({headers,contentType:'application/javascript',body:sdk});
+    if(url.origin!==fixture.url){unexpected.push(url.origin);return route.abort()}
+    const reply=(json,status=200)=>route.fulfill({status,headers,json});
+    if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:{...headers,'access-control-allow-headers':req.headers()['access-control-request-headers']}});
+    switch(url.pathname){
+     case '/auth/v1/otp':return reply({});
+     case '/auth/v1/verify':
+      if(++attempts===1)return reply({message:'Expired code'},403);
+      return reply({access_token:'test-session',refresh_token:'test-refresh',expires_in:3600,token_type:'bearer',user});
+     case '/auth/v1/logout':return route.fulfill({status:204,headers});
+     case '/rest/v1/rpc/vlsi_summary':
+      return admin?reply([{learners:3,completed_lessons:12,bookmarks:5}]):reply({code:'42501',message:'Access denied'},403);
+     case '/rest/v1/vlsi_progress':
+      if(req.method()==='POST'){
+       writes++;
+       if(req.postDataJSON()[0].user_id!==user.id)return reply({},403);
+       return reply([],201);
+      }
+      return reply([{user_id:user.id,kind:'lesson',item:'0'},{user_id:user.id,kind:'bookmark',item:'mux2'}]);
+     default:unexpected.push(url.pathname);return route.abort();
+    }
+   });
+   page.on('pageerror',error=>unexpected.push(error.message));
+   await page.goto('https://lab.invalid/#learn');
+   await page.getByRole('button',{name:'13',exact:true}).click();
+   await page.getByText('My progress',{exact:true}).click();
+   await page.getByText('Account and sync').click();
+   await page.getByLabel('Email',{exact:true}).fill(user.email);
+   await page.getByText('Send code').click();
+   await page.getByLabel('Email code').fill('123456');
+   await page.getByText('Verify code').click();
+   await page.getByText(/Code verification failed/).waitFor();
+   await page.getByText('Verify code').click();
+   await page.getByText('Merge progress').waitFor();
+   assert.equal(writes,0);
+   await page.getByText('Merge progress').click();
+   await page.getByText(/Merged 1 lessons/).waitFor();
+   assert.equal(writes,1);
+   if(admin)await page.getByText('Accounts with progress · 3').waitFor();
+   else assert.equal(await page.getByText('Admin dashboard').count(),0);
+   await page.getByText('Sign out',{exact:true}).click();
+   await page.getByText('Send code').waitFor();
+   assert.equal(await page.getByText(user.email).count(),0);
+   assert.deepEqual(unexpected,[]);
+   console.log('PASS simulated API responses for '+(admin?'administrator':'learner'));
+   await page.close();
+  }
+ }finally{await browser.close()}
+}
+main().catch(error=>{console.error(error);process.exitCode=1});
