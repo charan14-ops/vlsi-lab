@@ -25,6 +25,9 @@ module tb;
     endtask
     initial #3000000 $fatal(1,"timeout");
 
+    function automatic bit valid_gray(input [4:0] delta);
+        valid_gray = (delta & (delta - 5'd1)) === 5'd0;
+    endfunction
     reg [7:0] reference [0:8191];
     integer written=0, consumed=0, mismatches=0, errors=0;
     reg [4:0] prev_w=0,prev_r=0;
@@ -37,7 +40,7 @@ module tb;
             written=written+1;
         end
         #1;
-        if(!$onehot0(dut.wg ^ prev_w)) errors=errors+1;
+        if(!valid_gray(dut.wg ^ prev_w)) errors=errors+1;
         prev_w=dut.wg;
     end
     always @(posedge rclk) if(rrst_n) begin
@@ -47,7 +50,7 @@ module tb;
             consumed=consumed+1;
         end
         #1;
-        if(dout!==expected || !$onehot0(dut.rg ^ prev_r)) mismatches=mismatches+1;
+        if(dout!==expected || !valid_gray(dut.rg ^ prev_r)) mismatches=mismatches+1;
         prev_r=dut.rg;
     end
     initial begin
@@ -97,6 +100,7 @@ module tb;
             join
             repeat(5) @(negedge rclk);
             pop=1; repeat(22) @(negedge rclk);pop=0;
+            $display("accepted=%0d read=%0d write_errors=%0d read_errors=%0d",written,consumed,errors,mismatches);
             check(consumed==written && empty && mismatches==0 && errors==0,
                   $sformatf("concurrent wrap phase %0d",phase));
         end
