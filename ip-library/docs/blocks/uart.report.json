@@ -1,0 +1,225 @@
+{
+  "id": "uart",
+  "fixture": false,
+  "revision": "985e4a0764a439eeb7f586a3d2ba0c7808e805dc",
+  "versions": {
+    "iverilog": "Icarus Verilog version 12.0 (stable) ()",
+    "verilator": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+    "yosys": "Yosys 0.33 (git sha1 2584903a060)"
+  },
+  "tests": [
+    {
+      "name": "idle under reset",
+      "status": "pass"
+    },
+    {
+      "name": "reject short start",
+      "status": "pass"
+    },
+    {
+      "name": "independent TX decoder 0x41",
+      "status": "pass"
+    },
+    {
+      "name": "even and odd TX parity",
+      "status": "pass"
+    },
+    {
+      "name": "parity stop bits",
+      "status": "pass"
+    },
+    {
+      "name": "loopback",
+      "status": "pass"
+    },
+    {
+      "name": "correct even and odd RX",
+      "status": "pass"
+    },
+    {
+      "name": "corrupt parity",
+      "status": "pass"
+    },
+    {
+      "name": "framing error retained while stalled",
+      "status": "pass"
+    },
+    {
+      "name": "resume after bad stop",
+      "status": "pass"
+    },
+    {
+      "name": "one-cycle overrun on 17th byte",
+      "status": "pass"
+    },
+    {
+      "name": "RX FIFO order and drop newest",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 0",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 1",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 2",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 3",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 4",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 5",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 6",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 7",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 8",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 9",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 10",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 11",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 12",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 13",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 14",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 15",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 16",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 17",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 18",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 19",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 20",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 21",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 22",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 23",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 24",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 25",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 26",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 27",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 28",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 29",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 30",
+      "status": "pass"
+    },
+    {
+      "name": "random byte and phase 31",
+      "status": "pass"
+    },
+    {
+      "name": "TX backpressure with 16 queued and one active",
+      "status": "pass"
+    },
+    {
+      "name": "TX order through FIFO wrap",
+      "status": "pass"
+    }
+  ],
+  "summary": {
+    "pass": 46,
+    "fail": 0
+  },
+  "lint": "pass",
+  "verilator": "pass",
+  "yosys": {
+    "status": "pass",
+    "cells": 1014,
+    "byType": {
+      "$_ANDNOT_": 137,
+      "$_AND_": 21,
+      "$_DFFE_PN0P_": 53,
+      "$_DFFE_PN1P_": 9,
+      "$_DFFE_PP_": 272,
+      "$_DFF_PN0_": 5,
+      "$_DFF_PN1_": 3,
+      "$_MUX_": 264,
+      "$_NAND_": 11,
+      "$_NOR_": 20,
+      "$_NOT_": 19,
+      "$_ORNOT_": 35,
+      "$_OR_": 111,
+      "$_XNOR_": 8,
+      "$_XOR_": 46
+    }
+  },
+  "openlane": null,
+  "rtlRun": "https://github.com/charan14-ops/vlsi-lab/actions/runs/50475539952"
+}

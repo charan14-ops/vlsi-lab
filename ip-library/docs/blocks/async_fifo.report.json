@@ -1,0 +1,91 @@
+{
+  "id": "async_fifo",
+  "fixture": false,
+  "revision": "985e4a0764a439eeb7f586a3d2ba0c7808e805dc",
+  "versions": {
+    "iverilog": "Icarus Verilog version 12.0 (stable) ()",
+    "verilator": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+    "yosys": "Yosys 0.33 (git sha1 2584903a060)"
+  },
+  "tests": [
+    {
+      "name": "reset",
+      "status": "pass"
+    },
+    {
+      "name": "reject underflow",
+      "status": "pass"
+    },
+    {
+      "name": "capacity and overflow",
+      "status": "pass"
+    },
+    {
+      "name": "delayed full release",
+      "status": "pass"
+    },
+    {
+      "name": "drain and hold",
+      "status": "pass"
+    },
+    {
+      "name": "concurrent wrap phase 0",
+      "status": "pass"
+    },
+    {
+      "name": "concurrent wrap phase 1",
+      "status": "pass"
+    },
+    {
+      "name": "concurrent wrap phase 2",
+      "status": "pass"
+    },
+    {
+      "name": "concurrent wrap phase 3",
+      "status": "pass"
+    },
+    {
+      "name": "concurrent wrap phase 4",
+      "status": "pass"
+    },
+    {
+      "name": "concurrent wrap phase 5",
+      "status": "pass"
+    },
+    {
+      "name": "scoreboard and Gray transitions",
+      "status": "pass"
+    },
+    {
+      "name": "coordinated flush",
+      "status": "pass"
+    }
+  ],
+  "summary": {
+    "pass": 13,
+    "fail": 0
+  },
+  "lint": "pass",
+  "verilator": "pass",
+  "yosys": {
+    "status": "pass",
+    "cells": 397,
+    "byType": {
+      "$_ANDNOT_": 28,
+      "$_DFFE_PN0P_": 8,
+      "$_DFFE_PP_": 128,
+      "$_DFF_PN0_": 39,
+      "$_DFF_PN1_": 1,
+      "$_MUX_": 120,
+      "$_NAND_": 5,
+      "$_NOR_": 1,
+      "$_NOT_": 14,
+      "$_ORNOT_": 5,
+      "$_OR_": 20,
+      "$_XNOR_": 7,
+      "$_XOR_": 21
+    }
+  },
+  "openlane": null,
+  "rtlRun": "https://github.com/charan14-ops/vlsi-lab/actions/runs/50475539952"
+}

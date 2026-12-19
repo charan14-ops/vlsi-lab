@@ -4,7 +4,7 @@ From this folder use `npm ci`, `npm run dev` and `npm run build`. Preview dist w
 
 The landing scope and PWM Signals trace read the captured 1 ps VCD conversion. The display shows 10–105 ns of the half-duty test. The PWM slider is a steady-state behavioural illustration. The Proof tab uses the committed CI report and GDS preview. For a clean build use a fresh checkout, since rerunning make report locally regenerates the block JSON.
 
-UART, SPI and Async FIFO contain clearly labeled design previews. The other planned tiles show the proposed specifications. No fixture contributes verification results.
+UART and Async FIFO use real metadata and CI reports. Their demos are pending. The three fixtures are retained for shell testing. SPI uses a labeled design preview. The other planned tiles show the proposed specifications. No fixture contributes verification results.
 
 ## Review checklist
 

@@ -1,0 +1,97 @@
+{
+  "id": "async_fifo",
+  "title": "Asynchronous FIFO",
+  "summary": "Pass words between independent clocks in order.",
+  "difficulty": "advanced",
+  "problem": "Two clocks can sample a changing bus at different instants. Separate write and read pointers let the receiver wait until a word is safe to read.",
+  "ports": [
+    {
+      "name": "wclk",
+      "direction": "input",
+      "width": 1,
+      "description": "Write clock"
+    },
+    {
+      "name": "wrst_n",
+      "direction": "input",
+      "width": 1,
+      "description": "Active-low write reset"
+    },
+    {
+      "name": "push",
+      "direction": "input",
+      "width": 1,
+      "description": "Write request"
+    },
+    {
+      "name": "din",
+      "direction": "input",
+      "width": 8,
+      "description": "Input word"
+    },
+    {
+      "name": "full",
+      "direction": "output",
+      "width": 1,
+      "description": "Write side cannot accept a word"
+    },
+    {
+      "name": "rclk",
+      "direction": "input",
+      "width": 1,
+      "description": "Read clock"
+    },
+    {
+      "name": "rrst_n",
+      "direction": "input",
+      "width": 1,
+      "description": "Active-low read reset"
+    },
+    {
+      "name": "pop",
+      "direction": "input",
+      "width": 1,
+      "description": "Read request"
+    },
+    {
+      "name": "dout",
+      "direction": "output",
+      "width": 8,
+      "description": "Last accepted read, registered"
+    },
+    {
+      "name": "empty",
+      "direction": "output",
+      "width": 1,
+      "description": "Read side cannot supply a word"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "WIDTH",
+      "default": 8,
+      "meaning": "Bits per word, positive integer"
+    },
+    {
+      "name": "DEPTH",
+      "default": 16,
+      "meaning": "Number of words, a power of two of at least two"
+    }
+  ],
+  "keyIdeas": [
+    "Register Gray-code pointers at the source",
+    "Synchronize pointers through two flops",
+    "Compute flags from the next local pointer",
+    "Distinguish wrap from equal memory addresses"
+  ],
+  "commonMistakes": [
+    "Synchronizing a binary pointer bit by bit",
+    "Resetting only one side",
+    "Treating the flags as instantaneous shared state",
+    "Ignoring routing skew on Gray buses"
+  ],
+  "related": [
+    "debounce",
+    "uart"
+  ]
+}

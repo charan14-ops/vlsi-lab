@@ -18,6 +18,7 @@ const mark=icon('M1 16h6V6h7v20h7V16h10',34)
 const arrow=icon('M8 24 24 8M9 8h15v15',20)
 const sun=icon('M16 10a6 6 0 1 0 .01 0M16 2v4m0 20v4M2 16h4m20 0h4M6 6l3 3m14 14 3 3M6 26l3-3M23 9l3-3')
 const moon=icon('M26 21A12 12 0 0 1 11 5a12 12 0 1 0 15 16')
+const verified=id=>['uart','async_fifo','pwm_timer'].includes(id)
 const route=id=>'#/block/'+id
 const num=b=>String(b.index+1).padStart(2,'0')
 $('#app').innerHTML=`<header><nav><a class="brand" href="#/">${mark}${t.brand}</a>
@@ -28,7 +29,7 @@ $('#app').innerHTML=`<header><nav><a class="brand" href="#/">${mark}${t.brand}</
 <section id="blocks"><div class="toolbar"><h2>${t.library}</h2><small>${t.count}</small><label>${icon('M13 4a9 9 0 1 0 .01 0M20 20l8 8',20)}<input type="search" placeholder="${t.search}" aria-label="${t.search}"><kbd>/</kbd></label></div>
 <div class="tiles">${catalog.map(b=>`<a class="tile" href="${route(b.id)}" data-id="${b.id}">
 <span class="head"><span class="symbol">${icon(symbols[b.index],31)}</span>${b.id==='pwm_timer'?'<svg class="micro" aria-hidden="true" viewBox="0 0 80 20"><path d="M0 17H12V3H28V17H44V3H60V17H76V3H80"/></svg>':''}<span class="num">${num(b)}</span>${arrow}</span>
-<strong>${b.title}</strong><span class="desc">${b.summary}</span><span class="fact">${b.fact}${b.id==='pwm_timer'?' · '+t.verified:''}</span>
+<strong>${b.title}</strong><span class="desc">${b.summary}</span><span class="fact">${b.fact}${verified(b.id)?' · '+t.verified:''}</span>
 <span class="peek">${b.second} · ${b.third}</span></a>`).join('')}</div>
 <p id="empty" role="status" hidden><span>${t.noResults}</span> <button>${t.clear}</button></p></section>
 <footer>${t.footer}<a href="${root}">${t.source} ↗</a></footer></main>`
@@ -50,7 +51,8 @@ $('#theme').onclick=()=>{
 const search=$('input'),modal=$('#panel')
 const tiles=[...document.querySelectorAll('.tile')]
 const fixtures=import.meta.glob('./fixtures/*.json')
-const load=id=>id==='pwm_timer'?import('../docs/blocks/pwm_timer.json'):fixtures['./fixtures/'+id+'.json']?.()
+const metadata=import.meta.glob('../docs/blocks/*.json')
+const load=id=>verified(id)?metadata['../docs/blocks/'+id+'.json']():fixtures['./fixtures/'+id+'.json']?.()
 const views=[()=>import('./try.js'),()=>import('./learn.js'),()=>import('./signals.js'),()=>import('./proof.js')]
 tiles.forEach((tile,i)=>{
  const prefetch=()=>{load(catalog[i].id)?.catch(()=>{});views[0]().catch(()=>{})}
@@ -145,4 +147,3 @@ function render(){
 }
 window.addEventListener('hashchange',render)
 render()
-

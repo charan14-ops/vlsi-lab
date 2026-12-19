@@ -1,0 +1,124 @@
+{
+  "id": "uart",
+  "title": "UART",
+  "summary": "Exchange bytes over two serial lines.",
+  "difficulty": "intermediate",
+  "problem": "A processor moves bytes while a serial link carries one bit at a time. Two queues absorb short bursts when the two sides run at different speeds.",
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": 1,
+      "description": "System clock"
+    },
+    {
+      "name": "rst_n",
+      "direction": "input",
+      "width": 1,
+      "description": "Active low reset"
+    },
+    {
+      "name": "tx_data",
+      "direction": "input",
+      "width": 8,
+      "description": "Byte to enqueue"
+    },
+    {
+      "name": "tx_valid",
+      "direction": "input",
+      "width": 1,
+      "description": "Producer has data"
+    },
+    {
+      "name": "tx_ready",
+      "direction": "output",
+      "width": 1,
+      "description": "TX queue has space"
+    },
+    {
+      "name": "tx",
+      "direction": "output",
+      "width": 1,
+      "description": "Idle high serial output"
+    },
+    {
+      "name": "rx",
+      "direction": "input",
+      "width": 1,
+      "description": "Asynchronous serial input"
+    },
+    {
+      "name": "rx_data",
+      "direction": "output",
+      "width": 8,
+      "description": "Oldest received byte"
+    },
+    {
+      "name": "rx_valid",
+      "direction": "output",
+      "width": 1,
+      "description": "RX queue has data"
+    },
+    {
+      "name": "rx_ready",
+      "direction": "input",
+      "width": 1,
+      "description": "Consumer accepts byte"
+    },
+    {
+      "name": "parity_error",
+      "direction": "output",
+      "width": 1,
+      "description": "Parity mismatch on head byte"
+    },
+    {
+      "name": "frame_error",
+      "direction": "output",
+      "width": 1,
+      "description": "Invalid stop bit on head byte"
+    },
+    {
+      "name": "overrun",
+      "direction": "output",
+      "width": 1,
+      "description": "One cycle pulse on dropped byte"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "CLK_HZ",
+      "default": 50000000,
+      "meaning": "Input clock in Hz"
+    },
+    {
+      "name": "BAUD",
+      "default": 115200,
+      "meaning": "Bits per second, at least 16 clocks per bit"
+    },
+    {
+      "name": "PARITY",
+      "default": 0,
+      "meaning": "0 none, 1 even, 2 odd"
+    },
+    {
+      "name": "DEPTH",
+      "default": 16,
+      "meaning": "Entries per queue, power of two >= 2"
+    }
+  ],
+  "keyIdeas": [
+    "Sample near bit centers",
+    "Send bit zero first",
+    "Hold the head byte stable while stalled",
+    "Store flags alongside each byte"
+  ],
+  "commonMistakes": [
+    "Sampling the raw RX pin",
+    "Dropping valid before ready",
+    "Ignoring divisor rounding"
+  ],
+  "related": [
+    "async_fifo",
+    "soc"
+  ]
+}
