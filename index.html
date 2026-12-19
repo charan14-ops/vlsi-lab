@@ -208,9 +208,9 @@ function progress(){
  const next=lessons.findIndex((_,i)=>!done.has(i));
  const percent=Math.round(done.size/lessons.length*100);
  const selected=projects.filter(([,id])=>bookmarks.has(id));
- app.innerHTML=title('My progress','This dashboard uses this browser’s storage. Export a backup to move your progress to another device.')+
+ app.innerHTML=title('My progress','Progress is saved in this browser. Sign in to merge lessons and projects between devices, or export a backup.')+
  '<p id="storageNotice" role="status" class="error">'+(saved?'':'Storage unavailable. Back up before leaving.')+'</p>'+
- (cloud?'<p><a class="btn" href="#account">Account and sync</a></p>':'')+
+ (cloud?'<div class="tabs section"><a class="btn" href="#account">Account and sync</a></div>':'')+
  '<div class="dashboard"><article><small>Learning path</small><h2>'+done.size+' of '+lessons.length+' lessons completed</h2>'+
  '<div class="row wide"><progress aria-label="Lessons completed" max="'+lessons.length+'" value="'+done.size+'"></progress><b>'+percent+'%</b></div>'+
  '<a class="btn primary" href="'+(next<0?'#projects':'#learn/'+next)+'">'+(next<0?'Practice with projects':'Continue · '+lessons[next][0])+'</a>'+
@@ -420,7 +420,7 @@ function timing(){
 
 // Activate only after the provider, email template and database are verified.
 const projectConfig={"url":"https://hyhlaxisigkiejmeqvll.supabase.co","key":"sb_publishable__SPk4vHshtphk5DD3NFrkA_bDHaE1D5"};
-const emailReady=false;
+const emailReady=true;
 const cloud=emailReady?projectConfig:null;
 // Supabase is loaded only for a configured deployment, on the account page.
 // Identity is kept in memory. The browser's learning data stays separate.
@@ -482,10 +482,11 @@ async function account(){
   finally{buttons.forEach(b=>b.disabled=false);box.removeAttribute('aria-busy')}
  }
  function start(){
-  box.innerHTML='<h2>Sign in or create an account</h2><p>Enter your email to receive a one-time code. A first sign-in creates an account.</p><form class="wide"><label>Email<input type="email" autocomplete="email" required maxlength="254"></label><button class="primary section">Send code</button></form><output></output>';
+  box.innerHTML='<h2>Sign in or create an account</h2><p>Enter your email to receive a one-time code. Your first sign-in creates a VLSI Lab account. Supabase manages sign-in and Brevo delivers the email.</p><form class="wide"><label>Email<input type="email" autocomplete="email" required maxlength="254"></label><button class="primary section">Send code</button> <button type="submit" value="existing">I already have a code</button></form><output></output>';
   box.querySelector('form').onsubmit=e=>{
    e.preventDefault();
    const email=box.querySelector('input').value.trim();
+   if(e.submitter?.value==='existing'){confirmEmail(email);return}
    run(async()=>{
     const {error}=await db.auth.signInWithOtp({email});
     if(error)throw error;
@@ -509,6 +510,7 @@ async function account(){
  async function signedIn(user){
   box.innerHTML='<h2>Progress sync</h2><p class="identity"></p><p>Merge this browser’s completed lessons and saved projects with your account. This also copies cloud items to this browser. Removed bookmarks may return. Your name and notes stay local.</p><p>Only merge on a personal device. Signing out keeps local progress.</p><div class="tabs"><button class="primary">Merge progress</button><button>Sign out</button></div><output></output><div class="wide" id="summary"></div>';
   box.querySelector('.identity').textContent=user.email;
+  box.insertAdjacentHTML('beforeend','<a class="btn" href="#progress">Open dashboard</a>');
   const [merge,leave]=box.querySelectorAll('button');
   merge.onclick=()=>run(async status=>{
    const rows=syncRows(user.id);
