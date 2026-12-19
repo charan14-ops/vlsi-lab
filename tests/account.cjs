@@ -46,7 +46,7 @@ async function main(){
    await page.getByText('My progress',{exact:true}).click();
    await page.getByText('Account and sync').click();
    await page.getByLabel('Email',{exact:true}).fill(user.email);
-   await page.getByText('Send code').click();
+   await page.getByText(admin?'I already have a code':'Send code',{exact:true}).click();
    await page.getByLabel('Email code').fill('123456');
    await page.getByText('Verify code').click();
    await page.getByText(/Code verification failed/).waitFor();
