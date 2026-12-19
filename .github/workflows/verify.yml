@@ -2,7 +2,7 @@ name: Verify digital designs
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'tests/account.cjs', 'test.mjs', 'scripts/hash.mjs', '.github/workflows/verify.yml']
+    paths: ['index.html', 'tutor.mjs', 'tests/tutor.cjs', 'tests/inference.cjs', 'tests/account.cjs', 'test.mjs', 'scripts/hash.mjs', '.github/workflows/verify.yml']
 permissions:
   contents: read
 jobs:
@@ -205,3 +205,9 @@ jobs:
           NODE
       - name: Test accounts against simulated provider responses
         run: node tests/account.cjs
+
+      - name: Test tutor controls and source handling
+        run: node tests/tutor.cjs
+      - name: Check real browser inference on tutor releases
+        if: contains(github.event.head_commit.message, '[check model]')
+        run: node tests/inference.cjs

@@ -64,3 +64,15 @@ Use **Merge progress** on a personal device to combine completed lessons and boo
 - Both signup and returning-user templates must include the numeric [email code](https://supabase.com/docs/guides/auth/auth-email-passwordless). Monitor delivery and rate limits before expanding access.
 - The [browser test](tests/account.cjs) uses simulated provider responses. VERIFY production sign-in, sign-out and cross-device merge with real accounts separately.
 - Provision the verified owner by Supabase user ID through the private administrator allowlist. Ordinary learners must never have access to aggregate reports.
+
+## Ask AI
+
+Choose the floating **Ask AI** button on the right of any lab. Ask one complete digital design question at a time. Try “When does XOR output 1?” or “What causes signed overflow?” Close with Escape or the × button. Clear removes the chat and stops the worker.
+
+The browser runs [FLAN-T5-small](https://huggingface.co/Xenova/flan-t5-small) through [Transformers.js](https://huggingface.co/docs/transformers.js/en/index) in a dedicated worker. Allow about 120 MB for the initial download. The browser may cache model files. No API key or student login is needed. Serve index.html and tutor.mjs together over HTTPS or localhost. Opening the HTML file directly will not work for inference.
+
+The model generates a short answer from a matching lab note and optional English Wikipedia excerpt. The panel shows generated wording only when it occurs in a source. Otherwise it labels a source excerpt separately. Matching text can still be irrelevant or incomplete. Check the linked material before relying on an answer. This is a study tool for standalone questions, without conversation memory or general web browsing.
+
+Questions stay in memory on this page. With **Search Wikipedia too** checked, Wikipedia receives search terms derived from your question, which may include the whole question. Avoid personal information. Excerpts link to their [Wikipedia contributors and licensing terms](https://en.wikipedia.org/wiki/Wikipedia:Copyrights). The model host and runtime CDN receive asset requests. Closing the panel cancels active generation. Reloading clears the chat.
+
+Run `node tests/tutor.cjs` with Playwright and Chromium installed for isolated UI checks. Run `node tests/inference.cjs` to exercise the live model download. Include `[check model]` in the release commit message to run this network-dependent check in Actions.

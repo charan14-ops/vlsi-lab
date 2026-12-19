@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PXm8OOuIL0ZGKEIH7vMJdEyOk/xHQ1Bqp5nF1lQSehE=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hjBzTAG4cIONBae6NnUF8FZ8JprlHVfJ+N6Oi4ATRB0=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; worker-src 'self'; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>VLSI Lab · Digital logic simulator</title>
 <meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
 <style>
@@ -146,6 +146,32 @@ button:active,.btn:active{transform:scale(.98)}
 .adder .column:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 #traceInfo{border-left:3px solid #c7b6ff;padding:4px 14px;line-height:1.6;margin:18px 0}
 #traceInfo b{color:var(--mint)}
+/* The tutor floats outside the routed lab so changing experiments keeps the session. */
+#askAI{position:fixed;right:0;bottom:max(12vh,64px);z-index:10;display:flex;align-items:center;gap:8px;background:var(--mint);color:#082323;border:0;border-radius:22px 0 0 22px;box-shadow:0 5px 25px #02091766;padding:11px 13px;font-weight:750}
+#askAI:hover{background:#b3ffe7}
+#tutor{position:fixed;inset:0 0 0 auto;margin:0;width:min(418px,100vw);max-width:100vw;height:100%;height:100dvh;max-height:100dvh;padding:0;color:#eef3ff;border-radius:18px 0 0 18px;box-shadow:-14px 0 55px #0006}
+#tutor[open]{display:flex;flex-direction:column}
+#tutor::backdrop{background:#04081366}
+#tutor .bar{flex-wrap:nowrap;padding:14px 16px}
+#tutor .bar strong{flex:1}
+#tutor .bar button{padding:9px 11px}
+#messages{flex:1;min-height:60px;overflow:auto;padding:18px;overscroll-behavior:contain;overflow-wrap:anywhere}
+#messages button{display:block;text-align:left;margin-top:10px;font-size:.92rem}
+#messages a,#messages b{color:var(--mint)}
+#messages a{text-decoration:underline;text-underline-offset:3px}
+#messages p{margin:6px 0 12px;line-height:1.52}
+#messages .question{background:#263c54;color:white;margin:16px 0 18px auto;border-radius:15px 15px 3px 15px;padding:10px 14px;width:fit-content;max-width:90%}
+#messages .answer{color:#eef3ff;white-space:pre-wrap}
+#messages details{background:#0e141f;border-radius:10px;padding:12px;margin:10px 0;font-size:.93rem}
+#messages summary{cursor:pointer}
+#composer{padding:14px 16px max(16px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#composer textarea{display:block;width:100%;min-height:50px;margin:9px 0;resize:vertical;max-height:18vh;font:inherit}
+#composer label{display:flex;align-items:center;gap:8px;font-size:.92rem}
+#composer input{width:18px;height:18px;margin:0}
+#composer p{font-size:.82rem;line-height:1.4}
+#composer button{width:100%}
+@media(max-width:650px){#askAI{padding:10px 8px;font-size:.84rem;flex-direction:column;gap:2px;border-radius:15px 0 0 15px;bottom:14vh}#tutor{border-radius:0}footer{padding-bottom:120px}}
+@media print{#askAI,#tutor[open]{display:none}}
 </style></head>
 <body><a class="skip" href="#app" id="skip">Skip to content</a>
 <header><div class="wrap"><a class="brand" href="#lab" aria-label="VLSI Lab home"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="currentColor"/><path stroke="#092520" stroke-width="3" d="M5 21h7V11h7v14h6V15h6"/></svg>VLSI Lab</a>
@@ -153,6 +179,18 @@ button:active,.btn:active{transform:scale(.98)}
 <div class="utilities"><button id="find" aria-label="Search the lab" title="Search the lab (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><kbd>/</kbd></button><a class="btn" href="#progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-5m7 5V9m7 11V4" stroke-width="3"/></svg>My progress</a></div></div></header>
 <dialog id="finder" aria-label="Search the lab"><div class="row"><input type="search" aria-label="Search lessons, projects and tools" id="query" placeholder="Search lessons, projects and tools" autocomplete="off"><button id="closeFind" aria-label="Close search">✕</button></div><div id="matches"></div></dialog>
 <main id="app" tabindex="-1"></main>
+<button id="askAI" aria-haspopup="dialog" aria-controls="tutor"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 7V3m-2 0h4M2 12v4m20-4v4"/><rect x="5" y="7" width="14" height="13" rx="4"/><path d="M9 12v1m6-1v1m-5 3h4"/></svg>Ask AI</button>
+<dialog id="tutor" aria-label="VLSI AI tutor">
+ <div class="bar row"><strong>VLSI AI tutor</strong><button id="clearChat">Clear</button><button id="closeChat" aria-label="Close AI tutor">✕</button></div>
+ <div id="messages" role="log" aria-label="Questions and answers"></div>
+ <form id="composer">
+  <label><input type="checkbox" id="useWiki"> Search Wikipedia too</label>
+  <p>When checked, search terms from your question go to Wikipedia. Leave out private information.</p>
+  <textarea id="askText" rows="2" maxlength="240" aria-label="Ask a digital design question" placeholder="What does a full adder do?" required></textarea>
+  <button id="sendAI" class="primary">Ask AI</button>
+  <p>Runs on your device. First use downloads about 120 MB. AI can make mistakes. Check the sources.</p>
+ </form>
+</dialog>
 <footer><span>VLSI Lab · Digital design playground</span><a href="#portfolio">Project portfolio</a><a href="https://github.com/charan14-ops/vlsi-lab">Source on GitHub</a></footer>
 <script>
 'use strict';
@@ -913,6 +951,148 @@ function byteLab(){
  app.querySelectorAll('[data-sum]').forEach(el=>el.onclick=()=>{[,left,right]=cases[el.dataset.sum];paint()});
  $('swap').onclick=()=>{[left,right]=[right,left];paint()};paint();
 }
+function setupTutor(){
+ const panel=$('tutor'),log=$('messages'),input=$('askText'),send=$('sendAI'),wiki=$('useWiki');
+ let worker,active;
+ const sources=[
+  ['XOR gate','A two-input XOR gate outputs 1 when its inputs are different. It outputs 0 when the inputs are equal.','lab/XOR'],
+  ...Object.entries(gates).slice(1).map(([name,[,text]])=>[name+' gate',name+' gate. '+text,'lab/'+name]),
+  ['VLSI','Very large scale integration (VLSI) combines many transistors on a single chip to build circuits such as processors.','learn'],
+  ['Verilog','Verilog is a hardware description language for modeling digital circuits. A continuous assignment such as assign y = a & b; describes an AND gate.','verilog'],
+  ['Carry and signed overflow','Carry out is the ninth bit of the unsigned sum. Signed overflow occurs when the exact sum is outside −128 to 127. XOR the carry into bit 7 with the carry out to detect signed overflow.','adder'],
+  ['Karnaugh map K-map','A Karnaugh map simplifies Boolean expressions by grouping adjacent ones in powers of two. Opposite edges touch. A don’t-care cell can join a group if that simplifies the expression.','kmap'],
+  ...lessons.map(([name,text],i)=>[name,text,'learn/'+i]),
+  ...projects.map(([name,id,text])=>[name,text,'projects/'+id])
+ ];
+ function add(tag,text,cls='',parent=log){
+  const node=document.createElement(tag);
+  node.textContent=text;node.className=cls;parent.append(node);return node;
+ }
+ function intro(){
+  log.replaceChildren();
+  add('b','Ask about digital design');
+  add('p','Ask one complete question at a time. I use lab notes and optional Wikipedia excerpts. This chat clears on reload.');
+  for(const q of ['When does XOR output 1?','What causes signed overflow?','What is a Karnaugh map?']){
+   const btn=add('button',q);
+   btn.onclick=()=>{input.value=q;input.focus()};
+  }
+ }
+ function cancel(){
+  active?.abort();active=null;
+  worker?.terminate();worker=null;
+  input.disabled=false;send.textContent='Ask AI';
+ }
+ $('askAI').onclick=()=>{panel.showModal();input.focus()};
+ $('closeChat').onclick=()=>panel.close();
+ panel.onclose=()=>{if(active){cancel();add('p','Generation stopped.')}};
+ $('clearChat').onclick=()=>{cancel();intro();input.value='';input.focus()};
+ log.onclick=e=>{if(e.target.matches('a[href^="#"]'))panel.close()};
+ input.onkeydown=e=>{
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('composer').requestSubmit()}
+ };
+ // Treat all network content and model output as text, including Wikipedia titles.
+ async function lookup(terms,signal){
+  const query=new URLSearchParams({action:'query',generator:'search',gsrsearch:terms,gsrlimit:'2',prop:'extracts',exintro:'1',explaintext:'1',exchars:'680',exlimit:'2',format:'json',origin:'*'});
+  const response=await fetch('https://en.wikipedia.org/w/api.php?'+query,{
+   signal,credentials:'omit',referrerPolicy:'no-referrer',
+   headers:{'Api-User-Agent':'VLSILab/1.0 (https://github.com/charan14-ops/vlsi-lab)'}
+  });
+  if(!response.ok)throw Error();
+  const data=await response.json();
+  if(data.error)throw Error();
+  const page=Object.values(data.query?.pages||{}).sort((a,b)=>a.index-b.index).find(p=>p.extract?.trim());
+  if(!page)return;
+  return ['Wikipedia · '+page.title,page.extract.slice(0,680),'https://en.wikipedia.org/wiki/'+encodeURIComponent(page.title.replaceAll(' ','_'))];
+ }
+ $('composer').onsubmit=async e=>{
+  e.preventDefault();
+  if(active){cancel();add('p','Generation stopped.');log.scrollTop=log.scrollHeight;input.focus();return}
+  const question=input.value.trim();
+  if(!question)return;
+  const run=active=new AbortController();
+  const online=wiki.checked;
+  input.disabled=true;input.value='';send.textContent='Stop';
+  add('p',question,'question');
+  const status=add('p',online?'Searching Wikipedia…':'Checking lab notes…');
+  log.scrollTop=log.scrollHeight;
+  const terms=[...new Set((question.toLowerCase().match(/[a-z0-9]+/g)||[]).filter(t=>!('a an the when how what is does do are for of to in on why explain can you me it between with please tell give about outputs output'.split(' ').includes(t))))];
+  const matches=sources.map(([name,text,path])=>{
+   const title=name.toLowerCase().match(/[a-z0-9]+/g),words=text.toLowerCase().match(/[a-z0-9]+/g);
+   return {name,text,path,score:terms.reduce((n,t)=>n+(title.includes(t)?(t==='gate'?1:t==='and'&&terms.length>2?0:5):words.includes(t)&&t.length>2?1:0),0)};
+  }).sort((a,b)=>b.score-a.score);
+  const refs=[];
+  if(matches[0].score>=2||terms.some(t=>t.length>3&&matches[0].text.toLowerCase().split(/\W+/).includes(t)))refs.push(matches[0]);
+  let notice='';
+  run.signal.addEventListener('abort',()=>status.remove());
+  if(online){
+   try{
+    const result=await lookup(terms.join(' ')||question,AbortSignal.any([run.signal,AbortSignal.timeout(9000)]));
+    if(result){const [name,text,path]=result;refs.push({name,text,path})}
+    else notice='No Wikipedia result.';
+   }catch{notice='Wikipedia unavailable.'}
+   if(active!==run)return;
+  }
+  status.remove();
+  if(notice)add('p',notice);
+  function finish(){
+   active=null;input.disabled=false;send.textContent='Ask AI';
+   log.scrollTop=log.scrollHeight;input.focus();
+  }
+  if(!refs.length){
+   add('p',online?'No source found. Try a specific term such as “multiplexer”.':'No matching lab note. Try a different term or enable Wikipedia.');
+   finish();return;
+  }
+  for(const ref of refs){
+   const box=add('details','');
+   add('summary',ref.name,'',box);
+   add('p',ref.text,'',box);
+   const link=add('a',ref.path.startsWith('https')?'Read Wikipedia ↗':'Open in lab','',box);
+   link.href=ref.path.startsWith('https')?ref.path:'#'+ref.path;
+   if(link.protocol==='https:'&&link.origin!==location.origin){link.target='_blank';link.rel='noopener noreferrer'}
+  }
+  // Keep the reference readable even on a slow first model download.
+  if(!worker)log.querySelectorAll('details')[log.querySelectorAll('details').length-refs.length].open=true;
+  const label=add('b','Preparing AI…');
+  const context=refs.map(ref=>ref.text).join(' ').slice(0,940);
+  let settled=false;
+  log.scrollTop=log.scrollHeight;
+  function failed(){
+   if(active!==run)return;
+   settled=true;
+   label.textContent='AI unavailable · source excerpt';
+   add('p',refs[0].text,'answer');
+   cancel();input.value=question;log.scrollTop=log.scrollHeight;input.focus();
+  }
+  const timer=setTimeout(failed,600000);
+  run.signal.addEventListener('abort',()=>{clearTimeout(timer);if(!settled)label.remove()});
+  try{
+   worker??=new Worker('tutor.mjs');
+   worker.onerror=failed;
+   worker.onmessage=({data})=>{
+    if(active!==run)return;
+    if(data.status){label.textContent=data.status;return}
+    if(!data.answer){failed();return}
+    clearTimeout(timer);
+    // This small model can invent facts. Show only a supported span, with
+    // its surrounding sentence, or visibly fall back to the retrieved text.
+    const span=data.answer.trim().replace(/[.!?]+$/,'').toLowerCase();
+    const support=span.length>=4&&refs.find(ref=>ref.text.toLowerCase().includes(span));
+    if(support){
+     const sentence=support.text.split(/(?<=[.!?])\s+/).find(s=>s.toLowerCase().includes(span))||support.text;
+     label.textContent='AI answer · '+support.name;
+     add('p',data.answer,'answer');
+     if(sentence.toLowerCase().replace(/[.!?]+$/,'')!==span)add('p',sentence);
+    }else{
+     label.textContent='Source excerpt · AI wording could not be verified';
+     add('p',refs[0].text,'answer');
+    }
+    finish();
+   };
+   worker.postMessage({question,context});
+  }catch{failed()}
+ };
+ intro();
+}
 function setupSearch(){
  const modal=$('finder'),input=$('query'),results=$('matches');
  const entries=[['Logic gate simulator','lab','Simulator'],['D flip-flop timing lab','timing','Simulator'],['Verilog playground','verilog','Tool'],['Karnaugh map · K-map','kmap','Tool'],['8-bit adder · binary overflow','adder','Tool'],['My progress','progress','Dashboard'],['Project portfolio','portfolio','Dashboard'],
@@ -944,7 +1124,7 @@ function setupSearch(){
   }
  };
  document.addEventListener('keydown',e=>{
-  if(modal.open||e.altKey||e.metaKey||e.ctrlKey||e.target.matches('input,textarea,select,[contenteditable]'))return;
+  if($('tutor').open||modal.open||e.altKey||e.metaKey||e.ctrlKey||e.target.matches('input,textarea,select,[contenteditable]'))return;
   if(e.key==='/'){e.preventDefault();open()}
   if(!e.repeat&&['a','b'].includes(e.key.toLowerCase()))$(e.key.toUpperCase())?.click();
  });
@@ -975,5 +1155,5 @@ try{
  if(Array.isArray(stored))stored.filter(validProject).forEach(id=>bookmarks.add(id));
 }catch{saved=false}
 $('skip').onclick=e=>{e.preventDefault();app.focus()};
-setupSearch();window.addEventListener('hashchange',route);route();
+setupTutor();setupSearch();window.addEventListener('hashchange',route);route();
 </script></body></html>
