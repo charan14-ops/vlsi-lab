@@ -50,6 +50,7 @@ details{width:100%}summary{cursor:pointer;color:var(--cyan);padding:8px 0}
  pre,table,.study p{font-size:10pt}pre{padding:0;line-height:1.4}th,td{border-color:#aaa}
 }
 .identity{overflow-wrap:anywhere;max-width:100%}#accountBox button:disabled{opacity:.6;cursor:wait}#accountBox form{margin-top:10px}#wave{width:100%}
+#summary:not(:empty){border-top:1px solid var(--line);padding-top:20px}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:12px;margin:18px 0}.metrics>div{background:#0b1422;border:1px solid var(--line);padding:16px;border-radius:12px;color:var(--dim);font-size:.92rem}.metrics b{display:block;font-size:1.9rem;margin-top:6px}
 </style></head>
 <body><a class="skip" href="#app" onclick="document.getElementById('app').focus();return false">Skip to content</a>
 <header><div class="wrap"><a class="brand" href="#lab"><svg width="37" height="37" viewBox="0 0 40 40" fill="none" stroke="#54e6ff" stroke-width="2.5" stroke-linejoin="round"><rect x="6" y="6" width="28" height="28" rx="7"/><path d="M13 1v5m7-5v5m7-5v5M13 34v5m7-5v5m7-5v5M1 13h5m-5 7h5m-5 7h5m28-14h5m-5 7h5m-5 7h5M10 23h6v-9h8v9h6"/></svg><div>VLSI<span> Lab</span></div></a>
@@ -524,22 +525,43 @@ async function account(){
    if(!box.isConnected)return;
    incoming.lessons.forEach(i=>done.add(i));incoming.projects.forEach(id=>bookmarks.add(id));
    saveProgress();
-   status.textContent=saved?'Merged '+done.size+' lessons and '+bookmarks.size+' saved projects.':'Cloud saved. Browser storage unavailable.';
+   if(summary.querySelector('h2'))await refreshTotals();
+   status.textContent=saved?'Merged '+done.size+(done.size===1?' lesson and ':' lessons and ')+bookmarks.size+(bookmarks.size===1?' saved project.':' saved projects.'):'Cloud saved. Browser storage unavailable.';
   },'Merge incomplete. Reopen your account and retry. Local progress is still available.');
   leave.onclick=()=>run(async()=>{
    const {error}=await db.auth.signOut({scope:'local'});
    if(error)throw error;
    if(box.isConnected)start();
   },'Sign-out failed. Reload to clear the in-memory session.');
-  // The database checks the administrator allowlist before returning totals.
+  // Never infer a role from the browser. Recheck permissions on every refresh.
   const summary=box.querySelector('#summary');
-  try{
-   const {data,error}=await db.rpc('vlsi_summary');
-   if(error||!summary.isConnected||!data?.length)return;
-   const {learners,completed_lessons,bookmarks}=data[0];
-   if(![learners,completed_lessons,bookmarks].every(Number.isSafeInteger))return;
-   summary.innerHTML='<h2>Admin dashboard</h2><p>Accounts with progress · '+learners+'</p><p>Lessons completed · '+completed_lessons+'</p><p>Projects saved · '+bookmarks+'</p>';
-  }catch{/* Reporting is optional and never grants access on a failed request. */}
+  let request=0;
+  async function refreshTotals(){
+   const current=++request;
+   const hadReport=summary.childElementCount>0;
+   summary.replaceChildren();
+   summary.setAttribute('aria-busy','true');
+   try{
+    const {data,error}=await db.rpc('vlsi_summary');
+    if(!summary.isConnected||current!==request||error?.code==='42501')return;
+    if(error||data?.length!==1)throw Error('Report unavailable');
+    const {learners,completed_lessons,bookmarks}=data[0];
+    const totals=[learners,completed_lessons,bookmarks];
+    if(!totals.every(n=>Number.isSafeInteger(n)&&n>=0))throw Error('Invalid totals');
+    const now=new Date();
+    const csv='timestamp_utc,accounts_with_progress,completed_lessons,saved_projects\r\n'+now.toISOString()+','+totals.join(',')+'\r\n';
+    summary.innerHTML='<h2>Admin dashboard</h2><p>Counts include only data students have merged with their accounts.</p>'+
+     '<div class="metrics">'+['Accounts with progress','Lessons completed','Projects saved'].map((label,i)=>'<div>'+label+'<b>'+totals[i]+'</b></div>').join('')+'</div>'+
+     '<div class="tabs"><button type="button">Refresh totals</button><a class="btn" download="vlsi-totals.csv" href="data:text/csv;charset=utf-8,'+encodeURIComponent(csv)+'">Export totals</a></div>'+
+     '<p role="status">Updated '+now.toLocaleTimeString()+'</p>';
+    summary.querySelector('button').onclick=refreshTotals;
+   }catch{
+    if(!summary.isConnected||current!==request||!hadReport)return;
+    summary.innerHTML='<p role="alert">Totals unavailable. Try again or sign back in.</p><button>Retry report</button>';
+    summary.querySelector('button').onclick=refreshTotals;
+   }finally{if(current===request)summary.removeAttribute('aria-busy')}
+  }
+  await refreshTotals();
  }
 }
 

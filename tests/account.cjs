@@ -12,7 +12,7 @@ async function main(){
    const page=await browser.newPage({viewport:{width:360,height:800}});
    page.setDefaultTimeout(7000);
    const user={id:'demo-learner',email:'learner@example.invalid',app_metadata:{},user_metadata:{}};
-   let writes=0,attempts=0;
+   let reports=0;let writes=0,attempts=0;
    const unexpected=[];
    const headers={'access-control-allow-origin':'https://lab.invalid','access-control-allow-methods':'GET, POST, OPTIONS','access-control-allow-headers':'*'};
    await page.route('**/*',async route=>{
@@ -29,7 +29,8 @@ async function main(){
       return reply({access_token:'test-session',refresh_token:'test-refresh',expires_in:3600,token_type:'bearer',user});
      case '/auth/v1/logout':return route.fulfill({status:204,headers});
      case '/rest/v1/rpc/vlsi_summary':
-      return admin?reply([{learners:3,completed_lessons:12,bookmarks:5}]):reply({code:'42501',message:'Access denied'},403);
+      reports++;
+      return admin&&reports<=3?reply([{learners:reports+1,completed_lessons:12,bookmarks:5}]):reply({code:'42501',message:'Access denied'},403);
      case '/rest/v1/vlsi_progress':
       if(req.method()==='POST'){
        writes++;
@@ -54,9 +55,19 @@ async function main(){
    await page.getByText('Merge progress').waitFor();
    assert.equal(writes,0);
    await page.getByText('Merge progress').click();
-   await page.getByText(/Merged 1 lessons/).waitFor();
+   await page.getByText(/Merged 1 lesson/).waitFor();
    assert.equal(writes,1);
-   if(admin)await page.getByText('Accounts with progress · 3').waitFor();
+   if(admin){
+    await page.getByText('3',{exact:true}).waitFor();
+    await page.getByText('Refresh totals').click();
+    await page.getByText('4',{exact:true}).waitFor();
+    const csv=await page.getByText('Export totals').getAttribute('href');
+    assert.ok(decodeURIComponent(csv).includes(',4,12,5'));
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await page.getByText('Refresh totals').click();
+    await page.getByText('Admin dashboard').waitFor({state:'detached'});
+    assert.equal(await page.getByText('Export totals').count(),0);
+   }
    else assert.equal(await page.getByText('Admin dashboard').count(),0);
    await page.getByText('Sign out',{exact:true}).click();
    await page.getByText('Send code').waitFor();
