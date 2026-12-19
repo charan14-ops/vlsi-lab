@@ -1,0 +1,401 @@
+{
+  "id": "pwm_timer",
+  "fixture": false,
+  "revision": "861ecfc799e49abfb29ec0eecf5d6dcd69b24ca7",
+  "versions": {
+    "iverilog": "Icarus Verilog version 12.0 (stable) ()",
+    "verilator": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+    "yosys": "Yosys 0.33 (git sha1 2584903a060)"
+  },
+  "tests": [
+    {
+      "name": "asynchronous reset",
+      "status": "pass"
+    },
+    {
+      "name": "half duty",
+      "status": "pass"
+    },
+    {
+      "name": "retain active duty mid period",
+      "status": "pass"
+    },
+    {
+      "name": "update on rollover",
+      "status": "pass"
+    },
+    {
+      "name": "disable",
+      "status": "pass"
+    },
+    {
+      "name": "zero period",
+      "status": "pass"
+    },
+    {
+      "name": "unit period",
+      "status": "pass"
+    },
+    {
+      "name": "zero duty",
+      "status": "pass"
+    },
+    {
+      "name": "full duty",
+      "status": "pass"
+    },
+    {
+      "name": "saturation",
+      "status": "pass"
+    },
+    {
+      "name": "maximum period and one low cycle",
+      "status": "pass"
+    },
+    {
+      "name": "start widths 8 4 1",
+      "status": "pass"
+    },
+    {
+      "name": "narrow duty thresholds",
+      "status": "pass"
+    },
+    {
+      "name": "4 bit rollover at 15",
+      "status": "pass"
+    },
+    {
+      "name": "8 bit rollover at 255",
+      "status": "pass"
+    },
+    {
+      "name": "mid pulse asynchronous reset",
+      "status": "pass"
+    },
+    {
+      "name": "complete period before stop",
+      "status": "pass"
+    },
+    {
+      "name": "final tick when stopping",
+      "status": "pass"
+    },
+    {
+      "name": "idle after stop",
+      "status": "pass"
+    },
+    {
+      "name": "resume without spurious tick",
+      "status": "pass"
+    },
+    {
+      "name": "interrupt active pulse",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 0",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 1",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 2",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 3",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 4",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 5",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 6",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 7",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 8",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 9",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 10",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 11",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 12",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 13",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 14",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 15",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 16",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 17",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 18",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 19",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 20",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 21",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 22",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 23",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 24",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 25",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 26",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 27",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 28",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 29",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 30",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 31",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 32",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 33",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 34",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 35",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 36",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 37",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 38",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 39",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 40",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 41",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 42",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 43",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 44",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 45",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 46",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 47",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 48",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 49",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 50",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 51",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 52",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 53",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 54",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 55",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 56",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 57",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 58",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 59",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 60",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 61",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 62",
+      "status": "pass"
+    },
+    {
+      "name": "seed 1a2b3c4d case 63",
+      "status": "pass"
+    }
+  ],
+  "summary": {
+    "pass": 85,
+    "fail": 0
+  },
+  "lint": "pass",
+  "verilator": "pass",
+  "yosys": {
+    "status": "pass",
+    "cells": 333,
+    "byType": {
+      "$_ANDNOT_": 90,
+      "$_AND_": 37,
+      "$_DFFE_PN0P_": 32,
+      "$_DFF_PN0_": 17,
+      "$_NAND_": 12,
+      "$_NOR_": 11,
+      "$_NOT_": 16,
+      "$_ORNOT_": 20,
+      "$_OR_": 36,
+      "$_XNOR_": 8,
+      "$_XOR_": 54
+    }
+  },
+  "openlane": {
+    "version": "2.3.10",
+    "pdk": "sky130A",
+    "library": "sky130_fd_sc_hd",
+    "clockPeriodNs": 20,
+    "areaUm2": 3799.89,
+    "dieAreaUm2": 14672.8,
+    "setupSlackNs": 7.782386511056322,
+    "holdSlackNs": 0.11364881579723064,
+    "drc": 0,
+    "lvs": "pass",
+    "checks": {
+      "magic__drc_error__count": 0,
+      "klayout__drc_error__count": 0,
+      "design__lvs_error__count": 0,
+      "design__max_fanout_violation__count": 0,
+      "design__max_slew_violation__count": 0,
+      "design__max_cap_violation__count": 0,
+      "antenna__violating__nets": 0,
+      "route__drc_errors": 0
+    },
+    "layout": "docs/blocks/pwm_timer.layout.png",
+    "flowRun": "https://github.com/charan14-ops/vlsi-lab/actions/runs/50439694682",
+    "gdsSha256": "0a584db84d80c6bdbf7bb8c332f68d0006fe2a7307eea9324d1a4c9f9a843c5e"
+  },
+  "rtlRun": "https://github.com/charan14-ops/vlsi-lab/actions/runs/50439694688"
+}

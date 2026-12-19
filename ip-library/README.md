@@ -31,32 +31,21 @@ In Actions open the regression job, then download the rtl artifact from the run 
 
 Copy the [PWM/timer](blocks/pwm_timer/) layout. The folder name must match the top module. Put synthesizable .sv sources in rtl/ and a tb top in tb/. Include ../../tools/block.mk in the Makefile. Adapt synth.ys, write build/stat.json and have the testbench honor +wave, write build/window.vcd and emit the [required check markers](PLAN.md). All direct subdirectories of blocks/ enter the regression automatically.
 
-## Twenty-day delivery plan
+## December 19–25, 2026 • seven-day stretch plan
 
-18 December 2026 through 6 January 2027 inclusive, IST. These are targets. A merged design or a passing run requires separate evidence.
+The target is December 25 IST. This schedule depends on daily execution, website reviews and device access. Keep unfinished items visible through release.
 
-| Day | Date | Engineering | Website and teaching |
-|---|---|---|---|
-| 1 | Dec 18 | Interfaces, waveform conversion and tests | Select A and define navigation |
-| 2 | Dec 19 | Linux CI, tool versions, shared Makefile and report checks, check OpenLane host and PDK access | Build responsive shell with three fixtures, stop for review |
-| 3 | Dec 20 | PWM/timer first to unblock SKY130, synthesis and constraints | Draft PWM lab |
-| 4 | Dec 21 | Start physical flow, UART queues and TX | Waveform viewer after shell review |
-| 5 | Dec 22 | UART RX, errors, random tests and proof files | Viewer input tests and review, UART lab |
-| 6 | Dec 23 | Async FIFO and CDC checks | FIFO lab and demo vectors |
-| 7 | Dec 24 | SPI master and slave, four modes | UART and FIFO demos after viewer review |
-| 8 | Dec 25 | I2C including NACK and stretching | SPI and I2C labs and models |
-| 9 | Dec 26 | CRC and debounce | CRC, PWM and button models and labs |
-| 10 | Dec 27 | ALU and register file, regress all eight | ALU lab and model |
-| 11 | Dec 28 | APB-style SoC integration | SoC transaction demo and lab |
-| 12 | Dec 29 | System sequence, regression and reports | Model parity tests and demo review |
-| 13 | Dec 30 | Physical reruns, timing and area | Learn and Proof after demo review |
-| 14 | Dec 31 | DRC, LVS, GDS and layout capture | Physical design lab, glossary and search |
-| 15 | Jan 1 | Reproduce physical run and document commands | Pack sheet, tour and review |
-| 16 | Jan 2 | Parameter sweeps and failure injection | Viva and interview answers |
-| 17 | Jan 3 | Clean checkout regression | Workshop, accessibility and mobile checks after review |
-| 18 | Jan 4 | Audit all nine reports against sources | Performance, browsers and deployment guides |
-| 19 | Jan 5 | Repair failures and rerun affected checks | Check ten labs, links, keyboard and touch |
-| 20 | Jan 6 | Final evidence audit and release candidate | Publish completion ledger with remaining gaps |
+| Date | Engineering | Website and teaching |
+|---|---|---|
+| Dec 19 | Finish PWM, WSL2, OpenLane and SKY130 | Publish the PWM lab, layout and proof. Prepare the Instrument Bench shell for review |
+| Dec 20 | UART and asynchronous FIFO | Shell review, waveform viewer and labs |
+| Dec 21 | SPI master and slave, I2C | Viewer review, reference models and labs |
+| Dec 22 | CRC, debounce, ALU and register file | Remaining peripheral demos and labs |
+| Dec 23 | APB-style SoC and full regression | SoC demo, model tests and demo review |
+| Dec 24 | Physical rerun, report audit and negative tests | Learn, Proof, search, tour and pack review. Finish 10 labs, viva, interview material and workshop |
+| Dec 25 | Clean checkout regression, triage and release audit | Accessibility, performance, browsers, QA and deployment handoff |
+
+[Verified PWM block](blocks/pwm_timer/) · [SKY130 evidence](physical/pwm_timer/) · [First lab](labs/pwm_timer.md)
 
 ## Delivery rules
 
