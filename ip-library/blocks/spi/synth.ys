@@ -1,0 +1,5 @@
+read_verilog -sv rtl/spi_master.sv rtl/spi_slave.sv rtl/spi.sv
+hierarchy -check -top spi
+synth -flatten -top spi
+check -assert
+tee -o build/stat.json stat -json
