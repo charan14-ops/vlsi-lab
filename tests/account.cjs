@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const fixture={url:'https://fixture.supabase.co',key:'fixture-only'};
-const html=fs.readFileSync('index.html','utf8').replace('const cloud=null;', 'const cloud='+JSON.stringify(fixture)+';');
+const html=fs.readFileSync('index.html','utf8').replace(/const cloud=[^;]+;/, 'const cloud='+JSON.stringify(fixture)+';');
 const sdk=fs.readFileSync('node_modules/@supabase/supabase-js/dist/umd/supabase.js');
 async function main(){
  const browser=await chromium.launch();
