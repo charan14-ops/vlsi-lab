@@ -3,7 +3,10 @@ const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const fixture={url:'https://fixture.supabase.co',key:'fixture-only'};
-const html=fs.readFileSync('index.html','utf8').replace(/const cloud=[^;]+;/, 'const cloud='+JSON.stringify(fixture)+';');
+const fixtureHtml=fs.readFileSync('index.html','utf8').replace(/const cloud=[^;]+;/, 'const cloud='+JSON.stringify(fixture)+';');
+// Update the policy for the isolated test script and its simulated endpoint.
+const hash=require('node:crypto').createHash('sha256').update(fixtureHtml.split('<script>')[1].split('</script>')[0].replace(/\r\n?/g,'\n')).digest('base64');
+const html=fixtureHtml.replace(/script-src 'sha256-[^']+'/, "script-src 'sha256-"+hash+"'").replace(/connect-src [^;]+;/,'connect-src '+fixture.url+';');
 const sdk=fs.readFileSync('node_modules/@supabase/supabase-js/dist/umd/supabase.js');
 async function main(){
  const browser=await chromium.launch();

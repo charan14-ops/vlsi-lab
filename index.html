@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/Nz1k5xEj0DFbiq1NFm2K2Z/oAT3D0E9OP1bqdy3fd4=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>VLSI Lab · Digital logic simulator</title>
 <meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
 <style>
@@ -122,8 +124,24 @@ button:active,.btn:active{transform:scale(.98)}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.card:hover{transform:none}}
 .studyPath{display:flex;align-items:center;gap:20px;margin:24px 0;flex-wrap:wrap}.studyPath progress{flex:1;min-width:90px}.lessonCard output:empty{display:none}.lessonCard a{color:var(--cyan);font-weight:600;font-size:.9rem}.lessonCard a:hover{text-decoration:underline}.lessonCard strong{font-weight:600}.lessonCard [data-state=correct]{background:#173e35;border-color:var(--mint)}.lessonCard [data-state=retry]{background:#49272c;border-color:#ff9680}.grid select{cursor:pointer}#example{margin-bottom:2px}#src{color:#aff4e0;background:#0b111a}
 @media(max-width:480px){.studyPath{gap:12px}.studyPath a{width:100%;text-align:center}.switch{min-height:40px}.diagram text{font-size:27px}}
+/* Mini labs */
+.workbench{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;margin-top:26px}
+.workbench article,.adder{padding:24px}.workbench button:disabled{opacity:.5;cursor:default}
+.kgrid{display:grid;grid-template-columns:48px repeat(4,1fr);gap:6px;width:100%;text-align:center;align-items:center;font:1rem Consolas,monospace}
+.kgrid button{position:relative;font:600 1.45rem Consolas,monospace;min-height:85px;padding:17px 0 5px}
+.kgrid button span{position:absolute;left:6px;top:5px;font: .8rem Consolas,monospace;color:var(--dim)}
+.kgrid .grouped,#groups [aria-pressed=true],.bitrow [aria-pressed=true]{background:#153e36;color:var(--mint);border-color:var(--mint)}
+.kgrid .dc{color:#ffcf82}.kgrid .dc.grouped{border-style:dashed}.formula{font:1.5rem/1.5 Consolas,monospace}
+#getMap{padding:10px 0}.wideTable.panel{max-width:none}.adder .tabs{margin-bottom:26px}
+.bitrow{display:grid;grid-template-columns:50px repeat(8,1fr);align-items:center;text-align:center;gap:8px;margin:10px auto;font-family:Consolas,monospace;color:var(--dim)}
+.bitrow button,.bit{padding:15px 0;font:600 1.3rem Consolas,monospace}.bit{border-bottom:2px solid var(--line)}.bit.high{color:#c7b6ff;border-color:#ad95fc}
+.destinations .card:nth-child(4){background:linear-gradient(115deg,#161b25,#35293a)}.card:nth-child(4) svg{color:#ffb5c2}
+.destinations .card:nth-child(5){background:linear-gradient(115deg,#161b25,#332d21)}.card:nth-child(5) svg{color:#ffd083}
+.destinations .card:nth-child(6){background:linear-gradient(115deg,#161b25,#142b39)}.card:nth-child(6) svg{color:#71d0ff}
+@media(max-width:850px){.workbench{grid-template-columns:minmax(0,1fr)}.bitrow{gap:4px;grid-template-columns:38px repeat(8,1fr)}}
+@media(max-width:560px){.workbench article,.adder{padding:14px}.kgrid{gap:4px;grid-template-columns:32px repeat(4,1fr);font-size:.85rem}.kgrid button{min-height:66px}.bitrow{gap:3px;grid-template-columns:27px repeat(8,1fr);font-size:.84rem}.bitrow button,.bit{font-size:1rem;border-radius:6px}.adder .row{margin-top:20px}}
 </style></head>
-<body><a class="skip" href="#app" onclick="document.getElementById('app').focus();return false">Skip to content</a>
+<body><a class="skip" href="#app" id="skip">Skip to content</a>
 <header><div class="wrap"><a class="brand" href="#lab" aria-label="VLSI Lab home"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="currentColor"/><path stroke="#092520" stroke-width="3" d="M5 21h7V11h7v14h6V15h6"/></svg>VLSI Lab</a>
 <nav aria-label="Lab tools"><a href="#lab">Simulator</a><a href="#learn">Learn</a><a href="#verilog">Verilog</a><a href="#tools">Calculators</a><a href="#projects">Projects</a></nav>
 <div class="utilities"><button id="find" aria-label="Search the lab" title="Search the lab (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><kbd>/</kbd></button><a class="btn" href="#progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-5m7 5V9m7 11V4" stroke-width="3"/></svg>My progress</a></div></div></header>
@@ -178,6 +196,43 @@ const calculators=[
  ['Clock period',['Frequency (MHz)'],[100],f=>1000/f,'ns','Period in ns = 1000 / frequency in MHz'],
  ['Parallel resistance',['R1 (Ω)','R2 (Ω)'],[1000,1000],(r,s)=>r*s/(r+s),'Ω','Equivalent resistance = R1 × R2 / (R1 + R2)']
 ];
+// Three-variable maps have 3^3 candidate groups. A mask bit set to 0
+// means that input varies within the group. Index 4A + 2B + C.
+function simplifyMap(cells){
+ const required=cells.reduce((n,v,i)=>v===1?n|(1<<i):n,0);
+ const cubes=[];
+ for(let mask=0;mask<8;mask++)for(let value=0;value<8;value++){
+  if((value&mask)!==value)continue;
+  let members=0,valid=true;
+  for(let i=0;i<8;i++)if((i&mask)===value){
+   members|=1<<i;
+   if(cells[i]===0)valid=false;
+  }
+  if(!valid||!(members&required))continue;
+  const terms=[];
+  for(const [bit,name] of [[4,'A'],[2,'B'],[1,'C']])if(mask&bit)terms.push((value&bit?'':'~')+name);
+  cubes.push({members,terms,mask,value});
+ }
+ // Dynamic programming over the covered minterms. Minimize product count
+ // first, then the total number of literals. Zero needs no groups.
+ const best=new Map([[0,{groups:[],cost:0}]]);
+ for(const cube of cubes)for(const [covered,solution] of [...best]){
+  const combined=covered|(cube.members&required);
+  const cost=solution.cost+32+cube.terms.length;
+  if(!best.has(combined)||best.get(combined).cost>cost)
+   best.set(combined,{groups:[...solution.groups,cube],cost});
+ }
+ return best.get(required).groups;
+}
+function mapModule(groups){
+ const sum=groups.map(g=>g.terms.length?'('+g.terms.join(' & ')+')':"1'b1").join(' | ')||"1'b0";
+ return 'module kmap(input A, B, C, output Y);\n  assign Y = '+sum+';\nendmodule\n';
+}
+function addByte(left,right){
+ const total=left+right, result=total&255;
+ return {result,carry:total>>>8,overflow:Number(!!((left^result)&(right^result)&128))};
+}
+const signedByte=n=>n>=128?n-256:n;
 const $=id=>document.getElementById(id),app=$('app');
 let gate='XOR',a=1,b=0;
 const title=(name,desc)=>'<h1>'+name+'</h1><p>'+desc+'</p>';
@@ -199,10 +254,13 @@ function symbol(name){
 const illustrations=[
  '<g stroke-linejoin="round"><path d="M8 54 58 29 108 54 58 80Z" fill="#1b2454"/><path d="M8 41 58 16 108 41 58 67Z" fill="#303576"/><path d="M8 28 58 3 108 28 58 53Z" fill="#514ba4"/><path d="M29 28 58 14 87 28 58 42Z M8 28v26M108 28v26M58 53v27" stroke-dasharray="3 4"/></g>',
  '<path d="M6 14H113M6 42H113M6 70H113M23 4V80M57 4V80M91 4V80" opacity=".25"/><path d="M2 56H24V22H53V56H82V22H110" stroke-width="3"/><circle cx="24" cy="22" r="4" fill="currentColor"/><circle cx="82" cy="56" r="4" fill="currentColor"/>',
- '<g transform="rotate(-9 60 42)"><rect x="12" y="11" width="92" height="62" rx="8" fill="#152e48"/><path d="M12 26H104M21 19H25M30 19H34M39 19H43"/><path d="M43 38 31 49 43 60M72 38 84 49 72 60M63 34 53 64" stroke-width="3"/></g>'
+ '<g transform="rotate(-9 60 42)"><rect x="12" y="11" width="92" height="62" rx="8" fill="#152e48"/><path d="M12 26H104M21 19H25M30 19H34M39 19H43"/><path d="M43 38 31 49 43 60M72 38 84 49 72 60M63 34 53 64" stroke-width="3"/></g>',
+ '<g transform="rotate(-9 58 42)"><rect x="10" y="15" width="96" height="54" rx="5"/><path d="M34 15V69M58 15V69M82 15V69M10 42H106"/><rect x="38" y="19" width="40" height="46" rx="8" fill="currentColor" fill-opacity=".25"/><path d="M46 26v9M70 26v9M46 49v9M70 49v9" stroke-width="3"/></g>',
+ '<path d="M9 63H107M15 17h14v34H15zm24 0h14v34H39zm24 0h14v34H63zm24 0h14v34H87z"/><path d="M46 22V46M70 22V46" stroke-width="8"/><circle cx="23" cy="63" r="5" fill="currentColor"/>',
+ '<path d="M4 42h24l5-14 9 28 9-28 9 28 9-28 9 28 6-14h28" stroke-width="3"/><circle cx="6" cy="42" r="4"/><circle cx="110" cy="42" r="4"/><path d="M29 15H84M29 69H84" stroke-dasharray="3 4"/>'
 ];
 function lab(){
- const cards=[['learn','Digital logic','8 interactive lessons','Learn digital logic'],['timing','Timing lab','Explore clock edges','D flip-flop timing lab'],['verilog','Verilog playground','Test an expression','Open Verilog playground']];
+ const cards=[['learn','Digital logic','8 interactive lessons','Learn digital logic'],['timing','Timing lab','Explore clock edges','D flip-flop timing lab'],['verilog','Verilog playground','Test an expression','Open Verilog playground'],['kmap','Karnaugh map','Simplify Boolean logic','Karnaugh map'],['adder','8-bit adder','Compare carry and overflow','8-bit adder'],['tools','Electronics tools','Calculate voltage and timing','Electronics tools']];
  app.innerHTML='<div class="row intro"><div>'+title('Logic gate simulator','Switch the inputs or select a truth-table row to see the circuit respond.')+'</div><button id="practice" class="primary">'+glyph('M8 3h8v6a4 4 0 0 1-8 0ZM8 5H3q0 7 6 7m7-7h5q0 7-6 7m-3 2v5m-5 2h10')+'Practice mode</button></div>'+
  '<div id="challenge" hidden></div><section class="panel simulator" aria-label="Interactive circuit"><div class="bar"><div class="gateList">'+Object.keys(gates).map(g=>'<button data-g="'+g+'">'+symbol(g)+g+'</button>').join('')+'</div><button class="reset" id="reset">'+glyph('M3 4v6h6M3 10a9 9 0 1 1 1 7',17)+'Reset</button></div>'+
  '<div class="lab"><div class="board"><div class="row"><span class="live">Live circuit</span><button class="quiet" id="auto">'+glyph('M6 4 20 12 6 20Z',16)+'Auto cycle</button></div><div class="diagram" id="diagram"></div><div class="row readout"><span id="eq" class="eq mono" aria-live="polite"></span><a href="#verilog" id="edit">'+glyph('m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',18)+'View Verilog</a></div></div>'+
@@ -728,9 +786,106 @@ function startQuiz(){
  }
  ask();panel.scrollIntoView({block:'nearest'});
 }
+function kmap(){
+ const examples=[
+  ['Wraparound',[1,0,1,0,1,0,1,0]],
+  ['Majority',[0,0,0,1,0,1,1,1]],
+  ['Don’t care',[0,1,0,2,0,1,0,1]],
+  ['Clear',Array(8).fill(0)]
+ ];
+ const digits=['0','1','X'];
+ const order=[0,1,3,2];
+ app.innerHTML=title('Karnaugh map','Tap any cell to cycle through 0, 1 and X. Select a product term to see its group.')+
+ '<div class="workbench"><article><div class="row wide"><h2>Three inputs</h2><button id="undoMap">Undo</button></div>'+
+ '<div class="tabs">'+examples.map(([label],i)=>'<button data-preset="'+i+'">'+label+'</button>').join('')+'</div>'+
+ '<div class="kgrid"><span>A / BC</span>'+['00','01','11','10'].map(bits=>'<b>'+bits+'</b>').join('')+
+ [0,1].map(row=>'<b>'+row+'</b>'+order.map(col=>'<button data-cell="'+(4*row+col)+'"></button>').join('')).join('')+'</div>'+
+ '<p>Adjacent columns differ by one bit. The left and right edges touch. X means either output is allowed.</p></article>'+
+ '<article><h2>Minimum sum of products</h2><output class="formula" id="formula"></output><div class="tabs" id="groups"></div><p id="explanation" aria-live="polite"></p>'+
+ '<details><summary>Verilog source</summary><pre id="mapCode"></pre></details><div id="getMap"></div></article></div>'+
+ '<article class="panel wideTable"><h2>Truth table</h2><p>Compare your choices with the actual output for each input. The circuit chooses a definite value for every X.</p><table><thead><tr><th>A</th><th>B</th><th>C</th><th>Set</th><th>Y</th></tr></thead><tbody id="mapRows"></tbody></table></article>';
+ let cells=examples[0][1].slice(),history=[];
+ function render(){
+  const groups=simplifyMap(cells);
+  const term=g=>g.terms.map(t=>t.startsWith('~')?t[1]+'′':t).join('')||'1';
+  $('formula').textContent='Y = '+(groups.map(term).join(' + ')||'0');
+  $('groups').innerHTML=groups.map((g,i)=>'<button data-group="'+i+'">'+term(g)+'</button>').join('');
+  $('undoMap').disabled=!history.length;
+  $('mapCode').textContent=mapModule(groups);
+  $('getMap').innerHTML=download('kmap.v',mapModule(groups),'Download Verilog');
+  $('mapRows').innerHTML=cells.map((val,i)=>'<tr>'+[i>>2,i>>1&1,i&1,digits[val],Number(groups.some(g=>g.members&(1<<i)))].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+  function highlight(selected){
+   const group=groups[selected];
+   const numbers=[];
+   app.querySelectorAll('[data-cell]').forEach(el=>{
+    const i=Number(el.dataset.cell),inGroup=!!(group?.members&(1<<i));
+    if(inGroup)numbers.push(i);
+    el.classList.toggle('grouped',inGroup);
+    el.classList.toggle('dc',cells[i]===2);
+    el.setAttribute('aria-label','Minterm '+i+', value '+digits[cells[i]]+(inGroup?', in selected group':''));
+    el.innerHTML='<span>m'+i+'</span>'+digits[cells[i]];
+    $('mapRows').rows[i].classList.toggle('on',inGroup);
+   });
+   app.querySelectorAll('[data-group]').forEach((el,i)=>el.setAttribute('aria-pressed',String(selected===i)));
+   $('explanation').textContent=!group?'No required ones. Zero satisfies every specified row.':
+    'Group '+numbers.sort().map(i=>'m'+i).join(', ')+'. '+(group.terms.length?
+    group.terms.map(t=>t.startsWith('~')?t[1]+' stays 0':t+' stays 1').join(', ')+'. Keep only these fixed inputs.':'All inputs vary, so this group gives a constant 1.');
+  }
+  app.querySelectorAll('[data-group]').forEach((el,i)=>el.onclick=()=>highlight(i));
+  highlight(0);
+ }
+ function change(next){
+  history.push(cells);if(history.length>40)history.shift();
+  cells=next;render();
+ }
+ app.querySelectorAll('[data-cell]').forEach(el=>el.onclick=()=>{
+  const next=cells.slice(),i=Number(el.dataset.cell);next[i]=(next[i]+1)%3;change(next);
+ });
+ app.querySelectorAll('[data-preset]').forEach(el=>el.onclick=()=>change(examples[el.dataset.preset][1].slice()));
+ $('undoMap').onclick=()=>{if(history.length){cells=history.pop();render()}};
+ render();
+}
+function byteLab(){
+ let left=127,right=1;
+ const cases=[['127 + 1',127,1],['255 + 1',255,1],['−128 + (−1)',128,255],['Clear',0,0]];
+ const names=['A','B','Sum'];
+ app.innerHTML=title('8-bit adder','Toggle the input bits to compare unsigned addition with signed two’s complement addition.')+
+ '<section class="panel adder"><div class="tabs">'+cases.map(([label],i)=>'<button data-sum="'+i+'">'+label+'</button>').join('')+'</div>'+
+ '<div class="bitrow"><span>Bit</span>'+[7,6,5,4,3,2,1,0].map(n=>'<span>'+n+'</span>').join('')+'</div>'+
+ names.map((name,row)=>'<div class="bitrow"><b>'+name+'</b>'+Array.from({length:8},(_,i)=>row===2?'<span class="bit"></span>':'<button data-bitrow="'+row+'" data-place="'+(7-i)+'"></button>').join('')+'</div>').join('')+
+ '<div class="row"><p>Bit 7 is the sign bit when read as signed.</p><button id="swap">Swap A and B</button></div></section>'+
+ '<div class="grid" aria-live="polite"><article><small>Unsigned · 0 to 255</small><h2 id="unsignedSum"></h2><b id="carryFlag"></b><p id="carryReason"></p></article>'+
+ '<article><small>Signed · −128 to 127</small><h2 id="signedSum"></h2><b id="overflowFlag"></b><p id="overflowReason"></p></article></div>'+
+ '<div class="section row"><a class="btn" href="#projects/full_adder">Trace a full adder</a><a class="btn" href="#learn/3">Review binary addition</a></div>';
+ function paint(){
+  const {carry,overflow,result}=addByte(left,right);
+  app.querySelectorAll('[data-place]').forEach(el=>{
+   const row=Number(el.dataset.bitrow),n=Number(el.dataset.place),bit=(row?right:left)>>n&1;
+   el.textContent=bit;el.setAttribute('aria-pressed',String(!!bit));
+   el.setAttribute('aria-label',names[row]+' bit '+n+', value '+bit);
+  });
+  app.querySelectorAll('.bit').forEach((el,i)=>{
+   const bit=result>>(7-i)&1;el.textContent=bit;el.classList.toggle('high',!!bit);
+  });
+  const x=signedByte(left),y=signedByte(right);
+  $('unsignedSum').textContent=left+' + '+right+' = '+(left+right);
+  $('signedSum').textContent=x+' + '+(y<0?'('+y+')':y)+' = '+(x+y);
+  $('carryFlag').textContent='Carry out = '+carry;
+  $('overflowFlag').textContent='Signed overflow = '+overflow;
+  $('carryReason').textContent=carry?'The ninth bit is 1. The lower eight bits store '+result+'.':'All eight bits hold the result, '+result+'.';
+  $('overflowReason').textContent=overflow?'The exact sum is outside the signed range. The stored bits read as '+signedByte(result)+'.':'The signed result fits in eight bits.';
+ }
+ app.querySelectorAll('[data-place]').forEach(el=>el.onclick=()=>{
+  const weight=1<<Number(el.dataset.place);
+  if(el.dataset.bitrow==='0')left^=weight;else right^=weight;
+  paint();
+ });
+ app.querySelectorAll('[data-sum]').forEach(el=>el.onclick=()=>{[,left,right]=cases[el.dataset.sum];paint()});
+ $('swap').onclick=()=>{[left,right]=[right,left];paint()};paint();
+}
 function setupSearch(){
  const modal=$('finder'),input=$('query'),results=$('matches');
- const entries=[['Logic gate simulator','lab','Simulator'],['D flip-flop timing lab','timing','Simulator'],['Verilog playground','verilog','Tool'],['My progress','progress','Dashboard'],['Project portfolio','portfolio','Dashboard'],
+ const entries=[['Logic gate simulator','lab','Simulator'],['D flip-flop timing lab','timing','Simulator'],['Verilog playground','verilog','Tool'],['Karnaugh map · K-map','kmap','Tool'],['8-bit adder · binary overflow','adder','Tool'],['My progress','progress','Dashboard'],['Project portfolio','portfolio','Dashboard'],
  ...(cloud?[['Account and sync','account','Sign in']]:[]),
  ...Object.keys(gates).map(name=>[name+' gate','lab/'+name,'Circuit']),
  ...lessons.map(([name],i)=>[name,'learn/'+i,'Lesson']),
@@ -768,7 +923,7 @@ function route(){
  stopCycle();
  const [key,target]=(location.hash.slice(1)||'lab').split('/');
  if(key==='lab'&&Object.hasOwn(gates,target))gate=target;
- const pages={lab,learn,verilog:playground,tools,projects:library,progress,portfolio,timing};
+ const pages={lab,learn,verilog:playground,tools,projects:library,progress,portfolio,timing,kmap,adder:byteLab};
  if(cloud)pages.account=account;
  (Object.hasOwn(pages,key)?pages[key]:lab)();
  document.title=app.querySelector('h1').textContent+' · VLSI Lab';
@@ -789,5 +944,6 @@ try{
  const stored=JSON.parse(localStorage.getItem('vlsi.bookmarks')||'[]');
  if(Array.isArray(stored))stored.filter(validProject).forEach(id=>bookmarks.add(id));
 }catch{saved=false}
+$('skip').onclick=e=>{e.preventDefault();app.focus()};
 setupSearch();window.addEventListener('hashchange',route);route();
 </script></body></html>

@@ -4,6 +4,15 @@
 
 Explore seven gates with live inputs and truth tables. Practice binary arithmetic, multiplexing, clocked storage and parity with eight quizzes. The four calculators assume positive inputs and ideal components. Lesson completion stays in local browser storage and can be cleared with site data.
 
+## Interactive experiments
+
+- [Karnaugh map](https://charan14-ops.github.io/vlsi-lab/#kmap) cycles each cell through 0, 1 and X. X means either output is acceptable. Select a term to see its group. The three-input solver minimizes product terms first and total literals second. Other equally short solutions may exist. Download the design as Verilog.
+- [8-bit adder](https://charan14-ops.github.io/vlsi-lab/#adder) adds two bytes with no carry-in. Compare 127 + 1 with 255 + 1. The first overflows signed two’s complement and the second sets unsigned carry.
+
+## Maintaining the page
+
+After editing the inline script, run `node scripts/hash.mjs` to refresh the script hash in index.html. Run `node scripts/hash.mjs --check` and `node test.mjs` before publishing. Tests cover all 6,561 three-input maps and 65,536 byte pairs.
+
 ## Student dashboard and portfolio
 
 [My progress](https://charan14-ops.github.io/vlsi-lab/#progress) resumes the next lesson. Choose **Save project** on any circuit to add it to the dashboard. Export a JSON backup before changing devices. Importing a backup merges saved projects and lesson results.

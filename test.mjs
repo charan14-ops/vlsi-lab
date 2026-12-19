@@ -63,3 +63,35 @@ for(const g of Object.keys(gates)){
  if(gateShape(g).includes('<circle')!==['NOT','NOR','NAND','XNOR'].includes(g))throw Error(g+' shape');
 }
 console.log('PASS: 28 Verilog preset cases and 7 gate inversion symbols');`,{console});
+
+runInNewContext(source+`
+// Compute the optimal cost of each fully specified function independently,
+// by combining the output masks of all possible ternary products.
+const costs=Array(256).fill(Infinity);
+costs[0]=0;
+for(let n=0;n<27;n++){
+ const pattern=n.toString(3).padStart(3,'0');
+ let bits=0;
+ for(let j=0;j<8;j++)if([...pattern].every((c,i)=>c==='2'||Number(c)===(j>>(2-i)&1)))bits|=1<<j;
+ const cost=32+pattern.replaceAll('2','').length;
+ for(let i=0;i<256;i++)costs[i|bits]=Math.min(costs[i|bits],costs[i]+cost);
+}
+for(let n=0;n<6561;n++){
+ const cells=[...n.toString(3).padStart(8,'0')].map(Number);
+ const solution=simplifyMap(cells);
+ let ones=0,zeroes=0,possible=0;
+ cells.forEach((cell,i)=>{
+  if(cell===1)ones|=1<<i;
+  if(cell===0)zeroes|=1<<i;
+  if(solution.some(c=>(i&c.mask)===c.value))possible|=1<<i;
+ });
+ const cost=solution.reduce((v,g)=>v+32+g.terms.length,0);
+ let minimum=Infinity;
+ for(let j=0;j<256;j++)if((j&ones)===ones&&!(j&zeroes))minimum=Math.min(minimum,costs[j]);
+ if((possible&ones)!==ones||(possible&zeroes)||cost!==minimum)throw Error('Map '+n);
+}
+for(let x=0;x<256;x++)for(let y=0;y<256;y++){
+ const {result,carry,overflow}=addByte(x,y),signed=signedByte(x)+signedByte(y);
+ if(result!==(x+y)%256||carry!==Number(x+y>255)||overflow!==Number(signed>127||signed< -128))throw Error('Adder '+x+' '+y);
+}
+console.log('PASS: all 6561 ternary maps and 65536 byte pairs');`,{console});

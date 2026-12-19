@@ -2,7 +2,7 @@ name: Verify digital designs
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'tests/account.cjs', 'test.mjs', '.github/workflows/verify.yml']
+    paths: ['index.html', 'tests/account.cjs', 'test.mjs', 'scripts/hash.mjs', '.github/workflows/verify.yml']
 permissions:
   contents: read
 jobs:
@@ -13,6 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - run: node scripts/hash.mjs --check
       - run: node test.mjs
       - run: sudo apt-get update -qq && sudo apt-get install -y iverilog
       - name: Simulate every downloadable module
@@ -77,6 +78,35 @@ jobs:
               assert.equal(await local.getByRole('textbox').inputValue(),'assign y = (a & b);');
               await local.getByRole('combobox').selectOption('NAND');
               assert.equal(await local.getByRole('textbox').inputValue(),'assign y = ~(a & b);');
+              for(const width of [320,390,768,1280]){
+                await local.setViewportSize({width,height:850});
+                await local.getByRole('link',{name:'Simulator',exact:true}).click();
+                await local.getByRole('link',{name:'Karnaugh map',exact:true}).click();
+                await local.getByText('Y = C′',{exact:true}).waitFor();
+                await press('Majority');
+                await local.getByText('AB',{exact:true}).click();
+                assert.equal(await local.locator('.grouped').count(),2);
+                await press('Clear');
+                await local.getByText('Y = 0',{exact:true}).waitFor();
+                await local.locator('[data-cell="0"]').click();
+                await local.getByText('Y = A′B′C′',{exact:true}).waitFor();
+                await press('Undo');
+                await local.getByText('Y = 0',{exact:true}).waitFor();
+                assert.ok(await local.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+                await local.getByRole('link',{name:'Simulator',exact:true}).click();
+                await local.getByRole('link',{name:'8-bit adder',exact:true}).click();
+                await local.getByText('Signed overflow = 1',{exact:true}).waitFor();
+                await press('255 + 1');
+                await local.getByText('Carry out = 1',{exact:true}).waitFor();
+                await local.getByText('Signed overflow = 0',{exact:true}).waitFor();
+                await press('A bit 7, value 1');
+                await local.getByText('Signed overflow = 1',{exact:true}).waitFor();
+                assert.ok(await local.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+                console.log('PASS interactive maps and adder '+width);
+              }
+              await local.goto('https://preview.invalid/#account');
+              await local.getByRole('button',{name:'Send code',exact:true}).waitFor({timeout:18000});
+              console.log('PASS account form with production SDK');
               await local.close();
               console.log('PASS truth table, cycle, practice, search and gate presets');
               for(const width of [320,390,768,1280]){
