@@ -13,4 +13,4 @@ fi
 openlane "${args[@]}" --pdk sky130A --jobs 2 --run-tag "$tag" config.json
 test -s "runs/$tag/final/gds/pwm_timer.gds"
 test -s "runs/$tag/final/metrics.json"
-cat "runs/$tag/final/metrics.json" | grep -E 'design__instance__area|timing__.*__ws|drc_error|lvs_error|die__area' || true
+cat "runs/$tag/final/metrics.json" | grep -E 'design__instance__area|timing__.*__ws|drc_error|lvs_error|fanout_violation|slew_violation|cap_violation|die__area' || true
