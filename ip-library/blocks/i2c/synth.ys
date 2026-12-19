@@ -1,0 +1,5 @@
+read_verilog -sv rtl/i2c.sv
+hierarchy -check -top i2c
+synth -flatten -top i2c
+check -assert
+tee -o build/stat.json stat -json
