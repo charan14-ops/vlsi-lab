@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aI/+tOB3bq2b133KGAZAsT2XxmSh6sPatqRcQ5nGZw0=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8j0iHt4otuXl819+N3Ndc5MvaVTJZDJWUmZwgg60pto=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>VLSI Lab · Digital logic simulator</title>
 <meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
 <style>
@@ -977,7 +977,7 @@ function setupTutor(){
  let active,owner=null,thread=crypto.randomUUID(),memory=[],revision=0,pending=null;
  const shelf=$('chatShelf'),history=$('chatHistory'),form=$('composer');
  function describe(){
-  $('aiPrivacy').textContent=mode.value==='web'?'Web AI chats save to your account. Tavily receives your question and excerpts from up to 3 recent exchanges.':mode.value==='wiki'?'Wikipedia receives search terms. This exchange is not saved.':'Lab notes stay on this page and are not saved.';
+  $('aiPrivacy').textContent=mode.value==='web'?'Signed-in chats save to History. Web searches send your question and up to 3 recent technical excerpts to Tavily. Small talk stays out of searches.':mode.value==='wiki'?'Wikipedia receives search terms. This exchange is not saved.':'Lab notes stay on this page and are not saved.';
   if(mode.value==='web'&&!owner)add('a',' Sign in','',$('aiPrivacy')).href='#account';
  }
  mode.onchange=describe;
@@ -986,7 +986,7 @@ function setupTutor(){
   history.setAttribute('aria-expanded',String(open));history.textContent=open?'Back':'History';
  }
  function resetChat(){
-  revision++;cancel();memory=[];thread=crypto.randomUUID();pending=null;
+  revision++;cancel();memory=[];playful=knock=false;thread=crypto.randomUUID();pending=null;
   shelf.replaceChildren();toggleHistory(false);intro();input.value='';describe();
   if(panel.open)input.focus();
  }
@@ -1009,9 +1009,92 @@ function setupTutor(){
   return method==='GET'?response.json():null;
  }
  // Reserve space for the current question within the search endpoint's 380-character limit.
+ // Only match whole conversational turns. A greeting before a real question
+ // must never consume it, and a joke must not become the next search topic.
+ const jokes=[
+  'Why did the AND gate skip the party? It was waiting for both its friends to show up. 😄',
+  'Two bits walked into an adder. One said, “I think we’re getting carried away.”',
+  'I asked the multiplexer to pick a favourite input. It said, “That depends on who’s asking.”',
+  'I told my computer I needed a break. Now it won’t stop sending me KitKat ads.',
+  'My circuit passed every test on the first try. Then I noticed the testbench wasn’t running. 🫠'
+ ];
+ const greetings=[
+  'Hey! 👋 Good to see you. What’s on your mind today?',
+  'Hi there! 😊 Are we solving a circuit mystery or taking a quick joke break?',
+  'Hey, welcome back! What are you working on?'
+ ];
+ const cycle=new Map();
+ let playful=false,knock=false;
+ function pick(lines){
+  const i=cycle.get(lines)||0;
+  cycle.set(lines,(i+1)%lines.length);
+  return lines[i];
+ }
+ function casual(raw){
+  const clean=raw.normalize('NFKC').toLowerCase().replace(/['’]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  if(!clean){
+   if(/[😂🤣😆]/u.test(raw))return laugh();
+   if(/[👋😊😀🙂😄]/u.test(raw))return pick(greetings);
+   if(/[🙏👍❤💚]/u.test(raw))return 'Anytime! 😊';
+   return '';
+  }
+  const greeting=/^(?:h+i+|he+y+|he+l+o+|helo+|hiya|hai+|yo+|hola|namaste|namaskar|good (?:morning|afternoon|evening)|gm|greetings)(?: (?:there|tutor|ai tutor|ai|bot|bro|buddy|dude|sir|friend|chatgpt|vlsi tutor))?(?: |$)/;
+  const text=clean.replace(greeting,'').replace(/ (?:bro|buddy|tutor|dude|sir|pls|please)$/,'');
+  const wasJoking=playful,wasKnocking=knock;
+  playful=knock=false;
+  function laugh(){
+   playful=true;
+   return pick(laughs);
+  }
+  if(!text){
+   if(/^good (morning|afternoon|evening)/.test(clean))return 'Good '+clean.split(' ')[1]+'! 👋 What would you like to explore today?';
+   if(/^namaste/.test(clean))return 'Namaste! 👋 How’s your day going?';
+   return pick(greetings);
+  }
+  if(/^(?:can i|may i|let me) tell (?:you|u) a joke$/.test(text)||/^(?:wanna|want to) hear a joke$/.test(text)){
+   knock='listen';return 'Absolutely! Let’s hear it. 😄';
+  }
+  if(/^(?:why did|why do|what do you call|why was) /.test(text)&&wasKnocking==='listen'){
+   knock='punchline';return 'Okay, I’ll bite. What’s the punchline? 👀';
+  }
+  if((wasKnocking==='listen'||wasKnocking==='punchline')&&!raw.includes('?')&&!/^(?:knock knock|explain|define|show|write|solve|calculate|how|what|can you|help|give me)\b/.test(text)){
+   playful=true;return '😂 Nicely played. My turn?';
+  }
+  if(/^(?:what about you|and you|how about you|wbu|hbu|how are u doing today)$/.test(text))return 'I’m doing well! Thanks for checking in. 😊';
+  if(/^(?:how (?:are|r) (?:you|u)(?: doing| today)?|how do you do|hows it going|how you doing|whats up|wassup|sup|kaise ho|kya haal hai|hru)$/.test(text))
+   return 'Doing great, thanks for asking! 😊 How’s your day going?';
+  if(/^(?:im |i am |doing )?(?:good|great|fine|awesome|pretty good|doing well|okay|not bad|all good)(?: thanks)?$/.test(text))
+   return 'Glad to hear it! What’s on the agenda today?';
+  if(/^(?:who are you|what(?:s| is) your name|what can you do|are you (?:a bot|an ai|real)|introduce yourself)$/.test(text))
+   return 'I’m your VLSI Lab tutor. I can help with logic gates, Verilog and timing, or tell you a very questionable engineering joke. 😄';
+  if(/^(?:thanks+(?: a lot| so much)?|thank (?:you|u)(?: very much| so much)?|ty|thx|tq|thankyou|youre the best|love you|nice work|well done)$/.test(text))
+   return pick(thanks);
+  if(/^(?:bye+|goodbye|bye bye|good night|gn|see you(?: later)?|cya|take care)$/.test(text))
+   return 'Take care! 👋 Hope your next simulation runs on the first try.';
+  if(/^(?:im |i am |feeling )?(?:bored|so bored|tired|stressed|exhausted|having a bad day)$/.test(text))
+   return 'Let’s take a breather. Tell me what’s on your mind, or ask me for a silly joke.';
+  if(/^(?:ha(?:ha)+h*|lol+|lmao|rofl|hehe+|hehehe|thats funny|that was funny|funny|youre funny|nice one)$/.test(text))return laugh();
+  if(/^(?:knock knock)$/.test(text)){knock=true;return 'Who’s there? 👀'}
+  if(wasKnocking===true&&/^[a-z]{1,14}$/.test(text)&&!/[?=]/.test(raw))return raw.trim().replace(/[.!]+$/,'')+' who?';
+  if(/^(?:roast me|give me a roast|roast me gently)$/.test(text))return 'You’re the kind of engineer who adds “final_final_v3” to a file and still opens the wrong one. 😄';
+  if(/^(?:not funny|bad joke|that was bad|that wasnt funny)$/.test(text))return 'Fair enough. I’ll send that one back to the testbench. 😅';
+  if(/^(?:ok+|okay+|alright|cool|nice|got it|understood|makes sense|yep|yes|sure|no|nope)$/.test(text)&&!(wasJoking&&/^(yes|sure|yep)$/.test(text)))
+   return /^(no|nope)$/.test(text)?'No worries. We can switch topics anytime.':'Sounds good! What would you like to try next?';
+  if(/^(?:(?:can you |could you |please |pls )?(?:tell|give|show|say|crack)(?: me)? )?(?:(?:a|one|another|some) )?(?:(?:funny|good|nerdy|dad|engineering|vlsi|electronics|tech|silly) )?(?:jokes?|pun|something funny)$/.test(text)||
+    /^(?:make me laugh|cheer me up|lets joke around|joke time|one more joke|another joke|be funny)$/.test(text)||
+    (wasJoking&&/^(?:another|another one|one more|more|again|yes|sure|yep|yes please|go ahead|your turn)$/.test(text))){
+   playful=true;
+   return pick(jokes);
+  }
+  return '';
+ }
+ const laughs=['😂 I’ll take that as a successful simulation. Want another joke?','Glad that landed! 😄 I’ve got another if you want one.'];
+ const thanks=['You’re welcome! 😊 Happy to help.','Anytime! Good luck with the lab.'];
+
  function contextual(question){
-  if(!memory.length)return question;
-  const recent=memory.slice(-3),budget=Math.floor((380-question.length-15)/recent.length)-7;
+  const recent=memory.filter(t=>t.sources.length).slice(-3);
+  if(!recent.length)return question;
+  const budget=Math.floor((380-question.length-15)/recent.length)-7;
   const clip=(text,n)=>Array.from(text.slice(0,n)).join('').replace(/[\uD800-\uDBFF]$/,'');
   const context=recent.map(t=>{
    const q=clip(t.question,Math.floor(budget*.68));
@@ -1020,6 +1103,10 @@ function setupTutor(){
   return context+' Now: '+question;
  }
  function answer(turn){
+  if(!turn.sources.length){
+   add('b','VLSI Tutor');add('p',turn.answer,'answer casual');
+   return;
+  }
   add('b',turn.answer?'Web AI · Tavily':'Web results · no generated answer');
   if(turn.answer)add('p',turn.answer,'answer');
   const links=add('details','');
@@ -1044,7 +1131,9 @@ function setupTutor(){
     rows.push(...part);if(part.length<100)break;
    }
    if(!rows.length)throw Error();
-   resetChat();thread=row.thread;memory=rows;mode.value='web';describe();log.replaceChildren();
+   resetChat();thread=row.thread;memory=rows;
+   playful=jokes.includes(rows.at(-1)?.answer)||laughs.includes(rows.at(-1)?.answer);
+   mode.value='web';describe();log.replaceChildren();
    for(const t of rows){add('p',t.question,'question');answer(t)}
    log.scrollTop=log.scrollHeight;input.focus();
   }catch{if(ticket===revision)shelf.textContent='Could not open this chat. Go back and try History again.'}
@@ -1109,8 +1198,8 @@ function setupTutor(){
  function intro(){
   log.replaceChildren();
   add('b','Ask about digital design');
-  add('p','Search across the web with AI or use Wikipedia and lab notes as a guest. Use History to reopen saved Web AI conversations.');
-  for(const q of ['When does XOR output 1?','What causes signed overflow?','What is a Karnaugh map?']){
+  add('p','Hi! 👋 Ask a question, pick up a saved chat, or take a quick joke break.');
+  for(const q of ['When does XOR output 1?','What causes signed overflow?','What is a Karnaugh map?','Tell me a joke']){
    const btn=add('button',q);
    btn.onclick=()=>{input.value=q;input.focus()};
   }
@@ -1152,6 +1241,19 @@ function setupTutor(){
   history.disabled=true;mode.disabled=true;
   input.disabled=true;input.value='';send.textContent='Stop';
   add('p',question,'question');
+  const reply=casual(question);
+  if(reply){
+   let session=null;
+   if(web&&servicePromise){
+    try{session=await sessionNow()}catch{/* Local replies work offline. */}
+   }
+   if(active!==run)return;
+   if(session&&owner&&owner!==session.user.id){identity(session.user.id);return}
+   if(session)owner=session.user.id;
+   await showTurn({question,answer:reply,sources:[]},session);
+   if(active===run)finish();
+   return;
+  }
   const status=add('p',web?'Searching the web…':online?'Searching Wikipedia…':'Checking lab notes…');
   log.scrollTop=log.scrollHeight;
   run.signal.addEventListener('abort',()=>status.remove());
@@ -1159,25 +1261,10 @@ function setupTutor(){
    active=null;history.disabled=false;mode.disabled=false;input.disabled=false;send.textContent='Ask AI';
    log.scrollTop=log.scrollHeight;input.focus();
   }
-  if(web){
-   const errors={signin:'Sign in for Web AI or choose Wikipedia or Lab notes above.',setup:'Web AI is awaiting its API key. Try Wikipedia or Lab notes.',daily:'Daily search limit reached. Try again after midnight UTC.',monthly:'This month’s shared search allowance is used up.',limit:'The search provider is at its limit. Please try later.',empty:'No usable sources found. Try a different question.',unavailable:'Web AI is unavailable. Try Wikipedia or Lab notes.'};
-   try{
-    const session=await sessionNow();
-    if(active!==run)return;
-    if(!session)throw Error('signin');
-    if(owner&&owner!==session.user.id){identity(session.user.id);return}
-    owner=session.user.id;
-    const query=contextual(question);
-    const response=await fetch(cloud.url+'/functions/v1/vlsi-tutor',{
-     method:'POST',headers:{apikey:cloud.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},
-     body:JSON.stringify({question:query}),signal:AbortSignal.any([run.signal,AbortSignal.timeout(40000)])
-    });
-    const result=await response.json();
-    if(active!==run)return;
-    if(!response.ok)throw Error(response.status===401?'signin':result.error);
-    status.remove();
-    const turn={question,answer:result.answer||'',sources:result.sources};
-    memory.push(turn);answer(turn);describe();
+  async function showTurn(turn,session){
+    answer(turn);describe();
+    if(!session)return;
+    memory.push(turn);
     const saved=add('p','Saving…','saveStatus');
     log.scrollTop=log.scrollHeight;
     pending=records(session,'vlsi_chat_turns',{},'POST',{thread,...turn}).then(()=>{
@@ -1188,6 +1275,28 @@ function setupTutor(){
     await pending;
     if(active!==run)return;
     pending=null;
+  }
+  if(web){
+   const errors={signin:'Sign in for Web AI or choose Wikipedia or Lab notes above.',setup:'Web AI is awaiting its API key. Try Wikipedia or Lab notes.',daily:'Daily search limit reached. Try again after midnight UTC.',monthly:'This month’s shared search allowance is used up.',limit:'The search provider is at its limit. Please try later.',empty:'No usable sources found. Try a different question.',unavailable:'Web AI is unavailable. Try Wikipedia or Lab notes.'};
+   try{
+    const session=await sessionNow();
+    if(active!==run)return;
+    if(!session)throw Error('signin');
+    if(owner&&owner!==session.user.id){identity(session.user.id);return}
+    owner=session.user.id;
+    const topic=question.replace(/^(?:hi+|hey+|hello+)(?:\s+(?:tutor|buddy|bro|bot))?[,!\s]+(?=\S)/i,'');
+    const query=contextual(topic);
+    const response=await fetch(cloud.url+'/functions/v1/vlsi-tutor',{
+     method:'POST',headers:{apikey:cloud.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},
+     body:JSON.stringify({question:query}),signal:AbortSignal.any([run.signal,AbortSignal.timeout(40000)])
+    });
+    const result=await response.json();
+    if(active!==run)return;
+    if(!response.ok)throw Error(response.status===401?'signin':result.error);
+    status.remove();
+    const turn={question,answer:result.answer||'',sources:result.sources};
+    await showTurn(turn,session);
+    if(active!==run)return;
    }catch(error){
     if(active!==run)return;
     status.remove();
