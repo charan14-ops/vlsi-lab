@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-syPPuoBsdEOWP4/eVC2Q2s1ScDl89bWqIgdUclLfObw=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-I6e5X+/ijDyUVzPlz0lnTXU1AoSPaw3MNTKgQ2tRaEI=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>VLSI Lab · Digital logic simulator</title>
 <meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
 <style>
@@ -307,6 +307,141 @@ button:active,.btn:active{transform:scale(.98)}
 @media(max-width:380px){#accountBox{padding:20px}.entryForm label{margin-top:18px}}
 @media(prefers-reduced-motion:reduce){.card:hover svg,button:active:not(:disabled){transform:none}}
 .visuallyHidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Lab workspaces */
+@keyframes driftChip{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes pulseRail{to{stroke-dashoffset:-520}}
+@keyframes solved{0%{box-shadow:0 0 0 0 #61f8ce80}100%{box-shadow:0 0 0 12px transparent}}
+@keyframes tracePop{from{transform:scaleY(.35);opacity:.35}to{transform:scaleY(1);opacity:1}}
+@media screen{
+ main[data-page]{--ice:#75ffdb;--glow:#9194ff;--photo:url('assets/aurora.webp');padding-top:26px}
+ main[data-scene=fuji]{--ice:#88e1ff;--glow:#c69cff;--photo:url('assets/fuji.webp')}
+ main[data-scene=jaipur]{--ice:#ffdc99;--glow:#ff88bd;--photo:url('assets/jaipur.webp')}
+ .studioHero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:192px;border-radius:23px;padding:28px 36px;background:#101d33;border:1px solid #ffffff25;box-shadow:0 12px 50px #03071830;margin-bottom:22px}
+ .studioHero .picture{position:absolute;z-index:-2;inset:0;background:linear-gradient(92deg,#0b1326 2%,#111932f7 29%,#14193573 68%,#12173230),linear-gradient(0deg,#061227c7,transparent 70%),var(--photo) center 48% /cover}
+ [data-scene=jaipur] .picture{background-position:50% 34%}
+ .studioHero:after{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 86% 120%,color-mix(in srgb,var(--glow) 36%,transparent),transparent 60%),radial-gradient(circle at 70% -80%,color-mix(in srgb,var(--ice) 30%,transparent),transparent 50%)}
+ .heroText{width:56%;max-width:610px;position:relative}
+ .eyebrow{display:flex;gap:9px;align-items:center;color:var(--ice);font:600 .76rem/1.4 Consolas,monospace;letter-spacing:1.7px;text-transform:uppercase;margin-bottom:10px}
+ .eyebrow i{width:17px;height:2px;background:var(--ice);box-shadow:0 0 8px var(--ice)}
+ .studioHero h1{font-size:clamp(2rem,3.65vw,3rem);line-height:1.09;letter-spacing:-.045em;font-weight:720}
+ .studioHero p{color:#d2def2;font-size:1rem;max-width:520px;line-height:1.55;margin-top:10px;text-wrap:pretty}
+ .heroText #practice{margin-top:19px;padding:10px 18px}
+ .focusBtn{position:absolute;top:16px;right:16px;background:#080d21ad;color:#f1f6ff;border-color:#ffffff38;display:flex;align-items:center;gap:7px;font-size:.8rem;padding:7px 11px;backdrop-filter:blur(10px)}
+ .silicon{position:absolute;width:56%;right:-5%;top:50%;transform:translateY(-50%);color:var(--ice);filter:drop-shadow(0 10px 12px #0308207a);mask-image:linear-gradient(90deg,transparent,#000 30%);pointer-events:none}
+ .chipFloat{animation:driftChip 5.5s ease-in-out infinite}
+ .coreGlow{filter:drop-shadow(0 0 6px currentColor)}
+ .electron{stroke:white;stroke-width:2;stroke-dasharray:18 502;animation:pulseRail 4s linear infinite;filter:drop-shadow(0 0 3px currentColor)}
+ .focused .studioHero{min-height:0;padding:0;background:none;box-shadow:none;border:0;border-radius:0;overflow:visible}
+ .focused .studioHero :is(.picture,.silicon,.eyebrow),.focused .studioHero:after{display:none}
+ .focused .studioHero h1{font-size:1.8rem}
+ .focused .heroText{width:calc(100% - 100px);max-width:none}
+ .focused .focusBtn{right:0;top:0}
+ .focused #practice{margin-top:10px}
+ .focused .card,.focused .answer,.focused .flow{animation:none}
+ .simulator{margin-top:0;border-radius:20px;border-color:#37455e}
+ .simulator .bar{background:linear-gradient(105deg,#18263a,#161c30)}
+ .gateList [aria-pressed=true]{box-shadow:inset 0 0 20px #5bfec511;border-color:#51cab2}
+ .matrix button[aria-pressed=true]{background:linear-gradient(105deg,#143e3d,#172f3b);box-shadow:inset 3px 0 var(--mint)}
+ .truth{background:linear-gradient(135deg,#161e30,#101623)}
+ .live:before{animation:solved 2.8s ease-out 2}
+ #challenge:not([hidden]),.studyPath{padding:18px 20px;background:linear-gradient(115deg,#132539,#1c1e38);border:1px solid #35405a;border-radius:17px}
+ .studyPath progress,.dashboard progress{height:9px;border:0;background:#303953;border-radius:10px;overflow:hidden}
+ progress::-webkit-progress-bar{background:#303953}
+ progress::-webkit-progress-value{background:linear-gradient(90deg,#5dddc7,#81d8ff,#b7a6ff);border-radius:10px;transition:width .4s}
+ main[data-page] article,main[data-page] .panel:not(.simulator){--tone:var(--ice);border-color:#334058;background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--tone) 9%,transparent),transparent 58%),linear-gradient(135deg,#161f32,#101623);border-radius:18px;box-shadow:0 12px 32px #0308192b;transition:border-color .23s,box-shadow .23s}
+ main[data-page] article:nth-child(3n+2){--tone:var(--glow)}
+ main[data-page] article:nth-child(3n){--tone:#68eac9}
+ main[data-page] article:focus-within,main[data-page] article:target{border-color:var(--tone)}
+ main[data-page] article small{color:var(--tone);font-weight:650}
+ main[data-page] article h2{letter-spacing:-.035em}
+ main[data-page] article p{line-height:1.6;color:#bcc8dc}
+ main[data-page] article pre,#src,.study textarea{border-radius:12px;background:#090f1d;border:1px solid #303e55;box-shadow:inset 0 4px 14px #03040a40}
+ main[data-page] input:not([type=checkbox]),main[data-page] select{background:#0c1424;border-color:#40506c;border-radius:10px}
+ main[data-page] article input:focus,main[data-page] article textarea:focus{outline:2px solid var(--tone);outline-offset:2px}
+ .grid article[hidden]{display:none}
+ .lessonCard [data-state=correct]{animation:solved .6s ease-out}
+ .lessonCard strong{padding-top:14px;border-top:1px solid #ffffff18;width:100%}
+ .lessonCard .tabs{display:flex;flex-wrap:wrap}
+ .lessonCard a:after{content:'  ↗'}
+ .lessonCard [data-state=retry]{border-color:#ff967e}
+ [data-page=tools] article output{display:block;width:100%;background:#080e1d80;padding:12px 16px;border-radius:11px;font:600 1.25rem/1.4 Consolas,monospace;color:var(--tone)}
+ [data-page=projects] summary{color:var(--tone);font-weight:600}
+ [data-page=projects] details[open] summary{margin-bottom:12px}
+ .destinations .card{border-color:#ffffff20;position:relative}
+ .destinations .card:hover{border-color:#ffffff66}
+ .destinations .card svg{filter:drop-shadow(0 3px 11px #89abff33)}
+ #tutor{background:radial-gradient(ellipse at 15% 0,#183144,transparent 42%),#101522}
+ #tutor .bar{background:linear-gradient(100deg,#1c3e4e,#2b284b)}
+ #messages .question{background:linear-gradient(100deg,#21445a,#32365c)}
+ #messages .answer{line-height:1.66}
+ .studyPath{margin-top:0}
+ .filters,.labActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+ .filters{margin:18px 0}
+ .filters button,.labActions button{display:inline-flex;gap:6px;align-items:center;font-size:.875rem;padding:8px 12px}
+ .filters [aria-pressed=true],.labActions [aria-pressed=true]{background:#15353d;color:#8cffe9;border-color:#45897e}
+ .filters span{color:#bdc9da;font-size:.87rem;margin-left:auto}
+ .scope{padding:12px 22px 18px;background:#0b1424;border-top:1px solid var(--line)}
+ .scope svg{display:block;width:100%;height:100px;margin-top:8px}
+ .scope polyline{animation:tracePop .22s ease-out;transform-origin:center}
+ .scope p{font-size:.87rem}
+ .scope button{padding:6px 11px;font-size:.82rem}
+ #messages details{border:1px solid #2c3950}
+}
+@media screen and (max-width:900px){
+ .studioHero{padding:25px;min-height:176px}
+ .heroText{width:62%}.silicon{right:-7%;width:55%}
+ .focusBtn{top:12px;right:12px}
+}
+@media screen and (max-width:650px){
+ main[data-page]{padding-top:16px}
+ .studioHero{padding:20px;min-height:0;border-radius:18px;margin-bottom:16px}
+ .heroText{width:100%}
+ .studioHero .picture{background:linear-gradient(90deg,#0c142ce8,#1018317a),linear-gradient(0deg,#080e23ee,transparent),var(--photo) center/cover}
+ .studioHero h1{font-size:clamp(1.65rem,6.7vw,2.2rem);max-width:67%}
+ .studioHero p{font-size:.92rem;line-height:1.46;margin-top:13px}
+ .eyebrow{font-size:.67rem;letter-spacing:1.2px;margin-bottom:12px}
+ .silicon{width:78%;right:-19%;top:68px;opacity:.93}
+ .focusBtn{padding:7px;top:8px;right:10px}.focusBtn span{display:none}
+ .heroText #practice{margin-top:14px}
+ .focused .heroText{width:100%}.focused .studioHero h1{max-width:85%}
+ .labActions{gap:6px}.labActions button{font-size:.8rem;padding:7px}
+ .live{font-size:.8rem}.scope{padding:12px}
+ .filters span{width:100%;margin-left:0}
+ .filters button{padding:8px 10px;font-size:.82rem}
+ .studyPath{padding:14px;gap:10px}
+ .studyPath a{width:auto;flex:1;white-space:nowrap}
+}
+@media screen{
+ .studioHero h1[tabindex="-1"]:focus{outline:none}
+ [data-scene=aurora] .picture{background-position:center 24%}
+ [data-scene=fuji] .picture{background-position:center 41%}
+ .heroText .tabs.section{margin:16px 0 0;display:flex}
+ .completionRing{background:conic-gradient(var(--ice) var(--complete),#303d55 0);display:inline-grid;place-items:center;vertical-align:middle;width:62px;height:62px;border-radius:50%;margin:0 13px 6px 0}
+ .completionRing:after{content:attr(data-percent);display:grid;place-items:center;width:51px;height:51px;background:#151f30;border-radius:50%;font:600 .91rem Consolas,monospace;color:var(--ice)}
+ .dashboard .item{transition:padding .2s,color .2s}
+ .dashboard .item:hover{padding-left:7px}
+ [data-page=tools] input[type=range]{padding:0;cursor:ew-resize;accent-color:var(--tone);margin:0}
+ [data-page=tools] article output{margin-top:auto}
+ [data-page=tools] article button:last-child{margin-top:0}
+ .focused .live:before,.focused .scope polyline{animation:none}
+ .labActions #auto{min-height:38px}
+}
+@media screen and (max-width:1100px){#askAI{font-size:0;gap:0;bottom:14px;padding:11px;width:47px;min-height:46px}}
+@media screen and (max-width:650px){
+ .studioHero h1{display:flex;align-items:center;min-height:56px}
+ .studioHero .silicon{width:76%;right:-17%;top:69px}
+ .studioHero .heroText p{margin-top:10px}
+ .focused .heroText h1{min-height:0}
+ .focusBtn{z-index:1}
+ .heroText .tabs.section{margin-top:10px}
+ .completionRing{display:grid;margin-bottom:10px}
+}
+@media screen and (max-width:360px){
+ .board .labActions button svg{display:none}
+ .board .labActions button{padding:8px 7px}
+ .studioHero .silicon{right:-20%}
+}
+@media print{.studioHero svg,.eyebrow,.focusBtn,.filters,.labActions,.scope{display:none!important}}
 </style></head>
 <body><a class="skip" href="#app" id="skip">Skip to content</a>
 <header><div class="wrap"><a class="brand" href="#lab" aria-label="VLSI Lab home"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="currentColor"/><path stroke="#092520" stroke-width="3" d="M5 21h7V11h7v14h6V15h6"/></svg>VLSI Lab</a>
@@ -451,14 +586,21 @@ const illustrations=[
  '<path d="M4 42h24l5-14 9 28 9-28 9 28 9-28 9 28 6-14h28" stroke-width="3"/><circle cx="6" cy="42" r="4"/><circle cx="110" cy="42" r="4"/><path d="M29 15H84M29 69H84" stroke-dasharray="3 4"/>'
 ];
 function lab(){
+ samples=[];
  const cards=[['learn','Digital logic','8 interactive lessons','Learn digital logic'],['timing','Timing lab','Explore clock edges','D flip-flop timing lab'],['verilog','Verilog playground','Test an expression','Open Verilog playground'],['kmap','Karnaugh map','Simplify Boolean logic','Karnaugh map'],['adder','8-bit adder','Compare carry and overflow','8-bit adder'],['tools','Electronics tools','Calculate voltage and timing','Electronics tools']];
  app.innerHTML='<div class="row intro"><div>'+title('Logic gate simulator','Switch the inputs or select a truth-table row to see the circuit respond.')+'</div><button id="practice" class="primary">'+glyph('M8 3h8v6a4 4 0 0 1-8 0ZM8 5H3q0 7 6 7m7-7h5q0 7-6 7m-3 2v5m-5 2h10')+'Practice mode</button></div>'+
  '<div id="challenge" hidden></div><section class="panel simulator" aria-label="Interactive circuit"><div class="bar"><div class="gateList">'+Object.keys(gates).map(g=>'<button data-g="'+g+'">'+symbol(g)+g+'</button>').join('')+'</div><button class="reset" id="reset">'+glyph('M3 4v6h6M3 10a9 9 0 1 1 1 7',17)+'Reset</button></div>'+
- '<div class="lab"><div class="board"><div class="row"><span class="live">Live circuit</span><button class="quiet" id="auto">'+glyph('M6 4 20 12 6 20Z',16)+'Auto cycle</button></div><div class="diagram" id="diagram"></div><div class="row readout"><span id="eq" class="eq mono" aria-live="polite"></span><a href="#verilog" id="edit">'+glyph('m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',18)+'View Verilog</a></div></div>'+
- '<div class="truth"><h2>'+glyph('M3 4h18v16H3ZM3 9h18m-12 0v11m6-11v11M3 14h18',19)+'Truth table</h2><div id="truth"></div></div></div></section>'+
+ '<div class="lab"><div class="board"><div class="row"><span class="live">Live circuit</span><div class="labActions"><button id="scopeToggle" aria-expanded="false" aria-controls="scope">'+glyph('M2 13h5V5h6v13h5v-5h4',17)+'Signals</button><button class="quiet" id="auto">'+glyph('M6 4 20 12 6 20Z',16)+'Auto cycle</button></div></div><div class="diagram" id="diagram"></div><div class="row readout"><span id="eq" class="eq mono" aria-live="polite"></span><a href="#verilog" id="edit">'+glyph('m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',18)+'View Verilog</a></div></div>'+
+ '<div class="truth"><h2>'+glyph('M3 4h18v16H3ZM3 9h18m-12 0v11m6-11v11M3 14h18',19)+'Truth table</h2><div id="truth"></div></div></div><div id="scope" class="scope" hidden><div class="row"><b id="signalCount"></b><button id="clearScope">Clear trace</button></div><div id="signalChart"></div><p>Each column shows a new input state. High means 1 and low means 0. Switch gates to start a new trace.</p></div></section>'+
  '<div class="section row"><h2>Explore the lab</h2><a href="#projects">All projects</a></div><div class="destinations">'+cards.map(([url,name,desc,label],i)=>'<a class="card" aria-label="'+label+'" href="#'+url+'"><div><h3>'+name+'</h3><p>'+desc+'</p></div><svg viewBox="0 0 116 84" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">'+illustrations[i]+'</svg></a>').join('')+'</div>';
  document.querySelectorAll('[data-g]').forEach(el=>el.onclick=()=>{stopCycle();gate=el.dataset.g;draw()});
- $('reset').onclick=()=>{stopCycle();a=b=0;draw()};
+ $('reset').onclick=()=>{stopCycle();samples=[];a=b=0;draw()};
+ $('scopeToggle').onclick=()=>{
+  $('scope').hidden=!$('scope').hidden;
+  $('scopeToggle').setAttribute('aria-expanded',String(!$('scope').hidden));
+  traceGate(gateValue(gate,a,b));
+ };
+ $('clearScope').onclick=()=>{samples=[];traceGate(gateValue(gate,a,b))};
  $('practice').onclick=()=>{stopCycle();startQuiz()};
  $('auto').onclick=()=>{
   if(cycling){stopCycle();return}
@@ -479,6 +621,7 @@ function stopCycle(){
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCycle()});
 function draw(){
  const y=gateValue(gate,a,b),unary=gate==='NOT';
+ traceGate(y);
  const wire=(d,n)=>'<path class="trace '+(n?'lit':'')+'" d="'+d+'"/>'+(n?'<path class="flow" d="'+d+'"/>':'');
  const toggle=(key,n,top)=>'<button aria-label="Input '+key+'" aria-pressed="'+!!n+'" class="switch '+(n?'active':'')+'" style="top:'+top+'%" id="'+key+'"><span>'+key+'</span><i></i>'+n+'</button>';
  const oldFocus=document.activeElement?.id;
@@ -523,7 +666,7 @@ function tools(){
  app.innerHTML=title('Electronics calculators','Use positive values in the units shown. Results assume ideal components.')+'<div class="grid">'+calculators.map(([name,labels,values,fn,unit,desc],i)=>'<article><h2>'+name+'</h2><p>'+desc+'</p>'+labels.map((l,k)=>'<label>'+l+'<input type="number" step="any" value="'+values[k]+'"></label>').join('')+'<output></output></article>').join('')+'</div>';
  document.querySelectorAll('article').forEach((el,i)=>{
   el.oninput=()=>{
-   const nums=Array.from(el.querySelectorAll('input'),n=>n.valueAsNumber);
+   const nums=Array.from(el.querySelectorAll('input[type=number]'),n=>n.valueAsNumber);
    const val=calculators[i][3](...nums);
    el.querySelector('output').textContent=nums.every(n=>n>0)&&Number.isFinite(val)&&val>0?Number(val.toPrecision(7))+' '+calculators[i][4]:'Enter positive values within range.';
   };el.oninput();
@@ -612,7 +755,7 @@ function progress(){
    const data=readBackup(await file.text());
    if(!input.isConnected)return;
    data.lessons.forEach(i=>done.add(i));data.projects.forEach(id=>bookmarks.add(id));
-   saveProgress();progress();$('report').textContent='Backup merged.';
+   saveProgress();progress();decorateStudio('progress');$('report').textContent='Backup merged.';
   }catch{if(input.isConnected){$('report').textContent='Choose a valid VLSI Lab backup file (up to 16 KB).';input.value=''}}
  };
 }
@@ -1490,14 +1633,183 @@ function setupSearch(){
   if(!e.repeat&&['a','b'].includes(e.key.toLowerCase()))$(e.key.toUpperCase())?.click();
  });
 }
+// Each illustration is drawn from SVG paths so it stays sharp at every zoom.
+const studioPages={
+ lab:['Digital logic','aurora','M1 15h6V7h9v8h7'],
+ learn:['Learning path','fuji','M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1ZM12 6v14'],
+ verilog:['Hardware design','aurora','M7 6l-6 6 6 6m10-12 6 6-6 6M14 3l-4 18'],
+ projects:['Circuit designs','jaipur','M12 2 1 8l11 6 11-6ZM1 13l11 6 11-6M1 18l11 6 11-6'],
+ tools:['Circuit analysis','fuji','M13 1 4 14h7l-1 9 10-14h-8Z'],
+ progress:['Student dashboard','aurora','M3 19v-6m8 6V9m8 10V3'],
+ portfolio:['Design journal','jaipur','M3 3h18v18H3ZM7 8h10M7 12h8M7 16h5'],
+ timing:['Sequential logic','fuji','M12 2a10 10 0 1 1-.01 0M12 6v6l5 3'],
+ kmap:['Boolean algebra','jaipur','M2 3h20v18H2ZM2 12h20M8 3v18M16 3v18'],
+ adder:['Binary arithmetic','aurora','M12 3v18M3 12h18']
+};
+let focusMode=false;
+try{focusMode=localStorage.getItem('vlsi.focus')==='1'}catch{}
+function silicon(icon){
+ // Parallel traces fan out from the package. The illuminated segments travel
+ // along the actual trace paths, so their motion follows the copper.
+ let wires='',pins='';
+ for(let side of [-1,1]){
+  for(let j=0;j<2;j++){
+   for(let i=0;i<8;i++){
+    const x=12+i*11,y=(j?1:-1)*(49-x*.46),end=y+(j?1:-1)*(12+i*3);
+    const d='M'+x+' '+y+'l52 '+((j?-1:1)*24)+'h'+(12+i*7)+'l48 '+(end-y)+'h240';
+    wires+='<g transform="scale('+side+' 1)"><path d="'+d+'"/><circle cx="'+(x+64+i*7)+'" cy="'+(y+(j?-24:24))+'" r="2" fill="currentColor"/>'+
+     (i%3===1?'<path class="electron" style="animation-delay:-'+(i*.37+j*2)+'s" d="'+d+'"/>':'')+'</g>';
+    pins+='<path d="M'+(side*x)+' '+(y+3)+'l'+side*10+' '+(j?5:-5)+'v6"/>';
+   }
+  }
+ }
+ const layer='M-104 0 0-49 104 0 0 49Z';
+ return '<svg class="silicon" viewBox="-360 -134 720 268" aria-hidden="true" fill="none">'+
+ '<defs><linearGradient id="face" x2="1" y2="1"><stop stop-color="var(--ice)"/><stop offset=".32" stop-color="#23365a"/><stop offset=".85" stop-color="#0c1535"/><stop offset="1" stop-color="var(--glow)"/></linearGradient>'+
+ '<linearGradient id="metal"><stop stop-color="var(--glow)"/><stop offset=".48" stop-color="#172040"/><stop offset=".51" stop-color="var(--ice)"/><stop offset="1" stop-color="#42337a"/></linearGradient></defs>'+
+ '<g transform="translate(46 25)" stroke="currentColor"><g opacity=".67">'+wires+'</g>'+
+ '<g class="chipFloat"><g stroke-width="3" stroke="url(#metal)">'+pins+'</g>'+
+ '<path d="M-104-16V0L0 49 104 0V-16Z" fill="url(#metal)"/>'+
+ '<path d="'+layer+'" transform="translate(0 -16)" fill="#112540" stroke-width="2"/>'+
+ '<path class="coreGlow" d="'+layer+'" transform="translate(0 -24)" stroke-width="3"/>'+
+ '<path d="M-104-36v9L0 22 104-27v-9Z" stroke="var(--glow)" fill="url(#metal)"/>'+
+ '<path d="'+layer+'" transform="translate(0 -36)" fill="url(#face)" stroke-width="2"/>'+
+ '<path d="'+layer+'" transform="translate(0 -36) scale(.85)" opacity=".58"/>'+
+ '<path class="coreGlow" d="'+icon+'" transform="translate(0 -36) scale(2.15 1.52) translate(-12 -12)" stroke="#edffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg>';
+}
+function decorateStudio(key){
+ if(!Object.hasOwn(studioPages,key))return;
+ const [label,scene,icon]=studioPages[key];
+ const intro=app.querySelector('.intro');
+ const h=app.querySelector('h1'),desc=h.nextElementSibling;
+ const hero=document.createElement('div');
+ hero.className='studioHero';
+ hero.innerHTML='<div class="picture"></div>'+silicon(icon)+'<div class="heroText"><div class="eyebrow"><i></i>'+label+'</div></div>'+
+  '<button class="focusBtn" type="button" aria-label="Focus mode">'+glyph('M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5',16)+'<span>Focus</span></button>';
+ const content=hero.querySelector('.heroText');
+ content.append(h,desc);
+ if(intro){content.append($('practice'));intro.remove()}
+ app.prepend(hero);
+ app.dataset.page=key;app.dataset.scene=scene;
+ if(key==='progress'){
+  const actions=app.querySelector('.tabs.section');
+  if(actions)content.append(actions);
+  const count=app.querySelector('.dashboard article h2');
+  if(count){
+   const ring=document.createElement('span');
+   ring.className='completionRing';ring.setAttribute('aria-hidden','true');
+   ring.style.setProperty('--complete',(done.size/lessons.length*360)+'deg');
+   ring.setAttribute('data-percent',Math.round(done.size/lessons.length*100)+'%');
+   count.prepend(ring);
+  }
+ }
+ const toggle=hero.querySelector('.focusBtn');
+ function render(){
+  app.classList.toggle('focused',focusMode);
+  toggle.setAttribute('aria-pressed',String(focusMode));
+  toggle.title=focusMode?'Show scenery':'Hide scenery for more room';
+  toggle.querySelector('span').textContent=focusMode?'Show art':'Focus';
+ }
+ toggle.onclick=()=>{focusMode=!focusMode;render();try{localStorage.setItem('vlsi.focus',focusMode?'1':'0')}catch{}};
+ render();
+}
+
+// The analyzer records input transitions, not wall-clock time or propagation delays.
+let samples=[],sampleGate='';
+function traceGate(y){
+ const scope=$('scope');
+ if(!scope)return;
+ if(sampleGate!==gate){samples=[];sampleGate=gate}
+ const bits=gate==='NOT'?[a,y]:[a,b,y];
+ if(String(samples.at(-1))!==String(bits))samples.push(bits);
+ if(samples.length>12)samples.shift();
+ if(scope.hidden)return;
+ const names=gate==='NOT'?['A','Y']:['A','B','Y'];
+ const colors=['#77cdff','#caa5ff','#69fcd1'];
+ const plot=names.map((name,k)=>{
+  const points=[];
+  samples.forEach((row,i)=>{
+   const level=30+k*34-row[k]*20;
+   points.push((38+i*40)+','+level,(78+i*40)+','+level);
+  });
+  return '<text fill="'+colors[k]+'" x="4" y="'+(25+k*34)+'">'+name+'</text><polyline points="'+points.join(' ')+'" stroke="'+colors[k]+'" stroke-width="2.5" fill="none"/>';
+ }).join('');
+ const desc=names.map((n,i)=>n+' '+samples.map(row=>row[i]).join(' ')).join('. ');
+ $('signalChart').innerHTML='<svg role="img" aria-label="'+desc+'" viewBox="0 0 525 106"><g stroke="#34415a">'+Array.from({length:13},(_,i)=>'<path d="M'+(38+i*40)+' 2v101"/>').join('')+'</g>'+plot+'</svg>';
+ $('signalCount').textContent=gate+' · '+samples.length+' of 12 states';
+}
+function studioActions(key){
+ if(key==='learn'||key==='projects'){
+  const study=key==='learn',grid=app.querySelector('.grid');
+  const labels=study?['All lessons','To do','Finished']:['All projects','Saved only'];
+  const bar=document.createElement('div');
+  bar.className='filters';
+  bar.innerHTML=labels.map((l,i)=>'<button data-filter="'+i+'">'+l+'</button>').join('')+'<span role="status"></span>';
+  grid.before(bar);
+  let selected=0;
+  function apply(){
+   let total=0;
+   Array.from(grid.children).forEach((card,i)=>{
+    const match=study?done.has(i):bookmarks.has(projects[i][1]);
+    card.hidden=selected!==0&&(study&&selected===1?match:!match);
+    if(!card.hidden)total++;
+   });
+   bar.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
+   bar.querySelector('span').textContent=total?total+' of '+grid.children.length+' shown':study?(selected===1?'All lessons complete!':'Answer a lesson correctly to see it here.'):'Save a project to see it here.';
+  }
+  bar.querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{selected=i;apply()});
+  if(!study)grid.addEventListener('change',apply);
+  else grid.addEventListener('click',e=>{
+   // Keep feedback in view until the learner changes filters.
+   if(e.target.matches('[data-quiz]')&&selected===1&&e.target.dataset.state==='correct')
+    bar.querySelector('span').textContent='Completed! Select To do again to refresh.';
+  });
+  apply();
+ }
+ if(key==='tools'){
+  app.querySelectorAll('.grid article').forEach((card,i)=>{
+   const reset=document.createElement('button');
+   reset.textContent='Reset values';
+   reset.setAttribute('aria-label','Reset '+calculators[i][0]+' values');
+
+   card.append(reset);
+   // Scrub the first value with a slider or enter any positive number directly.
+   const field=card.querySelector('input'),limit=Number(field.defaultValue)*2;
+   const slider=document.createElement('input');
+   slider.type='range';slider.min=String(limit/100);slider.max=String(limit);slider.step=String(limit/100);
+   slider.setAttribute('aria-label','Adjust '+calculators[i][1][0]+' for '+calculators[i][0]);
+   field.parentElement.after(slider);
+   slider.oninput=()=>{field.value=slider.value};
+   const calculate=card.oninput;
+   card.oninput=()=>{calculate();slider.value=field.value;slider.setAttribute('aria-valuetext',slider.value+' on preset scale')};
+   card.oninput();
+   reset.onclick=()=>{card.querySelectorAll('input[type=number]').forEach(n=>n.value=n.defaultValue);card.oninput()};
+  });
+ }
+ if(key==='verilog'){
+  const copy=document.createElement('button');
+  copy.textContent='Copy code';
+  const actions=document.createElement('div');actions.className='labActions';
+  $('run').before(actions);actions.append($('run'),copy);
+  copy.onclick=async()=>{
+   const source=$('src');
+   try{await navigator.clipboard.writeText(source.value);copy.textContent='Copied ✓'}
+   catch{source.select();copy.textContent='Selected · copy manually'}
+   setTimeout(()=>copy.textContent='Copy code',2200);
+  };
+ }
+}
 function route(){
- leaveAccount();leaveAccount=()=>{};app.classList.remove('accountPage');
+ leaveAccount();leaveAccount=()=>{};app.classList.remove('accountPage','focused');
+ delete app.dataset.page;delete app.dataset.scene;
  stopCycle();
  const [key,target]=(location.hash.slice(1)||'lab').split('/');
  if(key==='lab'&&Object.hasOwn(gates,target))gate=target;
  const pages={lab,learn,verilog:playground,tools,projects:library,progress,portfolio,timing,kmap,adder:byteLab};
  if(cloud)pages.account=account;
- (Object.hasOwn(pages,key)?pages[key]:lab)();
+ const pageKey=Object.hasOwn(pages,key)?key:'lab';
+ pages[pageKey]();
+ decorateStudio(pageKey);studioActions(pageKey);
  document.title=app.querySelector('h1').textContent+' · VLSI Lab';
  document.querySelectorAll('header a').forEach(link=>{
   const current=link.hash==='#'+key;

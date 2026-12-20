@@ -2,6 +2,12 @@
 
 [Open the digital design lab](https://charan14-ops.github.io/vlsi-lab/)
 
+Use **Focus** in any learning page header to hide the animated artwork. Your preference stays in this browser. The site also respects reduced motion settings.
+
+In the simulator, open **Signals** and toggle A or B to compare the last 12 input and output states. Each step represents a state change. The graph does not measure propagation delay. Switching gates starts a fresh trace.
+
+Filter lessons by completion and projects by saved status. On the calculators page, drag the first input slider for quick experiments or type exact values into the number fields. **Reset values** restores the example for that calculator.
+
 Explore seven gates with live inputs and truth tables. Practice binary arithmetic, multiplexing, clocked storage and parity with eight quizzes. The four calculators assume positive inputs and ideal components. Lesson completion stays in local browser storage and can be cleared with site data.
 
 ## Interactive experiments

@@ -1,0 +1,51 @@
+const {chromium}=require('playwright');
+const fs=require('fs'),assert=require('node:assert/strict');
+(async()=>{const b=await chromium.launch();
+try{
+const page=await b.newPage({viewport:{width:1366,height:850},reducedMotion:'reduce'});
+const errors=[];page.on('pageerror',e=>errors.push(e.message));
+await page.route('https://lab.invalid/**',r=>{const path=new URL(r.request().url()).pathname;return path.startsWith('/assets/')?r.fulfill({contentType:'image/webp',body:fs.readFileSync('.'+path)}):r.fulfill({contentType:'text/html',body:fs.readFileSync('index.html')})});
+await page.route('https://cdn.jsdelivr.net/**',r=>r.abort());
+page.setDefaultTimeout(7000);
+await page.goto('https://lab.invalid/');
+const click=s=>page.locator(s).first().click();
+const go=key=>page.goto('https://lab.invalid/#'+key);
+await click('#scopeToggle');
+await page.getByRole('button',{name:'Input B'}).click();
+assert.match(await page.locator('#signalCount').textContent(),/2 of 12/);
+await click('#clearScope');
+assert.match(await page.locator('#signalCount').textContent(),/1 of 12/);
+await click('[data-g="NOT"]');
+assert.equal(await page.locator('#signalChart polyline').count(),2);
+await click('.focusBtn');
+await go('learn');
+await page.waitForSelector('main.focused .focusBtn');
+await click('.focusBtn');
+await click('[data-filter="2"]');
+assert.equal(await page.locator('.grid article:visible').count(),0);
+await click('[data-filter="0"]');
+assert.ok(await page.locator('.grid article:visible').count()>0);
+await go('projects');
+await click('[data-save]');
+await click('[data-filter="1"]');
+assert.equal(await page.locator('.grid article:visible').count(),1);
+await click('[data-save]');
+await go('tools');
+const field=page.locator('input[type=number]').first(),initial=await field.inputValue();
+await page.locator('input[type=range]').first().press('End');
+assert.notEqual(await field.inputValue(),initial);
+await page.getByText('Reset values',{exact:true}).first().click();
+assert.equal(await field.inputValue(),initial);
+console.log('PASS signals, focus, filters, calculator controls');
+for(const width of [1366,390,320,768,1024]){
+ await page.setViewportSize({width,height:930});
+ for(const key of ['lab','learn','projects','progress','portfolio','timing','verilog','kmap','adder','tools']){
+ await page.goto('https://lab.invalid/#'+key);
+ await page.locator('main[data-page="'+key+'"] .studioHero').waitFor();
+ const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+ assert.equal(overflow,0,key+' at '+width);
+ }
+ console.log('checked',width)
+}
+assert.deepEqual(errors,[]);
+}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

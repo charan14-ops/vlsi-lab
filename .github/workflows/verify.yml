@@ -2,7 +2,7 @@ name: Verify digital designs
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'supabase/functions/vlsi-tutor/index.ts', 'tests/tutor.cjs', 'tests/web-ai.mjs', 'tests/account.cjs', 'test.mjs', 'scripts/hash.mjs', '.github/workflows/verify.yml']
+    paths: ['index.html', 'supabase/functions/vlsi-tutor/index.ts', 'tests/tutor.cjs', 'tests/web-ai.mjs', 'tests/account.cjs', 'tests/studio.cjs', 'test.mjs', 'scripts/hash.mjs', '.github/workflows/verify.yml']
 permissions:
   contents: read
 jobs:
@@ -204,6 +204,8 @@ jobs:
             }finally{await browser.close()}
           })().catch(err=>{console.error(err);process.exitCode=1});
           NODE
+      - name: Check interactive controls and responsive layouts
+        run: node tests/studio.cjs
       - name: Test accounts against simulated provider responses
         run: node tests/account.cjs
 
