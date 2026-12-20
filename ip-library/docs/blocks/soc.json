@@ -1,0 +1,132 @@
+{
+  "id": "soc",
+  "title": "Tiny SoC",
+  "difficulty": "advanced",
+  "summary": "Control UART, GPIO and a timer on one bus.",
+  "problem": "A single bus master can send a byte, update output pins and acknowledge a timer interrupt using the same two-phase transaction. This peripheral subsystem leaves the processor and bus master external.",
+  "ports": [
+    {
+      "name": "clk",
+      "direction": "input",
+      "width": 1,
+      "description": "System clock"
+    },
+    {
+      "name": "rst_n",
+      "direction": "input",
+      "width": 1,
+      "description": "Active-low asynchronous reset"
+    },
+    {
+      "name": "psel",
+      "direction": "input",
+      "width": 1,
+      "description": "Select the peripheral bus"
+    },
+    {
+      "name": "penable",
+      "direction": "input",
+      "width": 1,
+      "description": "Access phase"
+    },
+    {
+      "name": "pwrite",
+      "direction": "input",
+      "width": 1,
+      "description": "Write when high, read when low"
+    },
+    {
+      "name": "paddr",
+      "direction": "input",
+      "width": 8,
+      "description": "Byte offset"
+    },
+    {
+      "name": "pwdata",
+      "direction": "input",
+      "width": 32,
+      "description": "Write payload"
+    },
+    {
+      "name": "rx",
+      "direction": "input",
+      "width": 1,
+      "description": "UART serial input"
+    },
+    {
+      "name": "gpio_i",
+      "direction": "input",
+      "width": 8,
+      "description": "Synchronous GPIO input"
+    },
+    {
+      "name": "prdata",
+      "direction": "output",
+      "width": 32,
+      "description": "Read payload"
+    },
+    {
+      "name": "pready",
+      "direction": "output",
+      "width": 1,
+      "description": "Complete this access"
+    },
+    {
+      "name": "pslverr",
+      "direction": "output",
+      "width": 1,
+      "description": "Access rejected"
+    },
+    {
+      "name": "tx",
+      "direction": "output",
+      "width": 1,
+      "description": "UART serial output"
+    },
+    {
+      "name": "gpio_o",
+      "direction": "output",
+      "width": 8,
+      "description": "Registered GPIO output"
+    },
+    {
+      "name": "pwm",
+      "direction": "output",
+      "width": 1,
+      "description": "Timer waveform"
+    },
+    {
+      "name": "irq",
+      "direction": "output",
+      "width": 1,
+      "description": "Sticky timer interrupt"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "CLK_HZ",
+      "default": 50000000,
+      "meaning": "System clock in Hz"
+    },
+    {
+      "name": "BAUD",
+      "default": 115200,
+      "meaning": "UART baud rate, at least 16 clocks per bit"
+    }
+  ],
+  "keyIdeas": [
+    "Hold address, direction and data stable through setup and access",
+    "Commit a side effect only on a successful access edge",
+    "Use status before accessing a UART queue",
+    "Write one to clear a pending timer interrupt"
+  ],
+  "commonMistakes": [
+    "Repeating a FIFO write in both phases",
+    "Reading an empty receiver without checking the error",
+    "Assuming disabling the timer clears its interrupt"
+  ],
+  "related": [
+    "uart",
+    "pwm_timer"
+  ]
+}

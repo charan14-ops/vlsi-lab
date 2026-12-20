@@ -1,4 +1,5 @@
 export const picks={
+ soc:'clk psel penable pwrite paddr pwdata pready pslverr prdata tx gpio_o',
  crc:'clk clear valid data crc16 crc32',
  debounce:'clk raw synced clean rise',
  alu_rf:'clk op a b result carry overflow negative zero',

@@ -33,7 +33,7 @@ Copy the [PWM/timer](blocks/pwm_timer/) layout. The folder name must match the t
 
 ## Verified blocks
 
-The [eight-block regression](https://github.com/charan14-ops/vlsi-lab/actions/runs/50583144634) passed 408 named checks per simulator. Each block links to its own measured report. The separate SoC integration is pending.
+The [nine-design regression](https://github.com/charan14-ops/vlsi-lab/actions/runs/50585277611) passed 450 named checks per simulator. Each block links to its own measured report. The SoC reuses the UART and PWM sources. All nine designs have interactive browser demos.
 
 | Design | Checks per simulator | Exercise |
 |---|---:|---|
@@ -45,6 +45,7 @@ The [eight-block regression](https://github.com/charan14-ops/vlsi-lab/actions/ru
 | [CRC-16 and CRC-32](blocks/crc/) | 37 | [Lab](labs/crc.md) |
 | [Synchronized debouncer](blocks/debounce/) | 55 | [Lab](labs/debounce.md) |
 | [ALU and register file](blocks/alu_rf/) | 72 | [Lab](labs/alu_rf.md) |
+| [Tiny SoC](blocks/soc/) | 42 | [Lab](labs/soc.md) |
 
 To review the captured signals, follow the [Instrument Bench instructions](site/README.md). The standalone preview works offline.
 

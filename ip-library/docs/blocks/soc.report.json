@@ -1,0 +1,209 @@
+{
+  "id": "soc",
+  "fixture": false,
+  "revision": "3a767d12f77057ad1698dacd5cec820cadd72469",
+  "versions": {
+    "iverilog": "Icarus Verilog version 12.0 (stable) ()",
+    "verilator": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+    "yosys": "Yosys 0.33 (git sha1 2584903a060)"
+  },
+  "tests": [
+    {
+      "name": "idle after reset",
+      "status": "pass"
+    },
+    {
+      "name": "GPIO write while UART sends A",
+      "status": "pass"
+    },
+    {
+      "name": "GPIO input and empty UART rejection",
+      "status": "pass"
+    },
+    {
+      "name": "timer raises interrupt during serial frame",
+      "status": "pass"
+    },
+    {
+      "name": "pending survives disable and zero write",
+      "status": "pass"
+    },
+    {
+      "name": "write one clears pending",
+      "status": "pass"
+    },
+    {
+      "name": "illegal and read-only accesses have no effect",
+      "status": "pass"
+    },
+    {
+      "name": "single loopback byte consumed once",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 0",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 1",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 2",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 3",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 4",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 5",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 6",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 7",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 8",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 9",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 10",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 11",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 12",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 13",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 14",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 15",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 16",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 17",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 18",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 19",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 20",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 21",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 22",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 23",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 24",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 25",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 26",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 27",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 28",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 29",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 30",
+      "status": "pass"
+    },
+    {
+      "name": "back-to-back group 31",
+      "status": "pass"
+    },
+    {
+      "name": "full TX queue rejects extra byte",
+      "status": "pass"
+    },
+    {
+      "name": "reset flush during transfer",
+      "status": "pass"
+    }
+  ],
+  "summary": {
+    "pass": 42,
+    "fail": 0
+  },
+  "lint": "pass",
+  "verilator": "pass",
+  "yosys": {
+    "status": "pass",
+    "cells": 1583,
+    "byType": {
+      "$_ANDNOT_": 319,
+      "$_AND_": 68,
+      "$_DFFE_PN0P_": 127,
+      "$_DFFE_PN1P_": 9,
+      "$_DFFE_PP_": 272,
+      "$_DFF_PN0_": 23,
+      "$_DFF_PN1_": 3,
+      "$_MUX_": 265,
+      "$_NAND_": 31,
+      "$_NOR_": 38,
+      "$_NOT_": 37,
+      "$_ORNOT_": 93,
+      "$_OR_": 184,
+      "$_XNOR_": 14,
+      "$_XOR_": 100
+    }
+  },
+  "openlane": null,
+  "rtlRun": "https://github.com/charan14-ops/vlsi-lab/actions/runs/50585277611"
+}

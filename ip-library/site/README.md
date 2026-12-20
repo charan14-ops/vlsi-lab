@@ -1,10 +1,30 @@
-# Instrument Bench · Phase 3
+# Instrument Bench · Phase 4
 
-From this folder run `npm ci`, `node --test traces.test.js` and `npm run dev`. Use `npm run build` followed by `npm run preview` to test the split production build with relative URLs. Run `node offline.mjs` to generate a standalone dist/Instrument-Bench.html for review. No deployment is required.
+From this folder run `npm ci`, `npm test` and `npm run dev`. Use `npm run build` followed by `npm run preview` to test the split production build with relative URLs. Run `node offline.mjs` to generate a standalone dist/Instrument-Bench.html for review. No deployment is required.
+
+## Try it
+
+Open a tile to run its behavioural model locally. Reset returns to that demo’s defaults. Switching tabs also discards transient inputs. The models share controls, rendering, validation and playback in try.js. models.js contains the calculations. Only Signals and Proof use actual simulation captures and reports.
+
+| Demo | Try this | Scope |
+|---|---|---|
+| UART | Send A, enable even parity, corrupt D0 and then switch parity off | One frame at a time. Without parity the fault targets the stop bit. Time per bit is nominal, playback is slowed |
+| Async FIFO | Push once, then clock both three times with synchronizer stages visible | Manual requests clock the selected side. Auto runs scaled clocks for up to 20 seconds. Memory shows occupied slots. Metastability is outside the model |
+| SPI | Toggle CPOL and CPHA and follow the eight gold sampling edges | Fixed 0xA5 and 0x3C pair, ideal pin timing |
+| I²C | Change the 7-bit address, try a read and toggle target NACK | One byte, ideal lines and no stretching. Target NACK rejects the address |
+| PWM | Set high cycles above the period, then set period to zero | Steady state, linear average brightness indicator |
+| CRC | Select CRC-32 and step through the nine digits | UTF-8 text or hex pairs up to 64 bytes. The serial reference exposes each bit. The RTL folds eight bits per cycle |
+| Debouncer | Compare a short and long threshold on the same bounce pattern | A synthetic press or release, two synchronizer stages and a stable-sample counter |
+| ALU | Write the signed overflow result to R3 and select it as input A | Editing operands preloads registers directly. Write result models a write edge. R0 ignores writes |
+| SoC | Send 0x41, write and read GPIO, then access an unmapped offset | Setup and access only. TX ready, RX empty and GPIO input 0x3C. No serial or timer time evolution. The system test covers loopback and interrupt handling |
+
+Run `npm test` to compare all nine models against the committed VCD conversions and directed bench vectors. These checks sample specific scenarios. The SPI capture covers mode 0 and the I²C capture covers a write. The FIFO test replays both clocks, including simultaneous edges. The SoC test samples setup and access before each active edge and checks GPIO afterward.
+
+After building the offline file and installing the optional browser test dependency described below, run `node browser-checks/demos.cjs` for mouse, touch emulation and keyboard checks at four widths. BENCH_URL can point at the local production preview. Auto and finite playback stop when the demo closes. Reduced motion skips finite playback.
 
 ## Signals
 
-Open PWM, UART, Async FIFO, SPI, I²C, CRC, Debouncer or ALU + Registers and select Signals. These are simulation captures from the committed VCD conversions. SPI shows mode 0 and I²C shows a write. The PWM slider is a separate behavioral illustration. Use Proof for recorded CI results. Local make report runs can replace the committed data.
+Open PWM, UART, Async FIFO, SPI, I²C, CRC, Debouncer, ALU + Registers or Tiny SoC and select Signals. These are simulation captures from the committed VCD conversions. SPI shows mode 0 and I²C shows a write. The PWM slider is a separate behavioral illustration. Use Proof for recorded CI results. Local make report runs can replace the committed data.
 
 - Hover for simultaneous signal values. Click to pin. Use Ctrl or Cmd with the wheel to zoom and drag to pan.
 - On touch screens, scrub with one finger, pinch to zoom or double tap to fit.
@@ -33,4 +53,4 @@ Run `node --test` here to check conversation memory and waveform data. For the b
 
 Check 360, 768, 1280 and 1920 px layouts. Filter with / or Ctrl/Cmd+K. Open a block with Enter and switch tabs with arrow keys. Check direct #/block/spi links, Back, Esc, light and dark colors, and reduced motion. Verify phone sheet scrolling and handle dismissal. Test physical devices, Safari, Firefox, screen readers and a model-enabled browser before release.
 
-This phase covers the viewer and help panel. Additional interactive demos remain planned.
+Phase 4 ends with the nine demos. The detailed learning content, search, pack, tour and release audit remain separate reviews.
