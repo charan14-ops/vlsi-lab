@@ -119,8 +119,15 @@ jobs:
                 const page=await browser.newPage({viewport:{width,height:850}});
                 const errors=[];
                 page.on('pageerror',err=>errors.push(err.message));
-                const response=await page.goto('https://charan14-ops.github.io/vlsi-lab/');
-                assert.equal(response.status(),200);
+                // Pages publishes separately. Only test this build after it reaches the CDN.
+                const expectedHtml=require('fs').readFileSync('index.html','utf8').trim();
+                const deadline=Date.now()+120000;
+                for(;;){
+                  const response=await page.goto('https://charan14-ops.github.io/vlsi-lab/?verify='+Date.now());
+                  if(response.ok()&&(await response.text()).trim()===expectedHtml)break;
+                  if(Date.now()>deadline)throw Error('Timed out waiting for the checked-out site to deploy');
+                  await page.waitForTimeout(5000);
+                }
                 await page.getByRole('button',{name:'Input B'}).click();
                 await page.getByText('Y = A XOR B = 0',{exact:true}).waitFor();
                 await page.getByRole('link',{name:'D flip-flop timing lab'}).click();
