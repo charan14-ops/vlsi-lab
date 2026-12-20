@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JuGtCx4CcnL0L5BfAhh3BdsrDHVgUyDsYQL3h92y6Jg=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tO+Qe9v1HWWrEc8iYWsctb2lJSDOAN8NC7Scd/VdHZc=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>VLSI Lab · Digital logic simulator</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2235%22%20height%3D%2235%22%20viewBox%3D%220%200%2036%2036%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2234%22%20height%3D%2234%22%20rx%3D%2210%22%20fill%3D%22%2362ead0%22%2F%3E%3Cpath%20stroke%3D%22%23092520%22%20stroke-width%3D%223%22%20d%3D%22M5%2021h7V11h7v14h6V15h6%22%2F%3E%3C%2Fsvg%3E">
 <meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
@@ -477,7 +477,12 @@ button:active,.btn:active{transform:scale(.98)}
 .serial .row{flex-wrap:wrap}
 .waveBox{background:#090f1c;border-radius:12px;padding:9px;margin-top:10px}
 #serialPlot{width:100%;display:block;font:600 15px Consolas,monospace}
-#scrub{margin:12px 0 18px}
+#scrub{margin:6px 0 10px;min-height:40px}
+.traceOptions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#c0d2e9;font-size:.9rem}
+.serial .traceOptions button,#inspectFault{min-height:44px}
+#inspectFault{color:#ffcc94;border-color:#ad7646;margin-top:10px}
+#inspectFault[hidden]{display:none}
+.serial .tabs button{min-height:44px}
 #captured{white-space:pre-wrap;background:#111929;border-radius:10px;color:#82d8ff;padding:12px}
 .guide ol{padding-left:24px;line-height:1.55;color:#c8d6e7}
 .guide li{padding-left:5px;margin-bottom:13px}
@@ -2097,9 +2102,10 @@ function serialLab(spi){
  '<div class="pairLabs"><article class="panel bench serial"><div class="row"><b class="live">'+(spi?'SPI · MSB first':'UART · LSB first')+'</b><strong id="sent"></strong></div>'+
  '<div class="dataBits">'+Array.from({length:8},(_,i)=>'<button data-lane="'+(7-i)+'"><small>D'+(7-i)+'</small><b></b></button>').join('')+'</div>'+
  '<div class="row"><label>Flip data bit <select id="fault"><option value="-1">No fault</option>'+Array.from({length:8},(_,i)=>'<option value="'+i+'">D'+i+'</option>').join('')+'</select></label><button id="restoreByte">Reset example</button></div>'+
+ '<div class="traceOptions"><span id="tickSpan"></span><button id="zoomTrace" aria-controls="serialPlot">Zoom trace</button></div>'+
  '<div class="waveBox"><svg role="img" id="serialPlot"></svg></div><input type="range" aria-label="Transfer tick" min="0" max="'+(spi?18:11)+'" id="scrub">'+
  '<div class="tabs"><button id="backTick">Back</button><button class="primary" id="runTick">Play</button><button id="nextTick">Step</button><button id="finishTick">Finish</button></div>'+
- '<output id="phase" role="status"></output><div id="captured"></div><p id="why"></p></article>'+
+ '<output id="phase" role="status"></output><div id="captured"></div><button id="inspectFault" hidden></button><p id="why"></p></article>'+
  '<div class="panel bench guide"><h2>Build it step by step</h2><ol>'+instructions.map(s=>'<li>'+s+'</li>').join('')+'</ol><a href="#'+other+'">Compare with '+other.toUpperCase()+' →</a></div></div>'+
  '<section class="panel bench"><h2>From waveform to RTL</h2><ol>'+ (spi?
  '<li>Store the byte in an 8-bit shift register. Drive MOSI from the most significant bit before SCLK rises.</li><li>Use a four-bit counter for zero through eight samples. Increment it on each generated rising edge.</li><li>On falling edges, shift left and present the next bit. Hold the last bit for one more tick before releasing CS.</li>':
@@ -2112,7 +2118,22 @@ function serialLab(spi){
  const hex=v=>'0x'+v.toString(16).toUpperCase().padStart(2,'0');
  const lanes=app.querySelectorAll('[data-lane]');
  function pause(){clearInterval(timer);timer=null;$('runTick').textContent='Play'}
- stopSerial=pause;
+ // Use a moving window on narrow displays. Keep the full frame available.
+ const narrow=matchMedia('(max-width: 620px)');
+ let zoom=narrow.matches,manualZoom=false;
+ function resizeTrace(){
+  if(!manualZoom){zoom=narrow.matches;drawFrame()}
+ }
+ narrow.addEventListener('change',resizeTrace);
+ stopSerial=()=>{pause();narrow.removeEventListener('change',resizeTrace)};
+ $('zoomTrace').onclick=()=>{manualZoom=true;zoom=!zoom;drawFrame()};
+ $('inspectFault').onclick=()=>{
+  pause();zoom=manualZoom=true;
+  pos=frames.findIndex(v=>v.sample&&v.tx!==v.wire);
+  drawFrame();
+  $('scrub').focus({preventScroll:true});
+  $('serialPlot').scrollIntoView({block:'center'});
+ };
  function drawFrame(){
   const f=frames[pos],end=frames.length-1;
   if(pos===end)pause();
@@ -2122,18 +2143,27 @@ function serialLab(spi){
   $('phase').textContent='Tick '+pos+' / '+end+' · '+f.label+' · '+f.count+' of 8 bits';
   const bits=Array.from({length:8},(_,i)=>(spi?i<f.count:7-i<f.count)?(f.received>>(7-i))&1:'·').join('');
   $('captured').textContent='RX  '+bits+(f.count===8?'  '+hex(f.received)+(f.received===byte?' · Match':' · Mismatch'):'');
-  $('why').textContent=f.sample?'Receiver captures '+f.wire+' at D'+f.bit+'.'+(f.wire!==f.tx?' The injected fault changed this bit.':''):
-    pos===0?'Toggle a data bit or press Play to start.':pos===end?'Transfer complete. Replay or change a bit to try another byte.':
+  $('why').textContent=f.sample?'Receiver captures '+f.wire+' at D'+f.bit+'.'+(f.wire!==f.tx?' The sender drove '+f.tx+' before the fault.':''):
+    pos===0?'Toggle a data bit or press Play to start.':pos===end?(f.received===byte?'Transfer complete. Replay or change a bit to try another byte.':'The received byte differs. Inspect the error to compare the sent and sampled levels.'):
     spi?(pos===17?'Hold the final bit until deselection.':'MOSI is set to '+f.wire+' before the next rising edge.'):pos===1?'The low start bit begins the frame.':'The high stop bit completes the frame.';
   const plot=$('serialPlot'),rows=spi?[['CS','cs'],['SCLK','clk'],['MOSI','tx'],['Wire','wire']]:[['TX','tx'],['Wire','wire']];
+  const mismatch=frames.findIndex(v=>v.sample&&v.tx!==v.wire);
+  const inspect=$('inspectFault');
+  inspect.hidden=mismatch<0||pos<mismatch;
+  if(!inspect.hidden)inspect.textContent='Inspect D'+frames[mismatch].bit+' error at tick '+mismatch;
+  $('scrub').setAttribute('aria-valuetext',$('phase').textContent);
   const height=rows.length*45+35,w=30;
-  plot.setAttribute('viewBox','0 0 '+(70+frames.length*w)+' '+height);
+  const first=zoom?Math.max(0,Math.min(pos-2,frames.length-5)):0;
+  const visible=zoom?frames.slice(first,first+5):frames;
+  $('zoomTrace').setAttribute('aria-pressed',String(zoom));
+  $('tickSpan').textContent='Ticks '+first+'–'+(first+visible.length-1);
+  plot.setAttribute('viewBox','0 0 '+(70+visible.length*w)+' '+height);
   plot.setAttribute('aria-label',rows.map(([n,k])=>n+' '+f[k]).join(', ')+', '+$('phase').textContent);
-  plot.innerHTML=frames.map((v,i)=>'<path d="M'+(62+w*i)+' 0v'+height+'" stroke="#253851"/>'+(v.sample?'<text x="'+(67+w*i)+'" y="17" fill="#9fb6d3">D'+v.bit+'</text>':'')).join('')+
-   '<rect x="'+(62+pos*w)+'" width="30" height="'+height+'" fill="#77f5d426"/>'+
+  plot.innerHTML=visible.map((v,i)=>'<path d="M'+(62+w*i)+' 0v'+height+'" stroke="#253851"/>'+(v.sample?'<text x="'+(67+w*i)+'" y="17" fill="#9fb6d3">D'+v.bit+'</text>':'')).join('')+
+   '<rect x="'+(62+(pos-first)*w)+'" width="30" height="'+height+'" fill="#77f5d426"/>'+
    rows.map(([label,k],j)=>{
     const y=58+j*45,color=k==='wire'&&$('fault').value!=='-1'?'#ffba77':['#89ddff','#c7adff','#89ddff','#70efc8'][j];
-    return '<text x="3" y="'+(y-6)+'" fill="'+color+'">'+label+'</text><path d="'+frames.map((v,i)=>(i?'V':'M62 ')+(y-v[k]*23)+'h30').join('')+'" fill="none" stroke="'+color+'" stroke-width="3"/>';
+    return '<text x="3" y="'+(y-6)+'" fill="'+color+'">'+label+'</text><path d="'+visible.map((v,i)=>(i?'V':'M62 ')+(y-v[k]*23)+'h30').join('')+'" fill="none" stroke="'+color+'" stroke-width="3"/>';
    }).join('');
  }
  function restart(){

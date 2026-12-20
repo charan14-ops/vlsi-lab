@@ -55,7 +55,14 @@ for(const d of [0,100]){
 }
 console.log('PASS FIFO wraparound, boundary checks and PWM timing');
 for(const key of ['uart','spi']){
+ await page.setViewportSize({width:320,height:800});
  await go(key);
+ const zoom=page.locator('#zoomTrace');
+ assert.equal(await zoom.getAttribute('aria-pressed'),'true');
+ assert.equal(await page.locator('#tickSpan').innerText(),'Ticks 0–4');
+ assert.ok(await page.locator('#inspectFault').isHidden());
+ await click('#zoomTrace');
+ assert.equal(await page.locator('#tickSpan').innerText(),key==='spi'?'Ticks 0–18':'Ticks 0–11');
  await click('#nextTick');
  await click('#nextTick');
  assert.match(await page.locator('#phase').textContent(),key==='spi'?/Sample D7/:/Read D0/);
@@ -64,13 +71,23 @@ for(const key of ['uart','spi']){
  await page.locator('#fault').selectOption('3');
  await click('#finishTick');
  assert.match(await page.locator('#captured').textContent(),/0x9E · Mismatch/);
+ await click('#inspectFault');
+ assert.equal(await page.locator('#scrub').inputValue(),key==='spi'?'10':'5');
+ assert.equal(await zoom.getAttribute('aria-pressed'),'true');
+ assert.equal(await page.locator('#tickSpan').innerText(),key==='spi'?'Ticks 8–12':'Ticks 3–7');
+ assert.match(await page.locator('#why').innerText(),/captures 1 at D3.*sender drove 0/);
+ assert.ok(await page.locator('#scrub').evaluate(el=>document.activeElement===el));
+ await page.keyboard.press('ArrowLeft');
+ assert.ok(await page.locator('#inspectFault').isHidden());
+ await click('#restoreByte');
+ assert.ok(await page.locator('#inspectFault').isHidden());
  assert.equal(await page.locator('a[download]').count(),2);
  await click('#runTick');
  await go('projects');
  await page.waitForTimeout(650);
  assert.equal(await page.locator('.serialProjects a').count(),2);
 }
-console.log('PASS serial steps, fault injection, project links and playback cleanup');
+console.log('PASS mobile zoom, error inspection, keyboard stepping, serial steps, fault injection, project links and playback cleanup');
 for(const width of [1366,390,320,768,1024]){
  await page.setViewportSize({width,height:930});
  for(const key of ['lab','learn','projects','progress','portfolio','timing','verilog','kmap','adder','tools','fifo','pwm','uart','spi']){

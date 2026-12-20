@@ -14,7 +14,11 @@ Filter lessons by completion and projects by saved status. On the calculators pa
 
 ## Clocked RTL projects
 
-Start with the [UART transmitter](https://charan14-ops.github.io/vlsi-lab/#uart) and compare it with the [SPI display byte writer](https://charan14-ops.github.io/vlsi-lab/#spi). Try 0x96 and flip D3. Both receivers should reconstruct 0x9E. Each project page offers a Verilog module, SystemVerilog testbench and commands for Icarus Verilog. The browser models an ideal receiver. The downloadable transmitter requires an external synchronous tick enable. No board-specific constraints or display initialization are included.
+Start with the [UART transmitter](https://charan14-ops.github.io/vlsi-lab/#uart) and compare it with the [SPI display byte writer](https://charan14-ops.github.io/vlsi-lab/#spi). Try 0x96 and flip D3. Both receivers should reconstruct 0x9E. Select **Finish**, then **Inspect D3 error** to pause at the exact sample. The UART sample falls at tick 5 and the SPI sample at tick 10. Compare the sender and wire levels, then use the slider or arrow keys to explore adjacent ticks.
+
+On screens up to 620 pixels wide, **Zoom trace** starts enabled. The five-tick window follows playback. Toggle it to see the entire frame.
+
+Each project page offers a Verilog module, SystemVerilog testbench and commands for Icarus Verilog. The browser models an ideal receiver. The downloadable transmitter requires an external synchronous tick enable. No board-specific constraints or display initialization are included.
 
 The UART exercise uses [8N1 framing](https://www.analog.com/en/resources/analog-dialogue/articles/2020/11/24/18/10/uart-a-hardware-communication-protocol.html). The SPI exercise uses [mode 0](https://onlinedocs.microchip.com/oxy/GUID-22527069-B4D6-49B9-BACC-3AF1C52EB48C-en-US-21/GUID-0E901CC4-8D8D-458D-8FF5-8898F0C41259.html).
 
