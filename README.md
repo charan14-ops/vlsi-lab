@@ -12,6 +12,14 @@ Filter lessons by completion and projects by saved status. On the calculators pa
 - [PWM waveform](https://charan14-ops.github.io/vlsi-lab/#pwm) uses a 1 MHz counter. Compare the high time and repetition frequency at 25% and 75% duty. The LED is an illustration of average drive.
 - The DMA bus arbiter and serial parity receiver are simplified combinational building blocks. Try simultaneous requests and two flipped bits in the walkthroughs.
 
+## Clocked RTL projects
+
+Start with the [UART transmitter](https://charan14-ops.github.io/vlsi-lab/#uart) and compare it with the [SPI display byte writer](https://charan14-ops.github.io/vlsi-lab/#spi). Try 0x96 and flip D3. Both receivers should reconstruct 0x9E. Each project page offers a Verilog module, SystemVerilog testbench and commands for Icarus Verilog. The browser models an ideal receiver. The downloadable transmitter requires an external synchronous tick enable. No board-specific constraints or display initialization are included.
+
+The UART exercise uses [8N1 framing](https://www.analog.com/en/resources/analog-dialogue/articles/2020/11/24/18/10/uart-a-hardware-communication-protocol.html). The SPI exercise uses [mode 0](https://onlinedocs.microchip.com/oxy/GUID-22527069-B4D6-49B9-BACC-3AF1C52EB48C-en-US-21/GUID-0E901CC4-8D8D-458D-8FF5-8898F0C41259.html).
+
+## Logic practice
+
 Explore seven gates with live inputs and truth tables. Practice binary arithmetic, multiplexing, clocked storage and parity with twelve quizzes. The four calculators assume positive inputs and ideal components. Lesson completion stays in local browser storage and can be cleared with site data.
 
 ## Interactive experiments
@@ -56,7 +64,7 @@ The browser playground evaluates one assignment to y using bits a and b, constan
 
 Open index.html directly or run `python -m http.server 8000 --bind 127.0.0.1` and visit http://127.0.0.1:8000/. No build step is required.
 
-Run `node test.mjs` to check the gates, timing transitions, parser, calculators, circuit models and data validation. The [verification workflow](.github/workflows/verify.yml) runs these checks and simulates all nine downloadable modules with Icarus. Its production job tests the public Pages URL at four viewport widths. Pages publishes independently, so check the deployment revision before interpreting production results.
+Run `node test.mjs` to check the gates, timing transitions, parser, calculators, circuit models and data validation. The [verification workflow](.github/workflows/verify.yml) runs these checks and simulates all eleven downloadable modules with Icarus. Its production job tests the public Pages URL at four viewport widths. Pages publishes independently, so check the deployment revision before interpreting production results.
 
 ## Supabase rollout
 

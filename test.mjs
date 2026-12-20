@@ -102,3 +102,21 @@ for(let x=0;x<256;x++)for(let y=0;y<256;y++){
  if(result!==(x+y)%256||carry!==Number(x+y>255)||overflow!==Number(signed>127||signed< -128))throw Error('Adder '+x+' '+y);
 }
 console.log('PASS: 524288 full adder stages, all 6561 ternary maps and 65536 byte pairs');`,{console});
+
+runInNewContext(dashboard+`
+for(const spi of [false,true])for(let value=0;value<256;value++){
+ for(let fault=-1;fault<8;fault++){
+  const frames=serialFrames(spi,value,fault);
+  const reads=frames.filter(f=>f.sample);
+  const expected=value^(fault<0?0:1<<fault);
+  if(reads.length!==8||frames.at(-1).received!==expected)throw Error('RX mismatch');
+  for(let i=0;i<8;i++){
+   const index=2+i*(spi?2:1),f=frames[index];
+   if(!f.sample||f.tx!==((value>>(spi?7-i:i))&1))throw Error('Wrong bit order');
+   if(spi&&(f.cs||!f.clk||frames[index-1].clk||frames[index-1].wire!==f.wire))throw Error('SPI setup');
+  }
+  if(!spi&&(frames[0].tx!==1||frames[1].tx!==0||frames[10].tx!==1))throw Error('8N1 framing');
+  if(spi&&(!frames[18].cs||frames[17].cs||frames[17].clk))throw Error('SPI select');
+ }
+}
+console.log('PASS: 4608 UART and SPI frames including every single data-bit fault');`,{console});

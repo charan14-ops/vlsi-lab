@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PM+AKZHYlVQqrX1+pIeyzKUkcP4/F7KSRg6zKvZjfVI=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JuGtCx4CcnL0L5BfAhh3BdsrDHVgUyDsYQL3h92y6Jg=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>VLSI Lab · Digital logic simulator</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2235%22%20height%3D%2235%22%20viewBox%3D%220%200%2036%2036%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2234%22%20height%3D%2234%22%20rx%3D%2210%22%20fill%3D%22%2362ead0%22%2F%3E%3Cpath%20stroke%3D%22%23092520%22%20stroke-width%3D%223%22%20d%3D%22M5%2021h7V11h7v14h6V15h6%22%2F%3E%3C%2Fsvg%3E">
 <meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
@@ -468,6 +468,25 @@ button:active,.btn:active{transform:scale(.98)}
 #accountBox .rememberRow{display:flex;align-items:center;gap:9px;margin-top:14px;cursor:pointer}
 #accountBox #rememberDevice{height:18px;width:18px;margin:0;padding:0;accent-color:#60ecc8}
 #accountBox #forgetEmail[hidden]{display:none}
+.dataBits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin-top:18px}
+.dataBits button{display:grid;justify-content:center;gap:4px;padding:9px 0;min-width:0}
+.dataBits small{font-size:.72rem}
+.dataBits b,#captured{font:600 clamp(15px,2vw,21px) Consolas,monospace}
+.serial .row label{display:flex;gap:10px;align-items:center;width:auto;flex-wrap:wrap}
+.serial select{width:auto;margin:0;padding:8px;border-radius:8px;background:#111d30;color:white;border:1px solid #465978}
+.serial .row{flex-wrap:wrap}
+.waveBox{background:#090f1c;border-radius:12px;padding:9px;margin-top:10px}
+#serialPlot{width:100%;display:block;font:600 15px Consolas,monospace}
+#scrub{margin:12px 0 18px}
+#captured{white-space:pre-wrap;background:#111929;border-radius:10px;color:#82d8ff;padding:12px}
+.guide ol{padding-left:24px;line-height:1.55;color:#c8d6e7}
+.guide li{padding-left:5px;margin-bottom:13px}
+.guide li::marker{color:var(--tone);font-weight:700}
+.serialProjects{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.serialProjects a{display:block;padding:18px;border:1px solid #36556b;border-radius:14px;background:linear-gradient(115deg,#153841,#181d36);color:#88efd8}
+.serialProjects a:hover{border-color:#80e6d5}
+.serialProjects span{display:block;color:#bfcee5;margin-top:7px}
+@media(max-width:620px){.serialProjects{grid-template-columns:1fr}.dataBits{gap:3px}.waveBox{padding:3px}.serial .tabs button{padding:8px}.serial .row{gap:5px}.serial select{padding:5px}}
 </style></head>
 <body><a class="skip" href="#app" id="skip">Skip to content</a>
 <header><div class="wrap"><a class="brand" href="#lab" aria-label="VLSI Lab home"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="currentColor"/><path stroke="#092520" stroke-width="3" d="M5 21h7V11h7v14h6V15h6"/></svg>VLSI Lab</a>
@@ -611,11 +630,13 @@ const illustrations=[
  '<path d="M9 63H107M15 17h14v34H15zm24 0h14v34H39zm24 0h14v34H63zm24 0h14v34H87z"/><path d="M46 22V46M70 22V46" stroke-width="8"/><circle cx="23" cy="63" r="5" fill="currentColor"/>',
  '<path d="M4 42h24l5-14 9 28 9-28 9 28 9-28 9 28 6-14h28" stroke-width="3"/><circle cx="6" cy="42" r="4"/><circle cx="110" cy="42" r="4"/><path d="M29 15H84M29 69H84" stroke-dasharray="3 4"/>',
  '<path d="M6 26h104v34H6zM32 26v34m26-34v34m26-34v34M9 15h60l-7-7m7 7-7 7"/><path d="M10 30h18v26H10zm26 0h18v26H36z" fill="currentColor" opacity=".6"/>',
- '<path d="M5 62V20h18v42h20V20h18v42h20V20h18v42h12" stroke-width="3"/>'
+ '<path d="M5 62V20h18v42h20V20h18v42h20V20h18v42h12" stroke-width="3"/>',
+ '<path d="M5 20h15v44h17V20h34v44h16V20h24" stroke-width="3"/><path d="M12 76h92" stroke-dasharray="5 5"/>',
+ '<path d="M3 30h16V9h16v21h16V9h16v21h16V9h16v21h14M3 70h32V49h48v21h30" stroke-width="3"/>'
 ];
 function lab(){
  samples=[];
- const cards=[['learn','Digital logic','12 interactive lessons','Learn digital logic'],['timing','Timing lab','Explore clock edges','D flip-flop timing lab'],['verilog','Verilog playground','Test an expression','Open Verilog playground'],['kmap','Karnaugh map','Simplify Boolean logic','Karnaugh map'],['adder','8-bit adder','Compare carry and overflow','8-bit adder'],['tools','Electronics tools','Calculate voltage and timing','Electronics tools'],['fifo','FIFO buffer','Queue sensor samples','FIFO buffer'],['pwm','PWM waveform','Tune an LED driver','PWM waveform']];
+ const cards=[['learn','Digital logic','12 interactive lessons','Learn digital logic'],['timing','Timing lab','Explore clock edges','D flip-flop timing lab'],['verilog','Verilog playground','Test an expression','Open Verilog playground'],['kmap','Karnaugh map','Simplify Boolean logic','Karnaugh map'],['adder','8-bit adder','Compare carry and overflow','8-bit adder'],['tools','Electronics tools','Calculate voltage and timing','Electronics tools'],['fifo','FIFO buffer','Queue sensor samples','FIFO buffer'],['pwm','PWM waveform','Tune an LED driver','PWM waveform'],['uart','UART telemetry','Frame a sensor byte','UART telemetry'],['spi','SPI display','Drive a serial bus','SPI display']];
  app.innerHTML='<div class="row intro"><div>'+title('Logic gate simulator','Switch the inputs or select a truth-table row to see the circuit respond.')+'</div><button id="practice" class="primary">'+glyph('M8 3h8v6a4 4 0 0 1-8 0ZM8 5H3q0 7 6 7m7-7h5q0 7-6 7m-3 2v5m-5 2h10')+'Practice mode</button></div>'+
  '<div id="challenge" hidden></div><section class="panel simulator" aria-label="Interactive circuit"><div class="bar"><div class="gateList">'+Object.keys(gates).map(g=>'<button data-g="'+g+'">'+symbol(g)+g+'</button>').join('')+'</div><button class="reset" id="reset">'+glyph('M3 4v6h6M3 10a9 9 0 1 1 1 7',17)+'Reset</button></div>'+
  '<div class="lab"><div class="board"><div class="row"><span class="live">Live circuit</span><div class="labActions"><button id="scopeToggle" aria-expanded="false" aria-controls="scope">'+glyph('M2 13h5V5h6v13h5v-5h4',17)+'Signals</button><button class="quiet" id="auto">'+glyph('M6 4 20 12 6 20Z',16)+'Auto cycle</button></div></div><div class="diagram" id="diagram"></div><div class="row readout"><span id="eq" class="eq mono" aria-live="polite"></span><a href="#verilog" id="edit">'+glyph('m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',18)+'View Verilog</a></div></div>'+
@@ -889,8 +910,128 @@ function attachWalkthrough(project){
  for(const el of switches)el.onclick=()=>{bits[el.dataset.bit]^=1;refresh()};
  refresh();
 }
+// Clocked mini-projects. A synchronous enable supplies one bit or half-clock per tick.
+const serialRTL=[
+ {id:'uart_tx',name:'UART telemetry transmitter',source:`// 8N1, LSB first. Pulse start for one clock on a tick while idle.
+// Supply tick at the chosen baud rate. Synchronous active-high reset.
+module uart_tx(input clk, rst, tick, start, input [7:0] data,
+               output reg tx, busy);
+  reg [7:0] shift;
+  reg [3:0] phase;
+  always @(posedge clk) begin
+    if (rst) begin
+      tx <= 1; busy <= 0; phase <= 0; shift <= 0;
+    end else if (tick) begin
+      if (!busy) begin
+        if (start) begin
+          shift <= data; phase <= 0; tx <= 0; busy <= 1;
+        end
+      end else if (phase < 8) begin
+        tx <= shift[0]; shift <= shift >> 1; phase <= phase + 1'b1;
+      end else begin
+        tx <= 1; // Hold the stop bit for a complete tick interval.
+        if (phase == 9) busy <= 0;
+        else phase <= 9;
+      end
+    end
+  end
+endmodule
+`},
+ {id:'spi_write',name:'SPI display byte writer',source:`// Mode 0, MSB first. Pulse start on a tick while idle.
+// Two tick intervals per SCLK period. One byte per chip select.
+module spi_write(input clk, rst, tick, start, input [7:0] data,
+                 output reg cs_n, sclk, mosi, output busy);
+  reg [7:0] shift;
+  reg [3:0] samples;
+  assign busy = ~cs_n;
+  always @(posedge clk) begin
+    if (rst) begin
+      cs_n <= 1; sclk <= 0; mosi <= 0; samples <= 0; shift <= 0;
+    end else if (tick) begin
+      if (cs_n) begin
+        if (start) begin
+          cs_n <= 0; samples <= 0; shift <= data; mosi <= data[7];
+        end
+      end else if (sclk) begin
+        sclk <= 0;
+        if (samples < 8) begin
+          shift <= shift << 1; mosi <= shift[6];
+        end
+      end else if (samples == 8) begin
+        cs_n <= 1; mosi <= 0;
+      end else begin
+        sclk <= 1; samples <= samples + 1'b1;
+      end
+    end
+  end
+endmodule
+`}
+];
+function serialBench(spi){
+ const id=spi?'spi_write':'uart_tx';
+ return `\`timescale 1ns/1ps
+module tb;
+  reg clk=0, rst=1, tick=1, start=0;
+  reg [7:0] data=0;
+  integer n, i;
+  wire busy, ${spi?'cs_n, sclk, mosi':'tx'};
+  ${id} dut(clk,rst,tick,start,data,${spi?'cs_n,sclk,mosi':'tx'},busy);
+  always #5 clk=~clk;
+  task step;
+    begin @(posedge clk); #1; end
+  endtask
+  initial begin
+    step();
+    if (busy !== 0 || ${spi?"{cs_n,sclk} !== 2'b10":"tx !== 1"}) $fatal(1,"Reset");
+    rst=0;
+    for (n=0; n<256; n=n+1) begin
+      data=n; start=1; step();
+      // Change input after load and pause the enable for one cycle.
+      start=0; data=~data; tick=0; step(); tick=1;
+      ${spi?`if ({busy,cs_n,sclk} !== 3'b100) $fatal(1,"Select");
+      for (i=7; i>=0; i=i-1) begin
+        if (mosi !== n[i]) $fatal(1,"Setup byte %d bit %d",n,i);
+        step();
+        if ({busy,cs_n,sclk,mosi} !== {3'b101,n[i]}) $fatal(1,"Sample");
+        step();
+        if ({busy,cs_n,sclk} !== 3'b100) $fatal(1,"Falling edge");
+      end
+      step();
+      if ({busy,cs_n,sclk} !== 3'b010) $fatal(1,"Deselect");`:`if ({busy,tx} !== 2'b10) $fatal(1,"Start");
+      for (i=0; i<8; i=i+1) begin
+        step();
+        if ({busy,tx} !== {1'b1,n[i]}) $fatal(1,"Byte %d bit %d",n,i);
+      end
+      step();
+      if ({busy,tx} !== 2'b11) $fatal(1,"Stop");
+      step();
+      if ({busy,tx} !== 2'b01) $fatal(1,"Idle");`}
+    end
+    $display("PASS ${id} 256 bytes");
+    $finish;
+  end
+endmodule
+`;
+}
+function serialFrames(spi,byte,fault=-1){
+ const frames=[];
+ let received=0,count=0;
+ for(let i=0;i<=(spi?18:11);i++){
+  const active=i>0&&i<(spi?18:11);
+  const edge=spi&&active&&i%2===0;
+  const bit=spi?Math.max(0,7-Math.floor((i-1)/2)):i-2;
+  const data=active&&(spi||bit>=0&&bit<8);
+  const sample=spi?edge:data;
+  const tx=data?(byte>>bit)&1:spi?0:Number(i!==1);
+  const wire=tx^Number(data&&bit===fault);
+  if(sample){received|=wire<<bit;count++}
+  const label=!active?'Idle':spi?(edge?'Sample D'+bit:i===17?'Hold D0':'Set D'+bit):data?'Read D'+bit:i===1?'Start':'Stop';
+  frames.push({tx,wire,cs:Number(!active),clk:Number(edge),sample,bit,received,count,label});
+ }
+ return frames;
+}
 function library(){
- app.innerHTML=title('Project library','Open a walkthrough to trace the gates. Download the module and testbench to check every input in Icarus Verilog.')+'<p id="storageNotice" role="status" class="error"></p><div class="grid">'+projects.map(project=>{
+ app.innerHTML=title('Project library','Open a walkthrough to trace the gates. Download the module and testbench to check every input in Icarus Verilog.')+'<h2 class="section">Clocked RTL projects</h2><div class="serialProjects">'+serialRTL.map(({name},i)=>'<a href="#'+(i?'spi':'uart')+'">'+name+' →<span>Step through '+(i?'clock edges':'a sensor frame')+' · Download RTL and tests</span></a>').join('')+'</div><h2>Combinational projects</h2><p id="storageNotice" role="status" class="error"></p><div class="grid">'+projects.map(project=>{
   const [name,id,desc]=project;
   const {source,bench,rows,headers}=artifacts(project);
   const head=headers.map(h=>'<th scope="col">'+h+'</th>').join('');
@@ -1673,7 +1814,7 @@ function setupTutor(){
 }
 function setupSearch(){
  const modal=$('finder'),input=$('query'),results=$('matches');
- const entries=[['FIFO buffer · queue','fifo','Simulator'],['PWM waveform · duty cycle','pwm','Simulator'],['Logic gate simulator','lab','Simulator'],['D flip-flop timing lab','timing','Simulator'],['Verilog playground','verilog','Tool'],['Karnaugh map · K-map','kmap','Tool'],['8-bit adder · binary overflow','adder','Tool'],['My progress','progress','Dashboard'],['Project portfolio','portfolio','Dashboard'],
+ const entries=[['UART serial telemetry · 8N1','uart','Project'],['SPI display writer · mode 0','spi','Project'],['FIFO buffer · queue','fifo','Simulator'],['PWM waveform · duty cycle','pwm','Simulator'],['Logic gate simulator','lab','Simulator'],['D flip-flop timing lab','timing','Simulator'],['Verilog playground','verilog','Tool'],['Karnaugh map · K-map','kmap','Tool'],['8-bit adder · binary overflow','adder','Tool'],['My progress','progress','Dashboard'],['Project portfolio','portfolio','Dashboard'],
  ...(cloud?[['Account and sync','account','Sign in']]:[]),
  ...Object.keys(gates).map(name=>[name+' gate','lab/'+name,'Circuit']),
  ...lessons.map(([name],i)=>[name,'learn/'+i,'Lesson']),
@@ -1718,6 +1859,8 @@ const studioPages={
  portfolio:['Design journal','jaipur','M3 3h18v18H3ZM7 8h10M7 12h8M7 16h5'],
  timing:['Sequential logic','fuji','M12 2a10 10 0 1 1-.01 0M12 6v6l5 3'],
  kmap:['Boolean algebra','jaipur','M2 3h20v18H2ZM2 12h20M8 3v18M16 3v18'],
+ uart:['Serial telemetry','aurora','M2 6h5v12h6V6h9'],
+ spi:['Peripheral buses','fuji','M2 17V7h5v10h5V7h5v10h5'],
  fifo:['Data flow','fuji','M3 5h18v14H3ZM9 5v14m6-14v14'],
  pwm:['Digital control','aurora','M2 17V6h6v11h7V6h6v11'],
  adder:['Binary arithmetic','aurora','M12 3v18M3 12h18']
@@ -1935,13 +2078,93 @@ function pwm(){
  $('period').oninput=$('duty').oninput=plot;
  app.querySelectorAll('[data-duty]').forEach(b=>b.onclick=()=>{$('duty').value=b.dataset.duty;plot()});plot();
 }
+let stopSerial=()=>{};
+function serialLab(spi){
+ const {name,id,source}=serialRTL[Number(spi)];
+ const instructions=spi?[
+  'Load a display command. Assert CS low with SCLK low and place D7 on MOSI before the first rising edge.',
+  'Step to the first rising edge. The display captures D7. On the following falling edge the writer prepares D6. Repeat down to D0.',
+  'After eight samples, lower SCLK and release CS one tick later. The wire carries a single byte, without a return channel or panel-specific initialization.',
+  'Choose D0 as the fault and finish the transfer. The display receives a different low bit. Compare the bytes to find the error.'
+ ]:[
+  'Load a sensor reading. TX idles high. The low start bit tells a receiver when the frame begins.',
+  'Advance eight data periods. The least significant bit travels first. Read the growing byte from right to left.',
+  'Check that TX returns high for one stop period. At 9,600 baud the ten transmitted bits take about 1.04 ms, excluding idle time.',
+  'Flip D7 and finish the frame. The stop bit is still correct. With no parity, the receiver cannot detect this data error by framing alone.'
+ ];
+ const bench=serialBench(spi),other=spi?'uart':'spi';
+ app.innerHTML=title(name,spi?'Send a command to a virtual display using mode 0 SPI. Each tick is half a clock period.':'Send one sensor byte over an 8N1 link. Each tick lasts one bit period.')+
+ '<div class="pairLabs"><article class="panel bench serial"><div class="row"><b class="live">'+(spi?'SPI · MSB first':'UART · LSB first')+'</b><strong id="sent"></strong></div>'+
+ '<div class="dataBits">'+Array.from({length:8},(_,i)=>'<button data-lane="'+(7-i)+'"><small>D'+(7-i)+'</small><b></b></button>').join('')+'</div>'+
+ '<div class="row"><label>Flip data bit <select id="fault"><option value="-1">No fault</option>'+Array.from({length:8},(_,i)=>'<option value="'+i+'">D'+i+'</option>').join('')+'</select></label><button id="restoreByte">Reset example</button></div>'+
+ '<div class="waveBox"><svg role="img" id="serialPlot"></svg></div><input type="range" aria-label="Transfer tick" min="0" max="'+(spi?18:11)+'" id="scrub">'+
+ '<div class="tabs"><button id="backTick">Back</button><button class="primary" id="runTick">Play</button><button id="nextTick">Step</button><button id="finishTick">Finish</button></div>'+
+ '<output id="phase" role="status"></output><div id="captured"></div><p id="why"></p></article>'+
+ '<div class="panel bench guide"><h2>Build it step by step</h2><ol>'+instructions.map(s=>'<li>'+s+'</li>').join('')+'</ol><a href="#'+other+'">Compare with '+other.toUpperCase()+' →</a></div></div>'+
+ '<section class="panel bench"><h2>From waveform to RTL</h2><ol>'+ (spi?
+ '<li>Store the byte in an 8-bit shift register. Drive MOSI from the most significant bit before SCLK rises.</li><li>Use a four-bit counter for zero through eight samples. Increment it on each generated rising edge.</li><li>On falling edges, shift left and present the next bit. Hold the last bit for one more tick before releasing CS.</li>':
+ '<li>Use a busy flag to reject new starts during a frame. Latch the input into an eight-bit shift register and drive TX low.</li><li>On each enabled clock, send bit zero and shift right. Count eight data bits with a four-bit phase counter.</li><li>Drive TX high during the stop period. Clear busy on the next tick so the source can request another frame.</li>')+'</ol><h2>Verify the RTL</h2><p>1. Save the module and testbench in one folder. The module uses a synchronous reset. Supply a one-cycle tick enable and pulse start on an enabled idle clock.</p>'+
+ '<div class="tabs">'+download(id+'.v',source,'Module .v')+download(id+'_tb.sv',bench,'Testbench .sv')+'</div>'+
+ '<p>2. Run these commands in that folder with Icarus Verilog installed.</p><pre>iverilog -g2012 -s tb -o '+id+'.vvp '+id+'.v '+id+'_tb.sv\nvvp '+id+'.vvp</pre>'+
+ '<p>3. Look for <code>PASS '+id+' 256 bytes</code>. The bench checks every byte, pauses the enable and changes the input after loading. Wire faults are a browser exercise only.</p><details><summary>Inspect Verilog</summary><pre id="rtlText"></pre></details></section>';
+ $('rtlText').textContent=source;
+ let byte=0x96,pos=0,timer=null,frames;
+ const hex=v=>'0x'+v.toString(16).toUpperCase().padStart(2,'0');
+ const lanes=app.querySelectorAll('[data-lane]');
+ function pause(){clearInterval(timer);timer=null;$('runTick').textContent='Play'}
+ stopSerial=pause;
+ function drawFrame(){
+  const f=frames[pos],end=frames.length-1;
+  if(pos===end)pause();
+  $('backTick').disabled=pos===0;
+  $('nextTick').disabled=$('finishTick').disabled=pos===end;
+  $('scrub').value=pos;
+  $('phase').textContent='Tick '+pos+' / '+end+' · '+f.label+' · '+f.count+' of 8 bits';
+  const bits=Array.from({length:8},(_,i)=>(spi?i<f.count:7-i<f.count)?(f.received>>(7-i))&1:'·').join('');
+  $('captured').textContent='RX  '+bits+(f.count===8?'  '+hex(f.received)+(f.received===byte?' · Match':' · Mismatch'):'');
+  $('why').textContent=f.sample?'Receiver captures '+f.wire+' at D'+f.bit+'.'+(f.wire!==f.tx?' The injected fault changed this bit.':''):
+    pos===0?'Toggle a data bit or press Play to start.':pos===end?'Transfer complete. Replay or change a bit to try another byte.':
+    spi?(pos===17?'Hold the final bit until deselection.':'MOSI is set to '+f.wire+' before the next rising edge.'):pos===1?'The low start bit begins the frame.':'The high stop bit completes the frame.';
+  const plot=$('serialPlot'),rows=spi?[['CS','cs'],['SCLK','clk'],['MOSI','tx'],['Wire','wire']]:[['TX','tx'],['Wire','wire']];
+  const height=rows.length*45+35,w=30;
+  plot.setAttribute('viewBox','0 0 '+(70+frames.length*w)+' '+height);
+  plot.setAttribute('aria-label',rows.map(([n,k])=>n+' '+f[k]).join(', ')+', '+$('phase').textContent);
+  plot.innerHTML=frames.map((v,i)=>'<path d="M'+(62+w*i)+' 0v'+height+'" stroke="#253851"/>'+(v.sample?'<text x="'+(67+w*i)+'" y="17" fill="#9fb6d3">D'+v.bit+'</text>':'')).join('')+
+   '<rect x="'+(62+pos*w)+'" width="30" height="'+height+'" fill="#77f5d426"/>'+
+   rows.map(([label,k],j)=>{
+    const y=58+j*45,color=k==='wire'&&$('fault').value!=='-1'?'#ffba77':['#89ddff','#c7adff','#89ddff','#70efc8'][j];
+    return '<text x="3" y="'+(y-6)+'" fill="'+color+'">'+label+'</text><path d="'+frames.map((v,i)=>(i?'V':'M62 ')+(y-v[k]*23)+'h30').join('')+'" fill="none" stroke="'+color+'" stroke-width="3"/>';
+   }).join('');
+ }
+ function restart(){
+  pause();pos=0;frames=serialFrames(spi,byte,+$('fault').value);
+  $('sent').textContent=hex(byte)+' · '+byte;
+  lanes.forEach(b=>{const bit=byte>>b.dataset.lane&1;b.querySelector('b').textContent=bit;b.setAttribute('aria-pressed',String(!!bit))});
+  drawFrame();
+ }
+ lanes.forEach(b=>b.onclick=()=>{byte^=1<<b.dataset.lane;restart()});
+ $('fault').onchange=restart;
+ $('restoreByte').onclick=()=>{byte=0x96;$('fault').value='-1';restart()};
+ $('scrub').oninput=()=>{pause();pos=+$('scrub').value;drawFrame()};
+ $('nextTick').onclick=()=>{pause();pos++;drawFrame()};
+ $('backTick').onclick=()=>{pause();pos--;drawFrame()};
+ $('finishTick').onclick=()=>{pos=frames.length-1;drawFrame()};
+ $('runTick').onclick=()=>{
+  if(timer)return pause();
+  if(pos===frames.length-1)pos=0;
+  drawFrame();$('runTick').textContent='Pause';
+  timer=setInterval(()=>{pos++;drawFrame()},550);
+ };
+ restart();
+}
 function route(){
+ stopSerial();stopSerial=()=>{};
  leaveAccount();leaveAccount=()=>{};app.classList.remove('accountPage','focused');
  delete app.dataset.page;delete app.dataset.scene;
  stopCycle();
  const [key,target]=(location.hash.slice(1)||'lab').split('/');
  if(key==='lab'&&Object.hasOwn(gates,target))gate=target;
- const pages={lab,fifo,pwm,learn,verilog:playground,tools,projects:library,progress,portfolio,timing,kmap,adder:byteLab};
+ const pages={lab,uart:()=>serialLab(false),spi:()=>serialLab(true),fifo,pwm,learn,verilog:playground,tools,projects:library,progress,portfolio,timing,kmap,adder:byteLab};
  if(cloud)pages.account=account;
  const pageKey=Object.hasOwn(pages,key)?key:'lab';
  pages[pageKey]();
