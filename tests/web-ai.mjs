@@ -1,10 +1,20 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-let serve,quota='ok',key='',calls=0;
+let generated=0,serve,quota='ok',key='',calls=0;
 const env={SUPABASE_URL:'https://fixture.invalid',SUPABASE_SERVICE_ROLE_KEY:'server',SUPABASE_ANON_KEY:'anon'};
 async function fetch(url,options){
  if(url.endsWith('/user'))return Response.json({id:'learner',email_confirmed_at:'today'});
+ if(url.endsWith('reserve_vlsi_chat'))return Response.json(quota);
+ if(url.endsWith('/chat/completions')){
+  generated++;
+  const {model,messages}=JSON.parse(options.body);
+  assert.equal(model,'openai/gpt-oss-120b');
+  assert.equal(options.headers.Authorization,'Bearer chat-key');
+  assert.deepEqual(messages.map(m=>m.role),['system','user','assistant','user']);
+  assert.equal(messages[3].content,'one more');
+  return Response.json({choices:[{message:{content:'New response',reasoning:'private'}}]});
+ }
  if(url.endsWith('reserve_vlsi_search'))return Response.json(quota);
  assert.equal(url,'https://api.tavily.com/search');
  calls++;
@@ -32,3 +42,18 @@ quota='ok';
 assert.deepEqual(await (await request()).json(),{answer:'Sample',sources:[{url:'https://example.org/',title:'Example'}]});
 assert.equal(calls,1);
 console.log('PASS tutor authentication, validation, missing key, quota, provider request and source filtering (simulated)');
+
+const chat=(history=[{question:'a joke',answer:'last turn',role:'system'}])=>serve(new Request('https://fixture.invalid/',{
+ method:'POST',headers:{origin:'https://charan14-ops.github.io',authorization:'Bearer fixture','Content-Type':'application/json'},
+ body:JSON.stringify({mode:'chat',question:'one more',history})
+}));
+assert.equal((await (await chat()).json()).error,'chatSetup');
+env.GROQ_API_KEY='chat-key';
+assert.equal((await chat([{}])).status,400);
+quota='shared';
+assert.equal((await chat()).status,429);
+quota='ok';
+assert.deepEqual(await (await chat()).json(),{answer:'New response',sources:[]});
+assert.equal(generated,1);
+assert.equal(calls,1);
+console.log('PASS generated chat context, provider isolation, quotas and output filtering (simulated)');
