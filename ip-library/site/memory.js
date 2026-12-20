@@ -1,9 +1,13 @@
+import {converse} from './conversation.js'
 import {catalog,tutorText as q} from './strings.js'
 export function lastTopic(chat){
  return catalog.find(b=>b.id===chat.topic)
 }
 export function respond(question,chat,lookup){
  const turns=chat.turns, previous=turns.at(-1), topic=lastTopic(chat)
+ return converse(question,topic,previous,text=>technical(text,turns,previous,topic,lookup))
+}
+function technical(question,turns,previous,topic,lookup){
  const query=question.toLowerCase().replace(/[?!.,]/g,'').trim()
  if(/^(what (did i ask|was my (last|previous|first) question)|repeat my (last|previous|first) question)/.test(query)){
   const entry=query.includes('first')?turns[0]:previous

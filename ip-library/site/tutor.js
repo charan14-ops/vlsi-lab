@@ -1,4 +1,4 @@
-import {t,tutorText as q} from './strings.js'
+import {t,tutorText as q,conversation} from './strings.js'
 import {answer} from './assistant.js'
 import {lastTopic,respond,modelContext} from './memory.js'
 import {profile} from './history.js'
@@ -94,7 +94,8 @@ export function openTutor(block){
  function suggestions(){
   const topic=lastTopic(active)
   $('.intro strong').textContent=q.local+' · '+(topic?.title||t.brand)
-  const list=active.turns.length&&topic?q.follow:topic?[...(q.suggestions[topic.id]||[]),q.general[2]]:q.general
+  const kind=active.turns.at(-1)?.reply.kind
+  const list=conversation.choices[kind]??(active.turns.length&&topic?q.follow:topic?[...(q.suggestions[topic.id]||[]),q.general[2]]:q.general)
   $('.prompts').replaceChildren(...list.map(question=>button(question,()=>send(question))))
  }
  function send(text){
@@ -164,7 +165,7 @@ export function openTutor(block){
    for(const chat of chats){
     if(!chat.turns.some(x=>[x.question,x.reply.text,x.explanation||''].some(s=>s.toLowerCase().includes(term))))continue
     const row=element('div','');row.className='chatRow'
-    const title=chat.turns[0].question
+    const title=(chat.turns.find(turn=>turn.reply.url)||chat.turns[0]).question
     const open=button('',()=>show(chat))
     open.append(element('span',title),element('small',new Date(chat.updated).toLocaleString()))
     const remove=button(q.remove,()=>{

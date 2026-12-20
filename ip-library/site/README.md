@@ -16,6 +16,8 @@ Open PWM, UART, Async FIFO, SPI, I²C, CRC, Debouncer or ALU + Registers and sel
 
 Use the floating button or the block header to open the Q&A panel. Local text matching retrieves explanations, port descriptions and measured results from bundled project data. Try “SPI vs I2C” or “How many tests passed for PWM?” Check the linked sources. Unrecognized questions can produce missed or irrelevant matches.
 
+Say “hi” to check in or try “I’m stuck” after a technical answer. The choices below the conversation adapt to your reply. “Quiz me” starts a short LED duty-cycle exercise. “Bye” ends the exchange without closing the panel or deleting history. These responses use local phrases and rules, so unfamiliar wording may go unrecognized.
+
 ### Local student profiles
 
 - Guest conversations last until you close Ask Lab or leave the page. Choose Save chats, enter a nickname and a unique passphrase of at least 12 characters, then select Create profile. This keeps the guest conversations. Unlock opens an existing profile and asks before discarding guest chats.

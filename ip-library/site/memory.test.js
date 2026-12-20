@@ -25,3 +25,32 @@ test('an older explanation cannot see later questions',()=>{
  assert.equal(context.evidence,'A8')
  assert.equal(context.question,'Q8')
 })
+
+
+test('social replies are friendly and leave the technical topic intact',()=>{
+ const blank={turns:[]}
+ for(const text of ['hi','Hiii!','Hey 👋','Good morning','hello there'])assert.equal(respond(text,blank,lookup).kind,'hello')
+ for(const text of ['bye','Thank you, bye!','Good night','see you later'])assert.equal(respond(text,history,lookup).kind,'end')
+ assert.equal(respond('Hi',history,lookup).kind,'topic')
+ assert.equal(respond('How are you?',blank,lookup).kind,'feeling')
+ assert.equal(respond('Thanks!',blank,lookup).kind,'thanks')
+ assert.equal(respond('I’m tired',blank,lookup).kind,'support')
+ assert.equal(respond('I am feeling low',blank,lookup).kind,'support')
+ assert.equal(respond('I don’t understand this',history,lookup).kind,'explain')
+ assert.equal(respond('I’m stuck',blank,lookup).kind,'stuck')
+})
+test('technical questions survive greetings and overlapping words',()=>{
+ assert.match(respond('Hi, what is UART?',history,lookup).text,/what is uart/i)
+ assert.equal(respond('High clock level',history,lookup).text,'High clock level')
+ assert.equal(respond('Why is the output low?',history,lookup).text,'Why is the output low?')
+ assert.match(respond('Thanks, what about CRC?',history,lookup).text,/crc tests/i)
+})
+test('the small quiz only interprets numbers while a question is pending',()=>{
+ const chat={turns:[]}
+ const reply=respond('Quiz me',chat,lookup)
+ assert.equal(reply.kind,'quiz')
+ assert.equal(respond('50%',chat,lookup).kind,undefined)
+ chat.turns.push({question:'Quiz me',reply})
+ assert.match(respond('50%',chat,lookup).text,/Exactly/)
+ assert.match(respond('25%',chat,lookup).text,/50%/)
+})
