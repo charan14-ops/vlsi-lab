@@ -15,7 +15,7 @@ async function main(){
    const page=await browser.newPage({viewport:{width:360,height:800}});
    page.setDefaultTimeout(7000);
    const user={id:'demo-learner',email:'learner@example.invalid',app_metadata:{},user_metadata:{}};
-   let reports=0;let writes=0,attempts=0;
+   let refreshes=0,reports=0;let writes=0,attempts=0;
    const unexpected=[];
    const headers={'access-control-allow-origin':'https://lab.invalid','access-control-allow-methods':'GET, POST, OPTIONS','access-control-allow-headers':'*'};
    await page.route('**/*',async route=>{
@@ -29,6 +29,10 @@ async function main(){
     if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:{...headers,'access-control-allow-headers':req.headers()['access-control-request-headers']}});
     switch(url.pathname){
      case '/auth/v1/otp':return reply({});
+     case '/auth/v1/token':
+      if(url.searchParams.get('grant_type')!=='refresh_token')return reply({},400);
+      refreshes++;
+      return reply({access_token:'new-session',refresh_token:'new-refresh',expires_in:3600,token_type:'bearer',user});
      case '/auth/v1/verify':
       if(++attempts===1)return reply({message:'Expired code'},403);
       return reply({access_token:'test-session',refresh_token:'test-refresh',expires_in:3600,token_type:'bearer',user});
@@ -63,6 +67,7 @@ async function main(){
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    }
    await page.setViewportSize({width:360,height:800});
+   if(!admin)await page.locator('#rememberDevice').check();
    await page.getByLabel('Email',{exact:true}).fill(user.email);
    await page.getByText(admin?'I already have a code':'Send code',{exact:true}).click();
    if(!admin)assert.ok(await page.locator('#resend').isDisabled());
@@ -90,9 +95,31 @@ async function main(){
     assert.equal(await page.getByText('Export totals').count(),0);
    }
    else assert.equal(await page.getByText('Admin dashboard').count(),0);
+   if(admin)assert.equal(await page.evaluate(()=>localStorage.getItem('vlsi.lab.session')),null);
+   if(!admin){
+    await page.evaluate(()=>{
+     const key='vlsi.lab.session',session=JSON.parse(localStorage.getItem(key));
+     session.expires_at=Math.floor(Date.now()/1000)-86400*7;
+     localStorage.setItem(key,JSON.stringify(session));
+    });
+    await page.reload();
+    await page.getByText('Merge progress').waitFor();
+    assert.equal(refreshes,1);
+    assert.equal(await page.locator('#accountLink').textContent(),'Account');
+   }
    await page.getByText('Sign out',{exact:true}).click();
    await page.getByText('Send code').waitFor();
    assert.equal(await page.getByText(user.email).count(),0);
+   await page.reload();
+   await page.getByText('Send code').waitFor();
+   const address=page.locator('input[type=email]');
+   assert.equal(await address.inputValue(),admin?'':user.email);
+   if(!admin){
+    await page.getByText('Forget email').click();
+    await page.reload();
+    await page.getByText('Send code').waitFor();
+    assert.equal(await address.inputValue(),'');
+   }
    assert.deepEqual(unexpected,[]);
    console.log('PASS simulated API responses for '+(admin?'administrator':'learner'));
    await page.close();

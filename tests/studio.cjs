@@ -37,9 +37,26 @@ assert.notEqual(await field.inputValue(),initial);
 await page.getByText('Reset values',{exact:true}).first().click();
 assert.equal(await field.inputValue(),initial);
 console.log('PASS signals, focus, filters, calculator controls');
+await go('fifo');
+for(let i=0;i<5;i++)await click('#pushByte');
+assert.match(await page.locator('#queueNote').textContent(),/Full/);
+await click('#popByte');await click('#pushByte');
+assert.match(await page.locator('#queueNote').textContent(),/46 into slot 0/);
+for(const n of [43,44,45,46]){await click('#popByte');assert.ok((await page.locator('#queueNote').textContent()).includes('Read '+n+' '))}
+await click('#popByte');
+assert.match(await page.locator('#queueNote').textContent(),/Empty/);
+await go('pwm');
+await click('[data-duty="75"]');
+await page.locator('#period').press('End');
+assert.equal(await page.locator('#pulseStats').textContent(),'500 Hz · 1500 µs high · 500 µs low');
+for(const d of [0,100]){
+ await click('[data-duty="'+d+'"]');
+ assert.match(await page.locator('#pulseStats').textContent(),d?/0 µs low$/:/· 0 µs high/);
+}
+console.log('PASS FIFO wraparound, boundary checks and PWM timing');
 for(const width of [1366,390,320,768,1024]){
  await page.setViewportSize({width,height:930});
- for(const key of ['lab','learn','projects','progress','portfolio','timing','verilog','kmap','adder','tools']){
+ for(const key of ['lab','learn','projects','progress','portfolio','timing','verilog','kmap','adder','tools','fifo','pwm']){
  await page.goto('https://lab.invalid/#'+key);
  await page.locator('main[data-page="'+key+'"] .studioHero').waitFor();
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);

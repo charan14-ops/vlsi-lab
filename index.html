@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-I6e5X+/ijDyUVzPlz0lnTXU1AoSPaw3MNTKgQ2tRaEI=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/8CVgRoMdtWjd16lCOwFLQ7u5SdxiUHGI1u1ibwpQws=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>VLSI Lab · Digital logic simulator</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2235%22%20height%3D%2235%22%20viewBox%3D%220%200%2036%2036%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2234%22%20height%3D%2234%22%20rx%3D%2210%22%20fill%3D%22%2362ead0%22%2F%3E%3Cpath%20stroke%3D%22%23092520%22%20stroke-width%3D%223%22%20d%3D%22M5%2021h7V11h7v14h6V15h6%22%2F%3E%3C%2Fsvg%3E">
 <meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
@@ -443,6 +443,24 @@ button:active,.btn:active{transform:scale(.98)}
  .studioHero .silicon{right:-20%}
 }
 @media print{.studioHero svg,.eyebrow,.focusBtn,.filters,.labActions,.scope{display:none!important}}
+.bench{padding:clamp(15px,3vw,32px);margin-top:18px}
+.bench output,.bench label{display:block;margin:18px 0;color:var(--tone);font-weight:600}
+.benchControls{display:flex;align-items:end;gap:9px;flex-wrap:wrap}
+.benchControls label{margin:0;width:116px}
+.bench input{display:block;width:100%;accent-color:var(--tone);margin-top:8px}
+.bench input[type=range]{cursor:pointer;padding:0}
+.bench [aria-pressed=true]{border-color:var(--tone);color:var(--tone)}
+#slots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:24px 0}
+#slots div{text-align:center;font-size:clamp(.76rem,2vw,1rem);height:125px;padding:14px 0;background:#0d1625;border-radius:12px;border:1px solid #324662;transition:background .3s}
+#slots strong{display:block;font:700 clamp(20px,4vw,32px) Consolas,monospace;margin:10px 0}
+#slots .occupied{background:#184041;color:#81fbd3;border-color:#53c6b5}
+#logEdges{list-style:none;padding:0;color:#bcd0eb}
+#logEdges li{padding:8px 0;border-top:1px solid #324662}
+#pulse{display:block;width:100%;max-height:245px;background:#0b1423;border-radius:14px;margin-top:16px;padding:8px}
+#led{width:28px;height:28px;border-radius:50%;background:#77ffce;box-shadow:0 0 25px #53ffac;transition:opacity .15s}
+#accountBox .rememberRow{display:flex;align-items:center;gap:9px;margin-top:14px;cursor:pointer}
+#accountBox #rememberDevice{height:18px;width:18px;margin:0;padding:0;accent-color:#60ecc8}
+#accountBox #forgetEmail[hidden]{display:none}
 </style></head>
 <body><a class="skip" href="#app" id="skip">Skip to content</a>
 <header><div class="wrap"><a class="brand" href="#lab" aria-label="VLSI Lab home"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="currentColor"/><path stroke="#092520" stroke-width="3" d="M5 21h7V11h7v14h6V15h6"/></svg>VLSI Lab</a>
@@ -584,11 +602,13 @@ const illustrations=[
  '<g transform="rotate(-9 60 42)"><rect x="12" y="11" width="92" height="62" rx="8" fill="#152e48"/><path d="M12 26H104M21 19H25M30 19H34M39 19H43"/><path d="M43 38 31 49 43 60M72 38 84 49 72 60M63 34 53 64" stroke-width="3"/></g>',
  '<g transform="rotate(-9 58 42)"><rect x="10" y="15" width="96" height="54" rx="5"/><path d="M34 15V69M58 15V69M82 15V69M10 42H106"/><rect x="38" y="19" width="40" height="46" rx="8" fill="currentColor" fill-opacity=".25"/><path d="M46 26v9M70 26v9M46 49v9M70 49v9" stroke-width="3"/></g>',
  '<path d="M9 63H107M15 17h14v34H15zm24 0h14v34H39zm24 0h14v34H63zm24 0h14v34H87z"/><path d="M46 22V46M70 22V46" stroke-width="8"/><circle cx="23" cy="63" r="5" fill="currentColor"/>',
- '<path d="M4 42h24l5-14 9 28 9-28 9 28 9-28 9 28 6-14h28" stroke-width="3"/><circle cx="6" cy="42" r="4"/><circle cx="110" cy="42" r="4"/><path d="M29 15H84M29 69H84" stroke-dasharray="3 4"/>'
+ '<path d="M4 42h24l5-14 9 28 9-28 9 28 9-28 9 28 6-14h28" stroke-width="3"/><circle cx="6" cy="42" r="4"/><circle cx="110" cy="42" r="4"/><path d="M29 15H84M29 69H84" stroke-dasharray="3 4"/>',
+ '<path d="M6 26h104v34H6zM32 26v34m26-34v34m26-34v34M9 15h60l-7-7m7 7-7 7"/><path d="M10 30h18v26H10zm26 0h18v26H36z" fill="currentColor" opacity=".6"/>',
+ '<path d="M5 62V20h18v42h20V20h18v42h20V20h18v42h12" stroke-width="3"/>'
 ];
 function lab(){
  samples=[];
- const cards=[['learn','Digital logic','8 interactive lessons','Learn digital logic'],['timing','Timing lab','Explore clock edges','D flip-flop timing lab'],['verilog','Verilog playground','Test an expression','Open Verilog playground'],['kmap','Karnaugh map','Simplify Boolean logic','Karnaugh map'],['adder','8-bit adder','Compare carry and overflow','8-bit adder'],['tools','Electronics tools','Calculate voltage and timing','Electronics tools']];
+ const cards=[['learn','Digital logic','12 interactive lessons','Learn digital logic'],['timing','Timing lab','Explore clock edges','D flip-flop timing lab'],['verilog','Verilog playground','Test an expression','Open Verilog playground'],['kmap','Karnaugh map','Simplify Boolean logic','Karnaugh map'],['adder','8-bit adder','Compare carry and overflow','8-bit adder'],['tools','Electronics tools','Calculate voltage and timing','Electronics tools'],['fifo','FIFO buffer','Queue sensor samples','FIFO buffer'],['pwm','PWM waveform','Tune an LED driver','PWM waveform']];
  app.innerHTML='<div class="row intro"><div>'+title('Logic gate simulator','Switch the inputs or select a truth-table row to see the circuit respond.')+'</div><button id="practice" class="primary">'+glyph('M8 3h8v6a4 4 0 0 1-8 0ZM8 5H3q0 7 6 7m7-7h5q0 7-6 7m-3 2v5m-5 2h10')+'Practice mode</button></div>'+
  '<div id="challenge" hidden></div><section class="panel simulator" aria-label="Interactive circuit"><div class="bar"><div class="gateList">'+Object.keys(gates).map(g=>'<button data-g="'+g+'">'+symbol(g)+g+'</button>').join('')+'</div><button class="reset" id="reset">'+glyph('M3 4v6h6M3 10a9 9 0 1 1 1 7',17)+'Reset</button></div>'+
  '<div class="lab"><div class="board"><div class="row"><span class="live">Live circuit</span><div class="labActions"><button id="scopeToggle" aria-expanded="false" aria-controls="scope">'+glyph('M2 13h5V5h6v13h5v-5h4',17)+'Signals</button><button class="quiet" id="auto">'+glyph('M6 4 20 12 6 20Z',16)+'Auto cycle</button></div></div><div class="diagram" id="diagram"></div><div class="row readout"><span id="eq" class="eq mono" aria-live="polite"></span><a href="#verilog" id="edit">'+glyph('m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',18)+'View Verilog</a></div></div>'+
@@ -681,12 +701,16 @@ const lessons=[
  ['Data selection','A 2:1 multiplexer chooses input A when select S is 0 and B when S is 1. Its equation is (~S & A) | (S & B).','For A = 1, B = 0 and S = 1, what is Y?',['0','1'],0,'S enables B and masks A.'],
  ['Clocked storage','An ideal rising-edge D flip-flop samples D at each rising clock edge. Between edges Q retains the sampled bit. Assume no reset.','D was 1 at the rising edge and falls to 0 before the next edge. What is Q now?',['0','1'],1,'Q holds the last sampled value until the next rising edge.'],
  ['Parity checking','XOR across a word gives 1 when the number of set bits is odd. Append this value to make the total number of ones even.','What even-parity bit should follow 1011?',['0','1'],1,'The word has three ones. Adding a fourth makes the count even.'],
- ['Borrow and difference','A half subtractor computes a minus b. The difference is a XOR b. A borrow is required when a is zero and b is one.','For 0 minus 1, what are borrow and difference?',['00','01','11'],2,'Borrowing two units in this column leaves one after subtraction.']
+ ['Borrow and difference','A half subtractor computes a minus b. The difference is a XOR b. A borrow is required when a is zero and b is one.','For 0 minus 1, what are borrow and difference?',['00','01','11'],2,'Borrowing two units in this column leaves one after subtraction.'],
+ ['FIFO buffers','A first-in, first-out queue preserves arrival order. A write advances the tail. A read advances the head. Wrapping a pointer does not change which sample is oldest.','Write 42, 43 and 44, then read once. What comes out on the next read?',['42','43','44'],1,'The first read removed 42, leaving 43 at the head.'],
+ ['Pulse width modulation','A PWM counter repeats every N ticks. A compare threshold K holds the output high for the first K ticks. Duty cycle is K divided by N.','At 1 MHz, how long is the high pulse at 25% duty with 1,000 ticks per period?',['25 µs','250 µs','750 µs'],1,'Each tick is 1 µs. A quarter of 1,000 ticks is 250 ticks.'],
+ ['Bus arbitration','When two devices request one bus, a fixed-priority arbiter grants the highest-priority active request. Continuous high-priority traffic can starve the other device.','If DMA always has priority and both DMA and CPU request every cycle, who waits?',['DMA','CPU','Neither'],1,'The CPU needs a cycle without a DMA request. Round-robin arbitration can improve fairness.'],
+ ['Serial link errors','A receiver XORs the data bits and their even-parity bit. A result of 1 flags an odd number of flipped bits in a previously valid word.','Which fault escapes an even-parity check?',['One flipped bit','Two flipped bits','Three flipped bits'],1,'Flipping two bits preserves even parity. Parity alone cannot guarantee error-free data.'],
 ];
 let done=new Set(),saved=true;
 try{done=new Set(JSON.parse(localStorage.getItem('vlsi.completed')||'[]').filter(i=>Number.isInteger(i)&&lessons[i]))}catch{saved=false}
 function learn(){
- const related=['lab','lab/XOR','lab/NAND','projects/half_adder','projects/mux2','timing','projects/parity3','projects/half_sub'];
+ const related=['lab','lab/XOR','lab/NAND','projects/half_adder','projects/mux2','timing','projects/parity3','projects/half_sub','fifo','pwm','projects/bus_arb','projects/rx_check'];
  const showProgress=()=>{
   $('learnCount').textContent=done.size+' of '+lessons.length+' complete';
   $('journey').value=done.size;
@@ -766,7 +790,10 @@ const projects=[
  ['Full adder','full_adder','Include carry-in. Check all eight cases against the two-bit result of a + b + cin.','input a, b, cin, output sum, carry','assign sum = a ^ b ^ cin;\n  assign carry = (a & b) | ((a ^ b) & cin);'],
  ['Half subtractor','half_sub','Subtract b from a. Compare the borrow bit with the condition a < b.','input a, b, output diff, borrow','assign diff = a ^ b;\n  assign borrow = (~a) & b;'],
  ['Even parity generator','parity3','Add a parity bit to three data bits so the four-bit word contains an even number of ones.','input a, b, c, output parity','assign parity = a ^ b ^ c;'],
- ['Majority voter','majority3','Raise y when two or more inputs are high. Compare this result with the carry of a full adder.','input a, b, c, output y','assign y = (a & b) | (b & c) | (a & c);']
+ ['Majority voter','majority3','Raise y when two or more inputs are high. Compare this result with the carry of a full adder.','input a, b, c, output y','assign y = (a & b) | (b & c) | (a & c);'], 
+ ['Sensor FIFO write guard','fifo_guard','Allow writes only when requested and space is available. Flag an attempted write to a full sensor queue.','input req, full, output accept, blocked','assign accept = req & ~full;\n  assign blocked = req & full;'],
+ ['DMA bus arbiter','bus_arb','Grant a shared bus to DMA ahead of the CPU. Check that grants are mutually exclusive.','input dma, cpu, output gd, gc','assign gd = dma;\n  assign gc = cpu & ~dma;'],
+ ['Serial parity receiver','rx_check','Detect odd numbers of bit errors in a miniature serial word with two data bits and one even-parity bit.','input d1, d0, p, output fault','assign fault = d1 ^ d0 ^ p;']
 ];
 // Independent numeric reference models, in declared port order.
 const references={
@@ -775,7 +802,10 @@ const references={
  mux2:(a,b,s)=>[s?b:a],
  half_sub:(a,b)=>[Math.abs(a-b),Number(a<b)],
  parity3:(a,b,c)=>[(a+b+c)%2],
- majority3:(a,b,c)=>[Number(a+b+c>=2)]
+ majority3:(a,b,c)=>[Number(a+b+c>=2)],
+ fifo_guard:(r,f)=>[r&&!f?1:0,r&&f?1:0],
+ bus_arb:(d,c)=>d?[1,0]:[0,c],
+ rx_check:(a,b,p)=>[Number((a+b)%2!==p)]
 };
 function artifacts([name,id,desc,ports,body]){
  const source='// '+name+' - '+desc+'\nmodule '+id+'('+ports+');\n  '+body+'\nendmodule\n';
@@ -802,7 +832,10 @@ const paths={
  full_adder:[['p','XOR','a','b'],['sum','XOR','p','cin'],['g','AND','a','b'],['h','AND','p','cin'],['carry','OR','g','h']],
  half_sub:[['diff','XOR','a','b'],['na','NOT','a'],['borrow','AND','na','b']],
  parity3:[['p','XOR','a','b'],['parity','XOR','p','c']],
- majority3:[['ab','AND','a','b'],['bc','AND','b','c'],['ac','AND','a','c'],['pair','OR','ab','bc'],['y','OR','pair','ac']]
+ majority3:[['ab','AND','a','b'],['bc','AND','b','c'],['ac','AND','a','c'],['pair','OR','ab','bc'],['y','OR','pair','ac']],
+ fifo_guard:[['space','NOT','full'],['accept','AND','req','space'],['blocked','AND','req','full']],
+ bus_arb:[['free','NOT','dma'],['gd','NOT','free'],['gc','AND','cpu','free']],
+ rx_check:[['expected','XOR','d1','d0'],['fault','XOR','expected','p']]
 };
 const guidance={
  half_adder:'Set a and b to 1. XOR drops to 0 while AND raises carry. Read carry first and sum second to get binary 10.',
@@ -810,7 +843,10 @@ const guidance={
  full_adder:'Set a to 1 and b to 0. Toggle cin. The first XOR marks a propagating pair with p = 1. The incoming carry now reaches the output through h. Next set b to 1 and see how g generates carry independently of cin.',
  half_sub:'Start with a = 0 and b = 1. Inverting a gives na = 1, so the AND gate requests a borrow. Check the arithmetic with diff − 2 × borrow = a − b.',
  parity3:'Switch on two inputs, then a third. Each XOR toggles the running parity for every high input. Append parity to the three inputs and count the ones. The total is always even.',
- majority3:'Switch on any two inputs. One pair now agrees on 1, which raises y through the OR gates. Turn one off and watch all three pair results fall to 0.'
+ majority3:'Switch on any two inputs. One pair now agrees on 1, which raises y through the OR gates. Turn one off and watch all three pair results fall to 0.',
+ fifo_guard:'Raise req with full low, then assert full. Notice the request moves from accept to blocked. This guard assumes a separate circuit maintains the full flag.',
+ bus_arb:'Raise cpu first. Then raise dma. Both requests stay high but only DMA receives a grant. The two inversions illustrate a direct wire to gd.',
+ rx_check:'Start with 000. Flip d1 to detect a single-bit error. Flip d0 as well. The fault vanishes even though the data changed.'
 };
 function traceSignals(id,inputs){
  const values={...inputs};
@@ -949,8 +985,25 @@ function timing(){
 const projectConfig={"url":"https://hyhlaxisigkiejmeqvll.supabase.co","key":"sb_publishable__SPk4vHshtphk5DD3NFrkA_bDHaE1D5"};
 const emailReady=true;
 const cloud=emailReady?projectConfig:null;
-// Supabase is loaded only for a configured deployment, on the account page.
-// Identity is kept in memory. The browser's learning data stays separate.
+// Only use persistent storage on devices explicitly marked as personal.
+const deviceKey='vlsi.device.email',sessionKey='vlsi.lab.session';
+function lastEmail(){try{return localStorage.getItem(deviceKey)||''}catch{return ''}}
+let remember=!!lastEmail();
+const volatileSession=new Map();
+const deviceStorage={
+ getItem(k){
+  if(remember)try{return localStorage.getItem(k)}catch{}
+  return volatileSession.get(k)??null;
+ },
+ setItem(k,v){
+  if(remember)try{localStorage.setItem(k,v);return}catch{}
+  volatileSession.set(k,v);
+ },
+ removeItem(k){
+  volatileSession.delete(k);
+  if(remember)try{localStorage.removeItem(k)}catch{}
+ }
+};
 let servicePromise;
 async function connectAccount(){
  if(!servicePromise){
@@ -962,9 +1015,15 @@ async function connectAccount(){
    script.onerror=()=>reject(Error('SDK unavailable'));
    script.onload=()=>{
     try{
-     resolve(window.supabase.createClient(cloud.url,cloud.key,{auth:{
-      persistSession:false,detectSessionInUrl:false,autoRefreshToken:true
-     }}));
+     const client=window.supabase.createClient(cloud.url,cloud.key,{auth:{
+      storageKey:sessionKey,storage:deviceStorage,persistSession:true,detectSessionInUrl:false,autoRefreshToken:true
+     }});
+     client.auth.onAuthStateChange?.((event,session)=>{
+      if(event==='SIGNED_OUT'||event==='SIGNED_IN'||event==='INITIAL_SESSION'){
+       document.dispatchEvent(new CustomEvent('lab-session',{detail:session?.user?.id||null}));
+      }
+     });
+     resolve(client);
     }catch(error){reject(error)}
    };
    document.head.append(script);
@@ -978,7 +1037,7 @@ function syncRows(uid){
 }
 function decodeRows(rows,uid){
  if(!Array.isArray(rows)||rows.some(row=>row.user_id!==uid||
-    (row.kind==='lesson'? !/^[0-7]$/.test(row.item):row.kind!=='bookmark'||!validProject(row.item))))
+    (row.kind==='lesson'? (!validLesson(Number(row.item))||String(Number(row.item))!==row.item):row.kind!=='bookmark'||!validProject(row.item))))
    throw Error('Unexpected progress');
  return {lessons:rows.filter(r=>r.kind==='lesson').map(r=>Number(r.item)),
   projects:rows.filter(r=>r.kind==='bookmark').map(r=>r.item)};
@@ -1035,18 +1094,13 @@ async function account(){
   '<article class="panel" id="accountBox"><p role="status">Connecting…</p></article></div>';
  const box=$('accountBox');
  const stamp='<div class="stamp">'+document.querySelector('.brand svg').outerHTML+'VLSI Lab</div>';
- const security='<p class="secureNote"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M11.9 1.036c-.015-.986-1.26-1.41-1.874-.637L.764 12.05C-.33 13.427.65 15.455 2.409 15.455h9.579l.113 7.51c.014.985 1.259 1.408 1.873.636l9.262-11.653c1.093-1.375.113-3.403-1.645-3.403h-9.642z"/></svg>Sign-in by Supabase</span>Your session ends when you reload or close this tab.</p>';
+ const security='<p class="secureNote"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M11.9 1.036c-.015-.986-1.26-1.41-1.874-.637L.764 12.05C-.33 13.427.65 15.455 2.409 15.455h9.579l.113 7.51c.014.985 1.259 1.408 1.873.636l9.262-11.653c1.093-1.375.113-3.403-1.645-3.403h-9.642z"/></svg>Sign-in by Supabase</span>Leave remembering off on shared computers.</p>';
  const stopSlides=setupScenery();
  let countdown,resendAfter=0,lastAddress='';
  leaveAccount=()=>{stopSlides();clearInterval(countdown)};
  let db;
  try{
   db=await connectAccount();
-  if(db.auth.onAuthStateChange&&!db.tutorListener){
-   db.tutorListener=db.auth.onAuthStateChange((event,session)=>{
-    if(event==='SIGNED_OUT')document.dispatchEvent(new CustomEvent('lab-session',{detail:null}));
-   });
-  }
   const {data,error}=await db.auth.getSession();
   if(!box.isConnected)return;
   if(error)throw error;
@@ -1073,9 +1127,19 @@ async function account(){
   clearInterval(countdown);
   box.innerHTML=stamp+'<form class="entryForm"><h2>Welcome to VLSI Lab</h2><p>Use an email code to sign in or create an account. Save chats and sync your progress.</p>'+
    '<label>Email<span class="fieldIcon">'+lineIcon('M3 5h18v14H3ZM3 6l9 7 9-7')+'<input type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254" spellcheck="false"></span></label>'+
+   '<label class="rememberRow"><input id="rememberDevice" type="checkbox">Keep me signed in and remember my email</label><button id="forgetEmail" type="button" class="textBtn" hidden>Forget email</button>'+
    '<button class="primary">Send code '+lineIcon('M4 12h16m-6-6 6 6-6 6')+'</button><button class="textBtn" type="submit" value="existing">I already have a code</button></form><output aria-live="polite"></output>'+security;
   const input=box.querySelector('input');
-  if(address){input.value=address;input.focus()}
+  input.value=address||lastEmail();
+  if(address)input.focus();
+  const choice=$('rememberDevice'),forget=$('forgetEmail');
+  choice.checked=remember;forget.hidden=!lastEmail();
+  function forgetDevice(){
+   try{localStorage.removeItem(deviceKey);localStorage.removeItem(sessionKey)}catch{}
+   choice.checked=remember=false;forget.hidden=true;
+  }
+  forget.onclick=()=>{forgetDevice();input.value='';input.focus()};
+  choice.onchange=()=>{if(!choice.checked)forgetDevice();else remember=true};
 
   box.querySelector('form').onsubmit=e=>{
    e.preventDefault();
@@ -1122,6 +1186,7 @@ async function account(){
    run(async()=>{
     const {data,error}=await db.auth.verifyOtp({email,token,type:'email'});
     if(error||!data.session){input.select();throw Error('Verification failed')}
+    if(remember)try{localStorage.setItem(deviceKey,data.session.user.email)}catch{}
     if(box.isConnected)await signedIn(data.session.user);
    },'Code verification failed. Check the digits or request a new code.');
   };
@@ -1131,6 +1196,7 @@ async function account(){
   document.dispatchEvent(new CustomEvent('lab-session',{detail:user.id}));
   box.innerHTML='<h2>Progress sync</h2><p class="identity"></p><p>Merge this browser’s completed lessons and saved projects with your account. This also copies cloud items to this browser. Removed bookmarks may return. Your name and notes stay local.</p><p>Only merge on a personal device. Signing out keeps local progress.</p><div class="tabs"><button class="primary">Merge progress</button><button>Sign out</button></div><output></output><div class="wide" id="summary"></div>';
   box.querySelector('.identity').textContent=user.email;
+  if(remember&&!lastEmail())box.querySelector('.identity').after('Device storage unavailable. You may need to sign in again.');
   box.insertAdjacentHTML('beforeend','<a class="btn" href="#progress">Open dashboard</a>');
   const [merge,leave]=box.querySelectorAll('button');
   merge.onclick=()=>run(async status=>{
@@ -1153,7 +1219,7 @@ async function account(){
    if(error)throw error;
    document.dispatchEvent(new CustomEvent('lab-session',{detail:null}));
    if(box.isConnected)start();
-  },'Sign-out failed. Reload to clear the in-memory session.');
+  },'Sign-out failed. Check your connection and try again.');
   // Never infer a role from the browser. Recheck permissions on every refresh.
   const summary=box.querySelector('#summary');
   let request=0;
@@ -1600,7 +1666,7 @@ function setupTutor(){
 }
 function setupSearch(){
  const modal=$('finder'),input=$('query'),results=$('matches');
- const entries=[['Logic gate simulator','lab','Simulator'],['D flip-flop timing lab','timing','Simulator'],['Verilog playground','verilog','Tool'],['Karnaugh map · K-map','kmap','Tool'],['8-bit adder · binary overflow','adder','Tool'],['My progress','progress','Dashboard'],['Project portfolio','portfolio','Dashboard'],
+ const entries=[['FIFO buffer · queue','fifo','Simulator'],['PWM waveform · duty cycle','pwm','Simulator'],['Logic gate simulator','lab','Simulator'],['D flip-flop timing lab','timing','Simulator'],['Verilog playground','verilog','Tool'],['Karnaugh map · K-map','kmap','Tool'],['8-bit adder · binary overflow','adder','Tool'],['My progress','progress','Dashboard'],['Project portfolio','portfolio','Dashboard'],
  ...(cloud?[['Account and sync','account','Sign in']]:[]),
  ...Object.keys(gates).map(name=>[name+' gate','lab/'+name,'Circuit']),
  ...lessons.map(([name],i)=>[name,'learn/'+i,'Lesson']),
@@ -1645,6 +1711,8 @@ const studioPages={
  portfolio:['Design journal','jaipur','M3 3h18v18H3ZM7 8h10M7 12h8M7 16h5'],
  timing:['Sequential logic','fuji','M12 2a10 10 0 1 1-.01 0M12 6v6l5 3'],
  kmap:['Boolean algebra','jaipur','M2 3h20v18H2ZM2 12h20M8 3v18M16 3v18'],
+ fifo:['Data flow','fuji','M3 5h18v14H3ZM9 5v14m6-14v14'],
+ pwm:['Digital control','aurora','M2 17V6h6v11h7V6h6v11'],
  adder:['Binary arithmetic','aurora','M12 3v18M3 12h18']
 };
 let focusMode=false;
@@ -1800,13 +1868,73 @@ function studioActions(key){
   };
  }
 }
+// One synchronous operation per rising edge. Keep physical slots visible after wraparound.
+function queueStep(q,op,value){
+ const next={...q,slots:q.slots.slice(),cycle:q.cycle+1};
+ if(op==='write'){
+  if(q.count===4)return {...next,message:'Full · write blocked. Read a byte to free space.'};
+  next.slots[q.tail]=value;next.tail=(q.tail+1)%4;next.count++;
+  next.message='Wrote '+value+' into slot '+q.tail+'.';
+ }else{
+  if(!q.count)return {...next,message:'Empty · read blocked. Write a byte first.'};
+  next.message='Read '+q.slots[q.head]+' from slot '+q.head+'.';
+  next.slots[q.head]=null;next.head=(q.head+1)%4;next.count--;
+ }
+ return next;
+}
+function fifo(){
+ app.innerHTML=title('FIFO buffer','Move bytes through a four-slot sensor buffer. Each read or write advances one clock edge.')+
+ '<article class="panel bench"><div class="row"><b class="live">Circular buffer</b><span id="fill"></span></div><div id="slots"></div>'+
+ '<div class="benchControls"><label>Byte (0–255)<input id="byteIn" type="number" min="0" max="255" value="42" required></label><button class="primary" id="pushByte">Write</button><button id="popByte">Read</button><button id="emptyQueue">Reset</button></div>'+
+ '<output role="status" id="queueNote"></output><h3>Recent clock edges</h3><ol id="logEdges"></ol></article>'+
+ '<div class="panel bench"><h2>Try a wraparound</h2><p>Write 42, 43, 44 and 45. Try another write. Read once, then write 46. Slot 0 now holds the newest byte. Which slot will you read next?</p><div class="tabs"><a href="#learn/8">Take the quiz</a><a href="#projects/fifo_guard">Build the write guard →</a></div></div>';
+ let q;
+ function update(op){
+  const input=$('byteIn');
+  if(op==='write'&&!input.reportValidity())return;
+  if(op){
+   q=queueStep(q,op,input.valueAsNumber);
+   if(op==='write'&&q.message.startsWith('Wrote'))input.value=(input.valueAsNumber+1)%256;
+   const row=document.createElement('li');row.textContent='CLK '+q.cycle+' · '+q.message;
+   $('logEdges').prepend(row);if($('logEdges').children.length>5)$('logEdges').lastChild.remove();
+  }else{
+   input.value=42;$('logEdges').replaceChildren();
+   q={slots:Array(4).fill(null),head:0,tail:0,count:0,cycle:0,message:'Press Write to store the first sample.'};
+  }
+  $('fill').textContent=q.count+' / 4 · '+(['Empty','Ready','Ready','Ready','Full'][q.count]);
+  $('slots').innerHTML=q.slots.map((v,i)=>'<div class="'+(v===null?'':'occupied')+'">Slot '+i+'<strong>'+(v??'–')+'</strong>'+(q.count&&i===q.head?'Read':q.count<4&&i===q.tail?'Write':'')+'</div>').join('');
+  $('queueNote').textContent=q.message;
+ }
+ $('pushByte').onclick=()=>update('write');$('popByte').onclick=()=>update('read');$('emptyQueue').onclick=()=>update();update();
+}
+function pwm(){
+ app.innerHTML=title('PWM waveform','Drive a virtual LED with a 1 MHz counter. Adjust the period and compare threshold to see three cycles.')+
+ '<article class="panel bench"><div class="row"><b class="live">Pulse width modulation</b><span id="led" aria-hidden="true"></span></div>'+
+ '<svg id="pulse" viewBox="0 0 600 134" role="img"></svg><output id="pulseStats" role="status"></output>'+
+ '<label>Period · <span id="ticks"></span><input id="period" type="range" min="100" max="2000" step="100" value="1000"></label>'+
+ '<label>Duty cycle · <span id="ratio"></span><input id="duty" type="range" min="0" max="100" value="25"></label>'+
+ '<div class="tabs">'+[0,25,50,75,100].map(n=>'<button data-duty="'+n+'">'+n+'%</button>').join('')+'</div><p id="compare"></p></article>'+
+ '<div class="panel bench"><h2>Dim a status LED</h2><p>Set the duty cycle to 75%. Double the period from 1,000 to 2,000 ticks. The pulse lasts twice as long, but the LED stays on for the same fraction of each cycle. The glow illustrates average drive.</p><a href="#learn/9">Try the PWM quiz →</a></div>';
+ function plot(){
+  const n=$('period').valueAsNumber,d=$('duty').valueAsNumber,on=n*d/100;
+  $('ticks').textContent=n+' ticks';$('ratio').textContent=d+'%';
+  $('pulseStats').textContent=Number((1000000/n).toFixed(2))+' Hz · '+on+' µs high · '+(n-on)+' µs low';
+  $('compare').textContent='Counter runs from 0 to '+(n-1)+'. Output is high when counter < '+on+'.';
+  $('led').style.opacity=.1+.009*d;
+  $('pulse').setAttribute('aria-label',d+'% duty cycle, '+$('pulseStats').textContent);
+  $('pulse').innerHTML=[0,1,2].map(i=>'<g transform="translate('+(30+i*180)+' 0)"><path d="M0 6V120" stroke="#647898" stroke-dasharray="4 6"/><rect y="20" width="'+1.8*d+'" height="80" fill="#62ead025"/><path d="'+(d===100?'M0 20H180':d===0?'M0 100H180':'M0 100V20H'+1.8*d+'V100H180')+'" fill="none" stroke="#62ead0" stroke-width="4"/><text x="5" y="130" fill="#bacfe7" font-size="17">'+i*n+' µs</text></g>').join('');
+  app.querySelectorAll('[data-duty]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.duty===d)));
+ }
+ $('period').oninput=$('duty').oninput=plot;
+ app.querySelectorAll('[data-duty]').forEach(b=>b.onclick=()=>{$('duty').value=b.dataset.duty;plot()});plot();
+}
 function route(){
  leaveAccount();leaveAccount=()=>{};app.classList.remove('accountPage','focused');
  delete app.dataset.page;delete app.dataset.scene;
  stopCycle();
  const [key,target]=(location.hash.slice(1)||'lab').split('/');
  if(key==='lab'&&Object.hasOwn(gates,target))gate=target;
- const pages={lab,learn,verilog:playground,tools,projects:library,progress,portfolio,timing,kmap,adder:byteLab};
+ const pages={lab,fifo,pwm,learn,verilog:playground,tools,projects:library,progress,portfolio,timing,kmap,adder:byteLab};
  if(cloud)pages.account=account;
  const pageKey=Object.hasOwn(pages,key)?key:'lab';
  pages[pageKey]();
@@ -1832,4 +1960,14 @@ try{
 $('skip').onclick=e=>{e.preventDefault();app.focus()};
 document.addEventListener('lab-session',e=>{$('accountLink').textContent=e.detail?'Account':'Sign in'});
 setupTutor();setupSearch();window.addEventListener('hashchange',route);route();
+if(cloud&&remember)connectAccount().then(async db=>{
+ const {data}=await db.auth.getSession();
+ if(data.session)document.dispatchEvent(new CustomEvent('lab-session',{detail:data.session.user.id}));
+}).catch(()=>{});
+window.addEventListener('storage',e=>{
+ if((e.key===sessionKey||e.key===null)&&remember){
+  const userId=value=>{try{return JSON.parse(value)?.user?.id}catch{return null}};
+  if(userId(e.oldValue)!==userId(e.newValue)||e.key===null)location.reload();
+ }
+});
 </script></body></html>

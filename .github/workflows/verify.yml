@@ -26,7 +26,7 @@ jobs:
           const html = fs.readFileSync('index.html','utf8');
           const code = html.slice(html.indexOf('const projects='), html.indexOf('function library()'));
           const designs = vm.runInNewContext(code+'\nprojects.map(artifacts)', {}, {timeout:1000});
-          if (designs.length < 6) throw Error('Missing designs');
+          if (designs.length < 9) throw Error('Missing designs');
           for (const {source,bench} of designs) {
             fs.writeFileSync('design.v',source);
             fs.writeFileSync('bench.sv',bench);
@@ -137,9 +137,9 @@ jobs:
                   await page.getByRole('link',{name:tab,exact:true}).click();
                   await page.getByRole('heading',{level:1,name:title,exact:true}).waitFor();
                   if(tab==='Projects'){
-                    assert.equal(await page.locator('a[download]').count(),12);
+                    assert.equal(await page.locator('a[download]').count(),18);
                     const cards=page.locator('article');
-                    assert.equal(await cards.count(),6);
+                    assert.equal(await cards.count(),9);
                     for(const card of await cards.all()){
                       await card.getByText('Trace the circuit',{exact:true}).click();
                       const toggles=card.getByRole('button');
@@ -164,14 +164,14 @@ jobs:
                     await page.getByText('Completed',{exact:true}).waitFor();
                   }
                   if(tab==='My progress'){
-                    await page.getByText('1 of 8 lessons completed').waitFor();
+                    await page.getByText('1 of 12 lessons completed').waitFor();
                     await page.getByText('Saved projects (1)').waitFor();
                     const upload=page.getByLabel('Import a backup');
                     const importFile=data=>upload.setInputFiles({name:'progress.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
                     await importFile({format:'vlsi-lab/1',lessons:[99],projects:[]});
                     await page.getByText(/Choose a valid VLSI/).waitFor();
                     await importFile({format:'vlsi-lab/1',lessons:[0,1],projects:['mux2']});
-                    await page.getByText('2 of 8 lessons completed').waitFor();
+                    await page.getByText('2 of 12 lessons completed').waitFor();
                     await page.getByText('Saved projects (2)').waitFor();
                     const backup=await page.getByText('Export backup').getAttribute('href');
                     assert.deepEqual(JSON.parse(decodeURIComponent(backup.split(',')[1])).lessons,[0,1]);

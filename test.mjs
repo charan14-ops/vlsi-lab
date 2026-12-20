@@ -30,7 +30,7 @@ done.add(2);bookmarks.add('mux2');
 const snapshot=readBackup(backup());
 if(snapshot.lessons[0]!==2||snapshot.projects[0]!=='mux2')throw Error('Backup mismatch');
 for(const value of ['{}','null','bad',...[
- {projects:['<script>']},{format:'other'},{lessons:[-1]},{lessons:[8]},{lessons:['1']},{projects:null}
+ {projects:['<script>']},{format:'other'},{lessons:[-1]},{lessons:[12]},{lessons:['1']},{projects:null}
 ].map(obj=>JSON.stringify({...snapshot,...obj}))]){
  let invalid=false;
  try{readBackup(value)}catch{invalid=true}
@@ -45,10 +45,10 @@ for(let d=0;d<2;d++)for(let clk=0;clk<2;clk++)for(let q=0;q<2;q++){
  if(changed.q!==q||changed.d===d||changed.clk!==clk||edge.q!==(clk?q:d)||edge.clk===clk||edge.d!==d)throw Error('Incorrect timing');
 }
 const owner='learner';
-done.add(3);bookmarks.add('parity3');
+done.add(11);bookmarks.add('rx_check');
 const rows=syncRows(owner),result=decodeRows(rows,owner);
-if(result.lessons[0]!==3||result.projects[0]!=='parity3')throw Error('Sync mismatch');
-for(const invalid of [{...rows[0],user_id:'other'},{...rows[0],item:'8'},{...rows[1],item:'unknown'}]){
+if(result.lessons[0]!==11||result.projects[0]!=='rx_check')throw Error('Sync mismatch');
+for(const invalid of [{...rows[0],user_id:'other'},{...rows[0],item:'12'},{...rows[1],item:'unknown'}]){
  let rejected=false;try{decodeRows([invalid],owner)}catch{rejected=true}
  if(!rejected)throw Error('Invalid row');
 }

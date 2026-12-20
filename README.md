@@ -8,7 +8,11 @@ In the simulator, open **Signals** and toggle A or B to compare the last 12 inpu
 
 Filter lessons by completion and projects by saved status. On the calculators page, drag the first input slider for quick experiments or type exact values into the number fields. **Reset values** restores the example for that calculator.
 
-Explore seven gates with live inputs and truth tables. Practice binary arithmetic, multiplexing, clocked storage and parity with eight quizzes. The four calculators assume positive inputs and ideal components. Lesson completion stays in local browser storage and can be cleared with site data.
+- [FIFO buffer](https://charan14-ops.github.io/vlsi-lab/#fifo) models four byte slots with one operation per clock edge. Fill it, read once, then write again to watch the pointer wrap. The write guard project implements the admission logic.
+- [PWM waveform](https://charan14-ops.github.io/vlsi-lab/#pwm) uses a 1 MHz counter. Compare the high time and repetition frequency at 25% and 75% duty. The LED is an illustration of average drive.
+- The DMA bus arbiter and serial parity receiver are simplified combinational building blocks. Try simultaneous requests and two flipped bits in the walkthroughs.
+
+Explore seven gates with live inputs and truth tables. Practice binary arithmetic, multiplexing, clocked storage and parity with twelve quizzes. The four calculators assume positive inputs and ideal components. Lesson completion stays in local browser storage and can be cleared with site data.
 
 ## Interactive experiments
 
@@ -52,7 +56,7 @@ The browser playground evaluates one assignment to y using bits a and b, constan
 
 Open index.html directly or run `python -m http.server 8000 --bind 127.0.0.1` and visit http://127.0.0.1:8000/. No build step is required.
 
-Run `node test.mjs` to check the gates, timing transitions, parser, calculators, circuit models and data validation. The [verification workflow](.github/workflows/verify.yml) runs these checks and simulates all six downloadable modules with Icarus. Its production job tests the public Pages URL at four viewport widths. Pages publishes independently, so check the deployment revision before interpreting production results.
+Run `node test.mjs` to check the gates, timing transitions, parser, calculators, circuit models and data validation. The [verification workflow](.github/workflows/verify.yml) runs these checks and simulates all nine downloadable modules with Icarus. Its production job tests the public Pages URL at four viewport widths. Pages publishes independently, so check the deployment revision before interpreting production results.
 
 ## Supabase rollout
 
@@ -60,7 +64,9 @@ VLSI Lab has a dedicated Mumbai Supabase project. Its URL and browser publishabl
 
 ## Signing in
 
-Open [Account and sync](https://charan14-ops.github.io/vlsi-lab/#account) and request a one-time email code. To resume after a reload, type the same address and select **I already have a code**. Enter the code only on the VLSI Lab account page. Authentication is handled by Supabase with Brevo SMTP. Reloading or closing the page clears the in-memory session.
+Open [Account and sync](https://charan14-ops.github.io/vlsi-lab/#account) and request a one-time email code. To resume after a reload, type the same address and select **I already have a code**. Enter the code only on the VLSI Lab account page. Authentication is handled by Supabase with Brevo SMTP. On a personal device, check **Keep me signed in and remember my email** before requesting the code. This stores the Supabase session and verified address in browser storage. A valid refresh token allows the session to resume. If verification is required again, the address will be filled in. Signing out ends the session and retains the address until you choose **Forget email**. Leave the box unchecked on shared computers. Browser progress stays local after sign-out.
+
+For an existing installation with the original eight lessons, run `database/catalog-expansion.sql` once to allow the new IDs in progress sync. New installations use the updated schema.
 
 Use **Merge progress** on a personal device to combine completed lessons and bookmarks in both directions. Removed bookmarks may return. Signing out leaves local data on the device. Names and portfolio drafts remain local.
 
@@ -77,7 +83,7 @@ Open **Ask AI** and [sign in](https://charan14-ops.github.io/vlsi-lab/#account) 
 
 Groq can receive your question and excerpts of up to four recent exchanges, with previous answers limited to 500 characters each. The tutor can request one Tavily search with a short query based on the conversation. Clear standalone searches can go directly to Tavily. These use only search quota. A model-requested lookup uses both quotas. Turn off **Search the web when needed** to keep the tutor from searching. This setting resets when the page reloads. Avoid private information and use **New chat** to change topics.
 
-**Lab notes** runs locally. **Wikipedia** sends keywords to English Wikipedia and links to the article. Both work without login. No mode downloads a model. These guest modes do not save conversations. Completed AI tutor exchanges save to your Supabase account with questions, answers, source links and timestamps. A failed save is marked in the panel. Sign in again after reloading and choose **History** to resume a thread. **Delete** removes the selected conversation after confirmation. Signing out clears the displayed chat and leaves saved history intact. No earlier sessions can be recovered. Providers process requests under their own policies.
+**Lab notes** runs locally. **Wikipedia** sends keywords to English Wikipedia and links to the article. Both work without login. No mode downloads a model. These guest modes do not save conversations. Completed AI tutor exchanges save to your Supabase account with questions, answers, source links and timestamps. A failed save is marked in the panel. When signed in, choose **History** to resume a thread. **Delete** removes the selected conversation after confirmation. Signing out clears the displayed chat and leaves saved history intact. No earlier sessions can be recovered. Providers process requests under their own policies.
 
 ### Server setup
 
