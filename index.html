@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/8CVgRoMdtWjd16lCOwFLQ7u5SdxiUHGI1u1ibwpQws=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PM+AKZHYlVQqrX1+pIeyzKUkcP4/F7KSRg6zKvZjfVI=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>VLSI Lab · Digital logic simulator</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2235%22%20height%3D%2235%22%20viewBox%3D%220%200%2036%2036%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2234%22%20height%3D%2234%22%20rx%3D%2210%22%20fill%3D%22%2362ead0%22%2F%3E%3Cpath%20stroke%3D%22%23092520%22%20stroke-width%3D%223%22%20d%3D%22M5%2021h7V11h7v14h6V15h6%22%2F%3E%3C%2Fsvg%3E">
 <meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
@@ -443,6 +443,13 @@ button:active,.btn:active{transform:scale(.98)}
  .studioHero .silicon{right:-20%}
 }
 @media print{.studioHero svg,.eyebrow,.focusBtn,.filters,.labActions,.scope{display:none!important}}
+.pairLabs{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(260px,1fr);gap:18px;align-items:start}
+.pairLabs article.bench{display:block;max-width:none}
+.pairLabs div.bench p{line-height:1.7;margin:14px 0 20px}
+.pairLabs .tabs{flex-wrap:wrap}
+.pairLabs .row{justify-content:space-between}
+#fill{font:600 1rem Consolas,monospace;color:var(--tone)}
+@media(max-width:900px){.pairLabs{grid-template-columns:minmax(0,1fr);gap:0}}
 .bench{padding:clamp(15px,3vw,32px);margin-top:18px}
 .bench output,.bench label{display:block;margin:18px 0;color:var(--tone);font-weight:600}
 .benchControls{display:flex;align-items:end;gap:9px;flex-wrap:wrap}
@@ -1884,10 +1891,10 @@ function queueStep(q,op,value){
 }
 function fifo(){
  app.innerHTML=title('FIFO buffer','Move bytes through a four-slot sensor buffer. Each read or write advances one clock edge.')+
- '<article class="panel bench"><div class="row"><b class="live">Circular buffer</b><span id="fill"></span></div><div id="slots"></div>'+
+ '<div class="pairLabs"><article class="panel bench"><div class="row"><b class="live">Circular buffer</b><span id="fill"></span></div><div id="slots"></div>'+
  '<div class="benchControls"><label>Byte (0–255)<input id="byteIn" type="number" min="0" max="255" value="42" required></label><button class="primary" id="pushByte">Write</button><button id="popByte">Read</button><button id="emptyQueue">Reset</button></div>'+
  '<output role="status" id="queueNote"></output><h3>Recent clock edges</h3><ol id="logEdges"></ol></article>'+
- '<div class="panel bench"><h2>Try a wraparound</h2><p>Write 42, 43, 44 and 45. Try another write. Read once, then write 46. Slot 0 now holds the newest byte. Which slot will you read next?</p><div class="tabs"><a href="#learn/8">Take the quiz</a><a href="#projects/fifo_guard">Build the write guard →</a></div></div>';
+ '<div class="panel bench"><h2>Try a wraparound</h2><p>Write 42, 43, 44 and 45. Try another write. Read once, then write 46. Slot 0 now holds the newest byte. Which slot will you read next?</p><div class="tabs"><a href="#learn/8">Take the quiz</a><a href="#projects/fifo_guard">Build the write guard →</a></div></div></div>';
  let q;
  function update(op){
   const input=$('byteIn');
@@ -1909,12 +1916,12 @@ function fifo(){
 }
 function pwm(){
  app.innerHTML=title('PWM waveform','Drive a virtual LED with a 1 MHz counter. Adjust the period and compare threshold to see three cycles.')+
- '<article class="panel bench"><div class="row"><b class="live">Pulse width modulation</b><span id="led" aria-hidden="true"></span></div>'+
+ '<div class="pairLabs"><article class="panel bench"><div class="row"><b class="live">Pulse width modulation</b><span id="led" aria-hidden="true"></span></div>'+
  '<svg id="pulse" viewBox="0 0 600 134" role="img"></svg><output id="pulseStats" role="status"></output>'+
  '<label>Period · <span id="ticks"></span><input id="period" type="range" min="100" max="2000" step="100" value="1000"></label>'+
  '<label>Duty cycle · <span id="ratio"></span><input id="duty" type="range" min="0" max="100" value="25"></label>'+
  '<div class="tabs">'+[0,25,50,75,100].map(n=>'<button data-duty="'+n+'">'+n+'%</button>').join('')+'</div><p id="compare"></p></article>'+
- '<div class="panel bench"><h2>Dim a status LED</h2><p>Set the duty cycle to 75%. Double the period from 1,000 to 2,000 ticks. The pulse lasts twice as long, but the LED stays on for the same fraction of each cycle. The glow illustrates average drive.</p><a href="#learn/9">Try the PWM quiz →</a></div>';
+ '<div class="panel bench"><h2>Dim a status LED</h2><p>Set the duty cycle to 75%. Double the period from 1,000 to 2,000 ticks. The pulse lasts twice as long, but the LED stays on for the same fraction of each cycle. The glow illustrates average drive.</p><a href="#learn/9">Try the PWM quiz →</a></div></div>';
  function plot(){
   const n=$('period').valueAsNumber,d=$('duty').valueAsNumber,on=n*d/100;
   $('ticks').textContent=n+' ticks';$('ratio').textContent=d+'%';
