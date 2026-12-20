@@ -135,3 +135,23 @@ for(const overlap of [true,false])for(let input=0;input<256;input++){
  }
 }
 console.log('PASS: 4096 sequence detector transitions in both overlap modes');`,{console});
+
+runInNewContext(dashboard+`
+for(let head=0;head<4;head++)for(let mask=0;mask<16;mask++)for(const en of [false,true]){
+ const {winner,next}=choosePort(head,mask,en);
+ const rank=i=>(i+4-head)%4;
+ const expected=[0,1,2,3].filter(i=>en&&(mask>>i&1)).sort((a,b)=>rank(a)-rank(b))[0];
+ if(winner!==expected||next!==(expected===undefined?head:(expected+1)%4))throw Error('Grant mismatch');
+}
+for(let mask=0;mask<8;mask++)for(const input of [null,255])for(const ready of [false,true]){
+ const cells=[0,1,2].map(i=>mask&(1<<i)?2-i:null);
+ const p=pipeEdge(cells,input,ready);
+ // Move each original byte at most one stage, starting at the output.
+ const expected=cells.slice(),out=ready?cells[2]:null;
+ if(ready)expected[2]=null;
+ for(let i=2;i>0;i--)if(expected[i]===null){expected[i]=expected[i-1];expected[i-1]=null}
+ const incoming=expected[0]===null?input:null;
+ if(expected[0]===null)expected[0]=input;
+ if(p.taken!==incoming||p.sent!==out||p.after.some((x,i)=>x!==expected[i]))throw Error('Pipeline mismatch');
+}
+console.log('PASS: 128 round-robin decisions and 32 elastic pipeline cases');`,{console});

@@ -14,6 +14,11 @@ Filter lessons by completion and projects by saved status. On the calculators pa
 
 ## Clocked RTL projects
 
+- [Round-robin arbiter](https://charan14-ops.github.io/vlsi-lab/#arbiter) models four devices sharing a bus. A grant completes one transfer on the rising edge. Hold requests until served. Disable the bus and verify that priority does not move. The `rr_bus` bench checks 128 decisions across four starting positions, 16 request masks and both enable values.
+- [Elastic pipeline](https://charan14-ops.github.io/vlsi-lab/#pipeline) moves bytes through three registers. Fill it while the receiver is stalled. Once a valid byte has been blocked, the source must keep offering it. Release the stall and observe simultaneous output and input transfers. The `elastic3` bench checks all eight occupancy patterns with four combinations of source valid and receiver ready, then verifies output order.
+
+Each project includes an explanation, a Verilog module, a self-checking testbench and Icarus commands. Both simulations show the next transfer before the edge. **Undo** restores the inputs and state immediately before the previous edge, up to 128 clocks. The five most recent edges appear in the log. These are teaching designs with synchronous reset and a single clock domain.
+
 In the [1011 sequence detector](https://charan14-ops.github.io/vlsi-lab/#fsm), finish the default stream to find markers ending at clocks 4 and 7. Disable overlap to keep only the first. Change any bit to recompute the trace up to the current clock. The table highlights the current state and shows both possible next states. The Verilog module uses a synchronous active-high reset and a registered match pulse. Set the OVERLAP parameter to zero for non-overlapping detection.
 
 Save both files from the lab and run the self-checking test with Icarus Verilog.
@@ -77,7 +82,7 @@ The browser playground evaluates one assignment to y using bits a and b, constan
 
 Open index.html directly or run `python -m http.server 8000 --bind 127.0.0.1` and visit http://127.0.0.1:8000/. No build step is required.
 
-Run `node test.mjs` to check the gates, timing transitions, parser, calculators, circuit models and data validation. The [verification workflow](.github/workflows/verify.yml) runs these checks and simulates all twelve downloadable modules with Icarus. Its production job tests the public Pages URL at four viewport widths. Pages publishes independently, so check the deployment revision before interpreting production results.
+Run `node test.mjs` to check the gates, timing transitions, parser, calculators, circuit models and data validation. The [verification workflow](.github/workflows/verify.yml) runs these checks and simulates all fourteen downloadable modules with Icarus. Its production job tests the public Pages URL at four viewport widths. Pages publishes independently, so check the deployment revision before interpreting production results.
 
 ## Supabase rollout
 

@@ -85,7 +85,7 @@ for(const key of ['uart','spi']){
  await click('#runTick');
  await go('projects');
  await page.waitForTimeout(650);
- assert.equal(await page.locator('.serialProjects a').count(),3);
+ assert.equal(await page.locator('.serialProjects a').count(),5);
 }
 console.log('PASS mobile zoom, error inspection, keyboard stepping, serial steps, fault injection, project links and playback cleanup');
 await click('.serialProjects a[href="#fsm"]');
@@ -104,9 +104,37 @@ await click('#markerReset');
 assert.match(await tick.textContent(),/Clock 0/);
 assert.equal(await page.locator('a[download]').count(),2);
 console.log('PASS FSM editing, overlap, stepping, rewind and downloads');
+await go('arbiter');
+const edge=()=>click('#flowStep');
+for(let i=0;i<4;i++)await edge();
+assert.deepEqual(await page.locator('.unit span').allTextContents(),Array(4).fill('1 served'));
+await click('[data-port="1"]');
+await edge();
+assert.match(await page.locator('#flowReason').innerText(),/Video wins/);
+await click('#busEnabled');
+await edge();
+assert.match(await page.locator('#flowLog').innerText(),/Paused/);
+await click('#flowUndo');
+assert.equal(await page.locator('#flowClock').innerText(),'Clock 5');
+assert.equal(await page.locator('a[download]').count(),2);
+await go('pipeline');
+for(let i=0;i<4;i++)await edge();
+const values=()=>page.locator('.unit b').allTextContents();
+assert.deepEqual(await values(),['2','1','0']);
+assert.ok(await page.locator('#sourceValid').isDisabled());
+await click('#sinkReady');await edge();
+assert.deepEqual(await values(),['3','2','1']);
+await click('#sourceValid');
+for(let i=0;i<3;i++)await edge();
+assert.deepEqual(await values(),['–','–','–']);
+await click('#flowUndo');
+assert.deepEqual(await values(),['–','–','3']);
+await click('#flowReset');
+assert.equal(await page.locator('a[download]').count(),2);
+console.log('PASS shared bus rotation and pause, pipeline stall, drain, undo and reset');
 for(const width of [1366,390,320,768,1024]){
  await page.setViewportSize({width,height:930});
- for(const key of ['lab','learn','projects','progress','portfolio','timing','verilog','kmap','adder','tools','fifo','pwm','uart','spi','fsm']){
+ for(const key of ['lab','learn','projects','progress','portfolio','timing','verilog','kmap','adder','tools','fifo','pwm','uart','spi','fsm','pipeline','arbiter']){
  await page.goto('https://lab.invalid/#'+key);
  await page.locator('main[data-page="'+key+'"] .studioHero').waitFor();
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);

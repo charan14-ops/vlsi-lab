@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RXd4pvuzAHcYfWZX7fJo2s3jJkE6C0UO4y+VO2dLXm8=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+98Y+auQpZ5rRpW7XxxmFIW11ER/kuiphBleysLaB8w=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>VLSI Lab · Digital logic simulator</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2235%22%20height%3D%2235%22%20viewBox%3D%220%200%2036%2036%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2234%22%20height%3D%2234%22%20rx%3D%2210%22%20fill%3D%22%2362ead0%22%2F%3E%3Cpath%20stroke%3D%22%23092520%22%20stroke-width%3D%223%22%20d%3D%22M5%2021h7V11h7v14h6V15h6%22%2F%3E%3C%2Fsvg%3E">
 <meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
@@ -513,6 +513,26 @@ button:active,.btn:active{transform:scale(.98)}
 .marker td,.marker th{padding:8px 4px}
 .marker tr.active{background:#203954;color:#96e9ff}
 @media(min-width:840px){.serialProjects{grid-template-columns:repeat(3,1fr)}}
+.flow .row{flex-wrap:wrap;gap:12px}
+.flow .row label{display:flex;align-items:center;gap:8px;width:auto;margin:0;min-height:40px}
+.flow .row input{width:19px;height:19px;margin:0}
+.flowGrid{display:grid;gap:8px;margin:20px 0}
+.ports{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pipeCells{grid-template-columns:repeat(3,minmax(0,1fr))}
+.flow .unit{display:grid;gap:10px;justify-items:center;justify-content:stretch;text-align:center;background:#0a1726;color:#b6c9dc;border:1px solid #455770;border-radius:13px;padding:15px 1px;min-width:0;transition:background .16s}
+.flow .unit[aria-pressed=true]{border-color:#71cafe}
+.flow .unit.lit{background:linear-gradient(145deg,#175149,#103136);border-color:#76f8ca;color:#91ffdd}
+.flow .unit b{font:600 clamp(1rem,2vw,1.5rem) Consolas,monospace}
+.flow .unit span{font-size:.85rem}
+.flowRead{padding:15px;background:#0a1424;border-radius:12px;margin-bottom:15px;color:#8be6ff;line-height:1.5}
+.flowRead p{margin:6px 0 0}
+.flow h3{margin-top:24px}
+.flow .tabs{gap:6px}
+.flow .tabs button{min-height:44px;padding:9px 12px}
+#flowLog{padding:0;list-style:none;color:#b7cfe6}
+#flowLog li{border-top:1px solid #35435c;padding:10px 0}
+#flowLog b{display:inline-block;min-width:2em;color:var(--tone)}
+@media(max-width:620px){.ports{grid-template-columns:repeat(2,minmax(0,1fr))}.flow .tabs button{padding:8px}.flowGrid{gap:5px}}
 </style></head>
 <body><a class="skip" href="#app" id="skip">Skip to content</a>
 <header><div class="wrap"><a class="brand" href="#lab" aria-label="VLSI Lab home"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="currentColor"/><path stroke="#092520" stroke-width="3" d="M5 21h7V11h7v14h6V15h6"/></svg>VLSI Lab</a>
@@ -659,11 +679,13 @@ const illustrations=[
  '<path d="M5 62V20h18v42h20V20h18v42h20V20h18v42h12" stroke-width="3"/>',
  '<path d="M5 20h15v44h17V20h34v44h16V20h24" stroke-width="3"/><path d="M12 76h92" stroke-dasharray="5 5"/>',
  '<path d="M3 30h16V9h16v21h16V9h16v21h16V9h16v21h14M3 70h32V49h48v21h30" stroke-width="3"/>',
- '<g stroke-width="2"><circle cx="20" cy="42" r="15"/><circle cx="95" cy="42" r="15"/><path d="M35 42h44l-9-8m9 8-9 8M95 27C95 1 20 1 20 27l-6-8m6 8 6-8"/></g>'
+ '<g stroke-width="2"><circle cx="20" cy="42" r="15"/><circle cx="95" cy="42" r="15"/><path d="M35 42h44l-9-8m9 8-9 8M95 27C95 1 20 1 20 27l-6-8m6 8 6-8"/></g>',
+ '<path d="M9 14h31v56H9m0-37h31M9 51h31m0-9h66l-14-14m14 14L92 56" stroke-width="3"/>',
+ '<path d="M4 20h24v44H4zm42 0h24v44H46zm42 0h24v44H88zM28 42h18m24 0h18" stroke-width="3"/>'
 ];
 function lab(){
  samples=[];
- const cards=[['learn','Digital logic','12 interactive lessons','Learn digital logic'],['timing','Timing lab','Explore clock edges','D flip-flop timing lab'],['verilog','Verilog playground','Test an expression','Open Verilog playground'],['kmap','Karnaugh map','Simplify Boolean logic','Karnaugh map'],['adder','8-bit adder','Compare carry and overflow','8-bit adder'],['tools','Electronics tools','Calculate voltage and timing','Electronics tools'],['fifo','FIFO buffer','Queue sensor samples','FIFO buffer'],['pwm','PWM waveform','Tune an LED driver','PWM waveform'],['uart','UART telemetry','Frame a sensor byte','UART telemetry'],['spi','SPI display','Drive a serial bus','SPI display'],['fsm','Sequence detector','Spot overlapping markers','Sequence detector']];
+ const cards=[['learn','Digital logic','12 interactive lessons','Learn digital logic'],['timing','Timing lab','Explore clock edges','D flip-flop timing lab'],['verilog','Verilog playground','Test an expression','Open Verilog playground'],['kmap','Karnaugh map','Simplify Boolean logic','Karnaugh map'],['adder','8-bit adder','Compare carry and overflow','8-bit adder'],['tools','Electronics tools','Calculate voltage and timing','Electronics tools'],['fifo','FIFO buffer','Queue sensor samples','FIFO buffer'],['pwm','PWM waveform','Tune an LED driver','PWM waveform'],['uart','UART telemetry','Frame a sensor byte','UART telemetry'],['spi','SPI display','Drive a serial bus','SPI display'],['fsm','Sequence detector','Spot overlapping markers','Sequence detector'],['arbiter','Round-robin arbiter','Share a bus fairly','Round-robin arbiter'],['pipeline','Elastic pipeline','Trace backpressure','Elastic pipeline']];
  app.innerHTML='<div class="row intro"><div>'+title('Logic gate simulator','Switch the inputs or select a truth-table row to see the circuit respond.')+'</div><button id="practice" class="primary">'+glyph('M8 3h8v6a4 4 0 0 1-8 0ZM8 5H3q0 7 6 7m7-7h5q0 7-6 7m-3 2v5m-5 2h10')+'Practice mode</button></div>'+
  '<div id="challenge" hidden></div><section class="panel simulator" aria-label="Interactive circuit"><div class="bar"><div class="gateList">'+Object.keys(gates).map(g=>'<button data-g="'+g+'">'+symbol(g)+g+'</button>').join('')+'</div><button class="reset" id="reset">'+glyph('M3 4v6h6M3 10a9 9 0 1 1 1 7',17)+'Reset</button></div>'+
  '<div class="lab"><div class="board"><div class="row"><span class="live">Live circuit</span><div class="labActions"><button id="scopeToggle" aria-expanded="false" aria-controls="scope">'+glyph('M2 13h5V5h6v13h5v-5h4',17)+'Signals</button><button class="quiet" id="auto">'+glyph('M6 4 20 12 6 20Z',16)+'Auto cycle</button></div></div><div class="diagram" id="diagram"></div><div class="row readout"><span id="eq" class="eq mono" aria-live="polite"></span><a href="#verilog" id="edit">'+glyph('m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',18)+'View Verilog</a></div></div>'+
@@ -1123,8 +1145,160 @@ module tb;
 endmodule
 `
 };
+// Combinational decision before a rising edge. Grants mean completed service.
+function choosePort(first,mask,enabled){
+ const order=Array.from({length:4},(_,i)=>(first+i)%4);
+ const winner=enabled?order.find(p=>mask&(1<<p)):undefined;
+ return {order,winner,next:winner===undefined?first:(winner+1)%4};
+}
+// Null denotes an empty stage. Data zero is a valid byte.
+function pipeEdge(cells,input,readyOut){
+ const ready=[],after=cells.slice();
+ let room=readyOut;
+ for(let i=2;i>=0;i--){
+  room=room||cells[i]===null;
+  ready[i]=room;
+  if(room)after[i]=i===0?input:cells[i-1];
+ }
+ return {ready,after,sent:readyOut?cells[2]:null,taken:ready[0]?input:null};
+}
+const arbRTL={
+ id:'rr_bus',
+ source:`// Four requesters. An enabled grant is served at this rising edge.
+// Hold each request until served. Synchronous active-high reset.
+module rr_bus(input clk, rst, en, input [3:0] req,
+              output reg [3:0] grant, output reg [1:0] head);
+  integer i;
+  reg [1:0] idx, next_head;
+  always @* begin
+    grant = 0;
+    next_head = head;
+    for (i=0; i<4; i=i+1) begin
+      idx = (head+i) % 4;
+      if (!rst && en && req[idx] && grant==0) begin
+        grant[idx] = 1;
+        next_head = idx + 2'd1;
+      end
+    end
+  end
+  always @(posedge clk)
+    if (rst) head <= 0;
+    else head <= next_head;
+endmodule
+`,
+ bench:`\`timescale 1ns/1ps
+module tb;
+  reg clk=0, rst=1, en=0;
+  reg [3:0] req;
+  wire [3:0] grant;
+  wire [1:0] head;
+  rr_bus dut(clk,rst,en,req,grant,head);
+  always #5 clk=~clk;
+  integer h, m, e, k, best, dist_k, expected;
+  reg [3:0] want;
+  task step;
+    begin @(posedge clk); #1; end
+  endtask
+  initial begin
+    for (h=0;h<4;h=h+1)
+      for (m=0;m<16;m=m+1)
+        for (e=0;e<2;e=e+1) begin
+          rst=1; step(); rst=0;
+          // Use a single grant to reach the required priority.
+          req=1<<((h+3)%4); en=1; step();
+          if (head!==h[1:0]) $fatal(1,"Head setup");
+          req=m; en=e; best=4; want=0; expected=h;
+          for (k=0;k<4;k=k+1) begin
+            dist_k=(k+4-h)%4;
+            if (e && m[k] && dist_k<best) begin
+              best=dist_k; want=1<<k; expected=(k+1)%4;
+            end
+          end
+          #1;
+          if (grant!==want) $fatal(1,"Grant head %d mask %d",h,m);
+          step();
+          if (head!==expected[1:0]) $fatal(1,"Rotation");
+        end
+    $display("PASS rr_bus 128 arbitration cases");
+    $finish;
+  end
+endmodule
+`
+};
+const pipeRTL={
+ id:'elastic3',
+ source:`// Three elastic byte registers. Valid data transfers on valid && ready.
+// The source must hold its data and valid while stalled.
+module elastic3(input clk, rst, in_valid, input [7:0] in_data,
+                input out_ready, output in_ready, out_valid,
+                output [7:0] out_data);
+  reg [2:0] valid;
+  reg [7:0] d0, d1, d2;
+  wire r2 = !valid[2] || out_ready;
+  wire r1 = !valid[1] || r2;
+  assign in_ready = !valid[0] || r1;
+  assign out_valid = valid[2];
+  assign out_data = d2;
+  always @(posedge clk) begin
+    if (rst) valid <= 0;
+    else begin
+      if (r2) begin valid[2] <= valid[1]; d2 <= d1; end
+      if (r1) begin valid[1] <= valid[0]; d1 <= d0; end
+      if (in_ready) begin valid[0] <= in_valid; d0 <= in_data; end
+    end
+  end
+endmodule
+`,
+ bench:`\`timescale 1ns/1ps
+module tb;
+  reg clk=0, rst=1, iv=0, ready=0;
+  reg [7:0] din=0;
+  wire accept, ov;
+  wire [7:0] dout;
+  elastic3 dut(clk,rst,iv,din,ready,accept,ov,dout);
+  always #5 clk=~clk;
+  integer mask, mode, k, count, pos;
+  reg [7:0] queue [0:3];
+  task step;
+    begin @(posedge clk); #1; end
+  endtask
+  initial begin
+    for (mask=0; mask<8; mask=mask+1)
+      for (mode=0; mode<4; mode=mode+1) begin
+        rst=1; step(); rst=0; ready=1; count=0; pos=0;
+        // Construct all eight occupancy patterns, oldest byte first.
+        for (k=2;k>=0;k=k-1) begin
+          iv=mask[k]; din=2-k;
+          if (iv) begin queue[count]=din; count=count+1; end
+          step();
+        end
+        iv=mode[1]; ready=mode[0]; din=255; #1;
+        if (ov!==mask[2] || accept!==((mask!=7)||ready)) $fatal(1,"Flags");
+        if (ov && dout!==queue[pos]) $fatal(1,"Output");
+        if (ready && ov) pos=pos+1;
+        if (iv && accept) begin queue[count]=din; count=count+1; end
+        // Keep a blocked source stable through the first drain edge.
+        if (iv && !accept) begin queue[count]=din; count=count+1; end
+        step();
+        iv=(mask==7 && mode==2); ready=1;
+        for (k=0;k<5;k=k+1) begin
+          #1;
+          if (ov) begin
+            if (pos>=count || dout!==queue[pos]) $fatal(1,"Order");
+            pos=pos+1;
+          end
+          step(); iv=0;
+        end
+        if (pos!=count || ov!==0) $fatal(1,"Lost data");
+      end
+    $display("PASS elastic3 32 occupancy and flow cases");
+    $finish;
+  end
+endmodule
+`
+};
 function library(){
- app.innerHTML=title('Project library','Open a walkthrough to trace the gates. Download the module and testbench to check every input in Icarus Verilog.')+'<h2 class="section">Clocked RTL projects</h2><div class="serialProjects">'+serialRTL.map(({name},i)=>'<a href="#'+(i?'spi':'uart')+'">'+name+' →<span>Step through '+(i?'clock edges':'a sensor frame')+' · Download RTL and tests</span></a>').join('')+'<a href="#fsm">Sequence detector →<span>Find overlapping markers · Download RTL and tests</span></a></div><h2>Combinational projects</h2><p id="storageNotice" role="status" class="error"></p><div class="grid">'+projects.map(project=>{
+ app.innerHTML=title('Project library','Open a walkthrough to trace the gates. Download the module and testbench to check every input in Icarus Verilog.')+'<h2 class="section">Clocked RTL projects</h2><div class="serialProjects">'+serialRTL.map(({name},i)=>'<a href="#'+(i?'spi':'uart')+'">'+name+' →<span>Step through '+(i?'clock edges':'a sensor frame')+' · Download RTL and tests</span></a>').join('')+'<a href="#fsm">Sequence detector →<span>Find overlapping markers · Download RTL and tests</span></a><a href="#arbiter">Round-robin arbiter →<span>Share a bus between four devices</span></a><a href="#pipeline">Elastic pipeline →<span>Trace stalls and backpressure</span></a></div><h2>Combinational projects</h2><p id="storageNotice" role="status" class="error"></p><div class="grid">'+projects.map(project=>{
   const [name,id,desc]=project;
   const {source,bench,rows,headers}=artifacts(project);
   const head=headers.map(h=>'<th scope="col">'+h+'</th>').join('');
@@ -1907,7 +2081,7 @@ function setupTutor(){
 }
 function setupSearch(){
  const modal=$('finder'),input=$('query'),results=$('matches');
- const entries=[['Sequence detector · FSM · 1011','fsm','Project'],['UART serial telemetry · 8N1','uart','Project'],['SPI display writer · mode 0','spi','Project'],['FIFO buffer · queue','fifo','Simulator'],['PWM waveform · duty cycle','pwm','Simulator'],['Logic gate simulator','lab','Simulator'],['D flip-flop timing lab','timing','Simulator'],['Verilog playground','verilog','Tool'],['Karnaugh map · K-map','kmap','Tool'],['8-bit adder · binary overflow','adder','Tool'],['My progress','progress','Dashboard'],['Project portfolio','portfolio','Dashboard'],
+ const entries=[['Round-robin bus arbitration · fairness','arbiter','Project'],['Elastic pipeline · valid ready backpressure','pipeline','Project'],['Sequence detector · FSM · 1011','fsm','Project'],['UART serial telemetry · 8N1','uart','Project'],['SPI display writer · mode 0','spi','Project'],['FIFO buffer · queue','fifo','Simulator'],['PWM waveform · duty cycle','pwm','Simulator'],['Logic gate simulator','lab','Simulator'],['D flip-flop timing lab','timing','Simulator'],['Verilog playground','verilog','Tool'],['Karnaugh map · K-map','kmap','Tool'],['8-bit adder · binary overflow','adder','Tool'],['My progress','progress','Dashboard'],['Project portfolio','portfolio','Dashboard'],
  ...(cloud?[['Account and sync','account','Sign in']]:[]),
  ...Object.keys(gates).map(name=>[name+' gate','lab/'+name,'Circuit']),
  ...lessons.map(([name],i)=>[name,'learn/'+i,'Lesson']),
@@ -1952,6 +2126,8 @@ const studioPages={
  portfolio:['Design journal','jaipur','M3 3h18v18H3ZM7 8h10M7 12h8M7 16h5'],
  timing:['Sequential logic','fuji','M12 2a10 10 0 1 1-.01 0M12 6v6l5 3'],
  kmap:['Boolean algebra','jaipur','M2 3h20v18H2ZM2 12h20M8 3v18M16 3v18'],
+ arbiter:['Shared resources','fuji','M3 6h6v12H3m18-6H9m7-5 5 5-5 5'],
+ pipeline:['Data flow','aurora','M2 6h5v12H2zm8 0h5v12h-5zm8 0h4v12h-4z'],
  fsm:['Finite-state machines','jaipur','M2 12h20M6 8v8m6-8v8m6-8v8'],
  uart:['Serial telemetry','aurora','M2 6h5v12h6V6h9'],
  spi:['Peripheral buses','fuji','M2 17V7h5v10h5V7h5v10h5'],
@@ -2339,6 +2515,83 @@ function markerLab(){
  $('markerExample').onclick=()=>{clock=0;bits=Array.from(example,Number);overlap.checked=true;render()};
  overlap.onchange=render;render();
 }
+function flowLab(pipe){
+ const {id,source,bench}=pipe?pipeRTL:arbRTL;
+ const names=['CPU','DMA','Video','Audio'];
+ const guide=pipe?[
+  'Keep Source valid on and Receiver ready off. Advance three clocks. Bytes 0, 1 and 2 fill the stages. Zero is data, not an empty slot.',
+  'Advance once more. The source must hold byte 3 because no stage has room. Notice that the output still holds 0.',
+  'Turn on Receiver ready. Clock once. Byte 0 leaves while 3 enters. All three stages update together.',
+  'Turn off Source valid and step three times. The remaining bytes leave in order. Undo the last edge to see the final byte again.'
+ ]:[
+  'All four devices want the bus. Step four times. Each device gets one turn, starting with the CPU.',
+  'Reset and switch off DMA. After the CPU wins, the scan begins at DMA but skips it and selects Video.',
+  'Clear Bus enabled and step. No transfer takes place. The priority pointer holds its position.',
+  'Enable the bus again. A device holding its request high gets a turn within four enabled clocks. Compare this with fixed priority.'
+ ];
+ const controls=pipe?'<label><input id="sourceValid" type="checkbox" checked> Source valid</label><label><input id="sinkReady" type="checkbox"> Receiver ready</label>':'<label><input id="busEnabled" type="checkbox" checked> Bus enabled</label>';
+ app.innerHTML=title(pipe?'Elastic pipeline':'Round-robin arbiter',pipe?'Move sensor bytes through three registers. See how a stalled receiver pushes back on the source.':'Share one bus among four requesters. An enabled grant completes one transfer per rising edge.')+
+ '<div class="pairLabs"><article class="panel bench flow"><div class="row"><b class="live" id="flowClock"></b>'+controls+'</div>'+
+ '<p>'+(pipe?'Data moves right. Ready signals travel left.':'Tap a device to toggle its request. The highlighted device wins the next edge.')+'</p>'+
+ '<div class="flowGrid '+(pipe?'pipeCells':'ports')+'">'+Array.from({length:pipe?3:4},(_,i)=>pipe?'<div class="unit"><small>Stage '+i+'</small><b></b><span></span></div>':'<button class="unit" data-port="'+i+'"><small>'+names[i]+'</small><b></b><span></span></button>').join('')+'</div>'+
+ '<div class="flowRead" role="status"><strong id="flowNext"></strong><p id="flowReason"></p></div>'+
+ '<div class="tabs"><button class="primary" id="flowStep">Clock +1</button><button id="flowUndo">Undo</button><button id="flowReset">Reset</button></div>'+
+ '<h3>Recent rising edges</h3><ol id="flowLog"></ol></article>'+
+ '<div class="panel bench guide"><h2>'+(pipe?'Stall and drain':'Test fair access')+'</h2><ol>'+guide.map(t=>'<li>'+t+'</li>').join('')+'</ol>'+
+ (pipe?'<a href="#fifo">Compare with the FIFO →</a>':'<a href="#projects/bus_arb">Try fixed priority →</a>')+'</div></div>'+
+ '<section class="panel bench"><h2>Build and verify the '+(pipe?'pipeline':'arbiter')+'</h2><ol>'+
+ (pipe?'<li>Store one valid flag per stage. Ignore the data register when its flag is zero.</li><li>A stage can load if empty or if the downstream stage can take its current byte. Work backward from the receiver to calculate input readiness.</li><li>Update all ready stages on the same edge using the previous register values. Check every occupancy pattern and drain the pipeline against an ordered queue.</li>':
+ '<li>Use two bits to store the first port to examine. Reset it to zero. Ports 0 through 3 are CPU, DMA, Video and Audio.</li><li>Scan requests in circular order and assert only the first eligible grant. Keep the pointer unchanged if no transfer occurs.</li><li>On a grant, set the pointer to the winner plus one modulo four. Check all four starting ports, 16 request masks and two enable levels.</li>')+
+ '</ol><div class="tabs">'+download(id+'.v',source,'Module .v')+download(id+'_tb.sv',bench,'Testbench .sv')+'</div>'+
+ '<p>Save both files together. Run these commands with Icarus Verilog and look for PASS '+id+'.</p><pre>iverilog -g2012 -s tb -o '+id+'.vvp '+id+'.v '+id+'_tb.sv\nvvp '+id+'.vvp</pre><details><summary>Inspect Verilog</summary><pre id="flowCode"></pre></details></section>';
+ $('flowCode').textContent=source;
+ const units=Array.from(app.querySelectorAll('.unit'));
+ let s,history=[];
+ function reset(){
+  history=[];
+  s={clock:0,mask:15,first:0,served:[0,0,0,0],cells:[null,null,null],byte:0,valid:true,enabled:!pipe,locked:false};
+  draw();
+ }
+ function preview(){
+  return pipe?pipeEdge(s.cells,s.valid?s.byte:null,s.enabled):choosePort(s.first,s.mask,s.enabled);
+ }
+ function draw(){
+  const p=preview();
+  $('flowClock').textContent='Clock '+s.clock;
+  $(pipe?'sinkReady':'busEnabled').checked=s.enabled;
+  if(pipe){
+   $('sourceValid').checked=s.valid;$('sourceValid').disabled=s.locked;
+   $('flowNext').textContent='Source '+(s.valid?s.byte:'idle')+' → Input '+(p.ready[0]?'ready':'blocked')+' · Output '+(s.cells[2]??'empty');
+   $('flowReason').textContent=(p.sent===null?'No output transfer.':'Byte '+p.sent+' will leave.')+' '+(p.taken!==null?'Byte '+p.taken+' will enter.':s.valid?'Hold byte '+s.byte+' until space opens.':'No new byte offered.');
+  }else{
+   $('flowNext').textContent='Scan '+p.order.map(i=>names[i]).join(' → ');
+   $('flowReason').textContent=!s.enabled?'Bus paused. Priority stays at '+names[s.first]+'.':p.winner===undefined?'No requests. Priority stays at '+names[s.first]+'.':names[p.winner]+' wins. Next scan starts at '+names[p.next]+'.';
+  }
+  units.forEach((u,i)=>{
+   u.classList.toggle('lit',pipe?s.cells[i]!==null:p.winner===i);
+   if(!pipe)u.setAttribute('aria-pressed',String(!!(s.mask&(1<<i))));
+   u.querySelector('b').textContent=pipe?(s.cells[i]??'–'):p.winner===i?'Grant':s.mask&(1<<i)?'Wait':'Off';
+   u.querySelector('span').textContent=pipe?(p.ready[i]?'Ready':'Hold'):s.served[i]+' served';
+  });
+  $('flowUndo').disabled=!history.length;
+  $('flowLog').innerHTML=history.length?history.slice(-5).reverse().map(h=>'<li><b>'+h.clock+'</b> '+h.note+'</li>').join(''):'<li>Advance a clock to record a transfer.</li>';
+ }
+ if(pipe)$('sourceValid').onchange=e=>{s.valid=e.target.checked;draw()};
+ else units.forEach((u,i)=>u.onclick=()=>{s.mask^=1<<i;draw()});
+ $(pipe?'sinkReady':'busEnabled').onchange=e=>{s.enabled=e.target.checked;draw()};
+ $('flowStep').onclick=()=>{
+  const p=preview(),clock=s.clock+1;
+  const note=pipe?'In '+(p.taken??'–')+' · Out '+(p.sent??'–')+' · Stages '+p.after.map(x=>x??'–').join(' / '):p.winner===undefined?(s.enabled?'Idle':'Paused'):names[p.winner]+' served · Next priority '+names[p.next];
+  history.push({clock,note,before:s});
+  if(history.length>128)history.shift();
+  s=pipe?{...s,clock,cells:p.after,locked:s.valid&&!p.ready[0],byte:p.taken===null?s.byte:(s.byte+1)%256}:
+    {...s,clock,first:p.next,served:s.served.map((n,i)=>n+Number(i===p.winner))};
+  draw();
+ };
+ $('flowUndo').onclick=()=>{s=history.pop().before;draw()};
+ $('flowReset').onclick=reset;
+ reset();
+}
 function route(){
  stopSerial();stopSerial=()=>{};
  leaveAccount();leaveAccount=()=>{};app.classList.remove('accountPage','focused');
@@ -2346,7 +2599,7 @@ function route(){
  stopCycle();
  const [key,target]=(location.hash.slice(1)||'lab').split('/');
  if(key==='lab'&&Object.hasOwn(gates,target))gate=target;
- const pages={lab,fsm:markerLab,uart:()=>serialLab(false),spi:()=>serialLab(true),fifo,pwm,learn,verilog:playground,tools,projects:library,progress,portfolio,timing,kmap,adder:byteLab};
+ const pages={lab,arbiter:()=>flowLab(false),pipeline:()=>flowLab(true),fsm:markerLab,uart:()=>serialLab(false),spi:()=>serialLab(true),fifo,pwm,learn,verilog:playground,tools,projects:library,progress,portfolio,timing,kmap,adder:byteLab};
  if(cloud)pages.account=account;
  const pageKey=Object.hasOwn(pages,key)?key:'lab';
  pages[pageKey]();
