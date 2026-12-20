@@ -28,15 +28,22 @@ export function answer(question,context){
  const current=ids[0]||context
  const record=records.find(b=>b.id===current?.id)
  const source=b=>urls+'blocks/'+b.id
+ if(record?.info&&has('ideas','example','examples','mistakes','tips','parameters','ports')){
+  const info=record.info
+  const items=has('mistakes')?info.commonMistakes:has('ports')?info.ports.map(p=>p.name+' · '+p.description):
+   has('parameters')?info.parameters.map(p=>p.name+' = '+p.default+' · '+p.meaning):
+   has('example','examples')?[t.examples[record.id]]:info.keyIdeas
+  if(items[0])return {text:record.title+'\n'+items.map(x=>'• '+x).join('\n'),url:source(record),id:record.id}
+ }
  if(has('spi')&&has('i2c'))return {text:lessons[0][2],url:urls}
  if(has('test','tests','checks','passed','results','verified','cells','synthesis','proof')){
   if(!record){
    const valid=records.filter(b=>b.report&&!b.report.fixture)
-   return {text:valid.reduce((n,b)=>n+b.report.summary.pass,0)+' '+t.tests+' '+valid.length+' '+t.blocks+' · '+t.both+'.',url:urls}
+   return {measure:true,text:valid.reduce((n,b)=>n+b.report.summary.pass,0)+' '+t.tests+' '+valid.length+' '+t.blocks+' · '+t.both+'.',url:urls}
   }
   const r=record.report
   if(!r||r.fixture)return {text:t.noData,url:urls}
-  return {text:record.title+' · '+r.summary.pass+'/'+r.tests.length+' '+t.passed+' ('+t.both+'). '+r.yosys.cells+' '+t.cells+'.',url:r.rtlRun||source(record),id:record.id}
+  return {measure:true,text:record.title+' · '+r.summary.pass+'/'+r.tests.length+' '+t.passed+' ('+t.both+'). '+r.yosys.cells+' '+t.cells+'.',url:r.rtlRun||source(record),id:record.id}
  }
  if(ids.length&&!record.info)return {text:t.noData,url:urls}
  const terms=new Set([...q].filter(k=>!['spi','uart','i2c','pwm','timer','fifo','async','pwm_timer','async_fifo','crc','debounce','debouncer','alu','alu_rf'].includes(k)))

@@ -88,3 +88,36 @@ footer{padding-bottom:64px}
 @media(prefers-reduced-motion:reduce){
  .bubble{margin-left:-38px}
 }
+
+
+#tutor .chatView{display:flex;flex-direction:column;flex:1;min-height:0}
+#tutor .bar{margin-bottom:0}
+#tutor .bar .newChat{background:var(--sub);padding-inline:10px;border-radius:12px}
+#tutor .student{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:14px;border-block:1px solid var(--line);margin:8px 0 12px}
+#tutor .student span{overflow-wrap:anywhere}
+#tutor .bar{flex-wrap:wrap}
+#tutor .bar button{font-size:14px}
+#tutor .bar .dismiss{font-size:26px}
+#tutor .student button{flex:none}
+#tutor .notice:not(:empty){padding:8px 0;font-size:14px;color:var(--accent)}
+#tutor .turn{white-space:pre-wrap}
+#tutor .archive{flex:1;min-height:0;overflow:auto;padding:6px;overscroll-behavior:contain}
+#tutor .archive p{font-size:14px;line-height:1.5;margin:6px 0}
+#tutor .archive h3{margin:10px 0 6px}
+#tutor .archive input{display:block;margin:4px 0 8px;width:100%}
+#tutor .profile{display:block;padding:12px;background:var(--sub);border-radius:14px;margin-bottom:16px}
+#tutor .profile label{display:block;font-size:14px;font-weight:600;margin-top:10px}
+#tutor .profile input{font-weight:400;font-size:16px}
+#tutor .profile div{display:flex;gap:6px;flex-wrap:wrap}
+#tutor .profile button{flex:auto;padding:0 8px}
+#tutor .profile button:first-child{color:var(--accent);background:var(--surface);border:1px solid var(--line)}
+#tutor .chatRow{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line)}
+#tutor .chatRow button:first-child{display:block;flex:1;min-width:0;text-align:left;padding:12px 3px}
+#tutor .chatRow span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tutor .chatRow small{display:block;font-weight:400;color:var(--muted)}
+#tutor .removeAll{margin-top:12px;border:1px solid var(--line);border-radius:12px}
+@media(max-height:470px){
+ #tutor .prompts{display:none}
+ #tutor .student{margin:0}
+ #tutor[open]{padding-block:6px;overflow:auto}
+}
