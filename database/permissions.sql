@@ -66,30 +66,30 @@ set role authenticated;
 set test.uid='00000000-0000-0000-0000-000000000001';
 insert into public.vlsi_chat_turns(thread,question,answer) values
  ('10000000-0000-0000-0000-000000000001','First','A'),('10000000-0000-0000-0000-000000000001','Second','B');
-do $ begin
+do $$ begin
  if not exists(select from public.vlsi_chat_history where title='First' and turns=2) then raise exception 'Missing history';end if;
  begin
  insert into public.vlsi_chat_turns(student,thread,question,answer) values ('00000000-0000-0000-0000-000000000002',gen_random_uuid(),'spoof','x');
  raise exception 'Owner spoof succeeded';
  exception when insufficient_privilege then null;end;
-end $;
+end $$;
 set test.uid='00000000-0000-0000-0000-000000000002';
-do $ begin
+do $$ begin
  if exists(select from public.vlsi_chat_turns) or exists(select from public.vlsi_chat_history) then raise exception 'History leaked';end if;
  delete from public.vlsi_chat_turns;
  if found then raise exception 'Cross-account deletion';end if;
-end $;
+end $$;
 insert into public.vlsi_chat_turns(thread,question,answer) values ('10000000-0000-0000-0000-000000000001','Other','C');
 delete from public.vlsi_chat_turns where thread='10000000-0000-0000-0000-000000000001';
 set test.uid='00000000-0000-0000-0000-000000000003';
-do $ begin
+do $$ begin
  if exists(select from public.vlsi_chat_history) then raise exception 'Admin read chats';end if;
-end $;
+end $$;
 reset role;
-do $ begin
+do $$ begin
  if (select count(*) from public.vlsi_chat_turns where thread='10000000-0000-0000-0000-000000000001')<>2 then raise exception 'Deletion isolation failed';end if;
  if has_table_privilege('anon','public.vlsi_chat_history','SELECT') or has_table_privilege('anon','public.vlsi_chat_turns','SELECT') then raise exception 'Guest access';end if;
-end $;
+end $$;
 \echo PASS chat privacy
 delete from auth.users where id='00000000-0000-0000-0000-000000000001';
 do $$ begin
