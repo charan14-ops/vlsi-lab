@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8k1aUYTsWwF3DcZLTrIxMKyG0jGe232B4O/AyXWyiSQ=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3sCn+Kry4SyVgmMuMUzXdWMeKcNdWjsVUad+5eqxBwk=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>VLSI Lab · Digital logic simulator</title>
 <meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
 <style>
@@ -167,6 +167,9 @@ button:active,.btn:active{transform:scale(.98)}
 #composer{padding:14px 16px max(16px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 #composer textarea{display:block;width:100%;min-height:50px;margin:9px 0;resize:vertical;max-height:18vh;font:inherit}
 #composer label{display:flex;align-items:center;gap:8px;font-size:.92rem}
+#composer #searchChoice{margin-top:8px}
+#composer #searchChoice[hidden]{display:none}
+#allowSearch{width:18px;height:18px;margin:0;accent-color:var(--mint)}
 #composer select{flex:1;margin:0;min-width:0}
 #aiPrivacy a{color:var(--mint);text-decoration:underline}
 #messages .reference{display:block;font-size:.92rem;margin:9px 0}
@@ -198,7 +201,8 @@ button:active,.btn:active{transform:scale(.98)}
  <section id="chatShelf" aria-label="Saved chats" hidden></section>
  <div id="messages" role="log" aria-label="Questions and answers"></div>
  <form id="composer">
-  <label>Mode <select id="aiMode"><option value="chat">Chat</option><option value="web">Web AI</option><option value="wiki">Wikipedia</option><option value="notes">Lab notes</option></select></label>
+  <label>Mode <select id="aiMode"><option value="auto">AI tutor</option><option value="wiki">Wikipedia</option><option value="notes">Lab notes</option></select></label>
+  <label id="searchChoice"><input type="checkbox" id="allowSearch" checked>Search the web when needed</label>
   <p id="aiPrivacy"></p>
   <textarea id="askText" rows="2" maxlength="240" aria-label="Ask a digital design question" placeholder="What does a full adder do?" required></textarea>
   <button id="sendAI" class="primary">Ask AI</button>
@@ -976,10 +980,14 @@ function setupTutor(){
  const panel=$('tutor'),log=$('messages'),input=$('askText'),send=$('sendAI'),mode=$('aiMode');
  let active,owner=null,thread=crypto.randomUUID(),memory=[],revision=0,pending=null;
  const shelf=$('chatShelf'),history=$('chatHistory'),form=$('composer');
+ const allow=$('allowSearch');
  function describe(){
-  $('aiPrivacy').textContent=mode.value==='chat'?'Groq generates replies using your message and up to 4 recent exchanges. Chats save to History. Choose Web AI for live sources.':mode.value==='web'?'Signed-in chats save to History. Web searches send your question and up to 3 recent technical excerpts to Tavily. Small talk stays out of searches.':mode.value==='wiki'?'Wikipedia receives search terms. This exchange is not saved.':'Lab notes stay on this page and are not saved.';
-  if(['chat','web'].includes(mode.value)&&!owner)add('a',' Sign in','',$('aiPrivacy')).href='#account';
+  const auto=mode.value==='auto';
+  $('searchChoice').hidden=!auto;
+  $('aiPrivacy').textContent=auto?'Groq uses up to 4 recent exchanges. '+(allow.checked?'Tavily may receive a search query. ':'Web search is off. ')+'Chats save to History.':mode.value==='wiki'?'Wikipedia receives search terms. This exchange is not saved.':'Lab notes stay on this page and are not saved.';
+  if(auto&&!owner)add('a',' Sign in','',$('aiPrivacy')).href='#account';
  }
+ allow.onchange=describe;
  mode.onchange=describe;
  function toggleHistory(open){
   shelf.hidden=!open;log.hidden=form.hidden=open;
@@ -1008,24 +1016,12 @@ function setupTutor(){
   if(!response.ok)throw Error('storage');
   return method==='GET'?response.json():null;
  }
- // Reserve space for the current question within the search endpoint's 380-character limit.
- function contextual(question){
-  const recent=memory.filter(t=>t.sources.length).slice(-3);
-  if(!recent.length)return question;
-  const budget=Math.floor((380-question.length-15)/recent.length)-7;
-  const clip=(text,n)=>Array.from(text.slice(0,n)).join('').replace(/[\uD800-\uDBFF]$/,'');
-  const context=recent.map(t=>{
-   const q=clip(t.question,Math.floor(budget*.68));
-   return 'Q: '+q+' A: '+clip(t.answer,budget-q.length);
-  }).join(' ');
-  return context+' Now: '+question;
- }
  function answer(turn){
   if(!turn.sources.length){
    add('b','VLSI Tutor');add('p',turn.answer,'answer casual');
    return;
   }
-  add('b',turn.answer?'Web AI · Tavily':'Web results · no generated answer');
+  add('b',turn.answer?'Searched the web · Tavily':'Web results · no generated answer');
   if(turn.answer)add('p',turn.answer,'answer');
   const links=add('details','');
   add('summary','Search sources','',links);
@@ -1050,7 +1046,7 @@ function setupTutor(){
    }
    if(!rows.length)throw Error();
    resetChat();thread=row.thread;memory=rows;
-   mode.value=rows.at(-1).sources.length?'web':'chat';describe();log.replaceChildren();
+   mode.value='auto';describe();log.replaceChildren();
    for(const t of rows){add('p',t.question,'question');answer(t)}
    log.scrollTop=log.scrollHeight;input.focus();
   }catch{if(ticket===revision)shelf.textContent='Could not open this chat. Go back and try History again.'}
@@ -1063,7 +1059,7 @@ function setupTutor(){
    const session=await sessionNow();
    if(ticket!==revision)return;
    if(!session){
-    shelf.textContent='Sign in to see your saved Web AI chats. ';
+    shelf.textContent='Sign in to see your saved chats. ';
     add('a','Sign in','',shelf).href='#account';return;
    }
    if(owner&&owner!==session.user.id){identity(session.user.id);return}
@@ -1115,15 +1111,15 @@ function setupTutor(){
  function intro(){
   log.replaceChildren();
   add('b','Ask about digital design');
-  add('p','Hi! 👋 Ask a question, pick up a saved chat, or take a quick joke break.');
-  for(const q of ['When does XOR output 1?','What causes signed overflow?','What is a Karnaugh map?','Tell me a joke']){
+  add('p','Ask me anything. I’ll look up fresh information when needed and show the sources.');
+  for(const q of ['When does XOR output 1?','What’s the latest stable release of Verilator?','Tell me a joke']){
    const btn=add('button',q);
-   btn.onclick=()=>{if(q==='Tell me a joke'){mode.value='chat';describe()}input.value=q;input.focus()};
+   btn.onclick=()=>{if(q==='Tell me a joke'){mode.value='auto';describe()}input.value=q;input.focus()};
   }
  }
  function cancel(){
   active?.abort();active=null;history.disabled=false;
-  mode.disabled=false;
+  mode.disabled=allow.disabled=false;
   input.disabled=false;send.textContent='Ask AI';
  }
  $('askAI').onclick=()=>{describe();panel.showModal();input.focus()};
@@ -1154,15 +1150,15 @@ function setupTutor(){
   const question=input.value.trim();
   if(!question)return;
   const run=active=new AbortController();
-  const online=mode.value==='wiki',web=mode.value==='web',chat=mode.value==='chat';
-  history.disabled=true;mode.disabled=true;
+  const online=mode.value==='wiki',chat=mode.value==='auto';
+  history.disabled=true;mode.disabled=allow.disabled=true;
   input.disabled=true;input.value='';send.textContent='Stop';
   add('p',question,'question');
-  const status=add('p',chat?'Thinking…':web?'Searching the web…':online?'Searching Wikipedia…':'Checking lab notes…');
+  const status=add('p',chat?'Thinking…':online?'Searching Wikipedia…':'Checking lab notes…');
   log.scrollTop=log.scrollHeight;
   run.signal.addEventListener('abort',()=>status.remove());
   function finish(){
-   active=null;history.disabled=false;mode.disabled=false;input.disabled=false;send.textContent='Ask AI';
+   active=null;history.disabled=false;mode.disabled=allow.disabled=false;input.disabled=false;send.textContent='Ask AI';
    log.scrollTop=log.scrollHeight;input.focus();
   }
   async function showTurn(turn,session){
@@ -1180,22 +1176,28 @@ function setupTutor(){
     if(active!==run)return;
     pending=null;
   }
-  if(web||chat){
-   const errors={chatSetup:'Chat is waiting for the site owner to connect Groq. Choose Web AI for search.',chatUnavailable:'Chat could not generate a reply. Please try again.',chatLimit:'Groq is busy or at its free limit. Try later.',shared:'The shared daily chat allowance is used up. Web AI has a separate allowance.',signin:'Sign in for Chat and Web AI or choose Wikipedia or Lab notes above.',setup:'Web AI is awaiting its API key. Try Wikipedia or Lab notes.',daily:'Daily search limit reached. Try again after midnight UTC.',monthly:'This month’s shared search allowance is used up.',limit:'The search provider is at its limit. Please try later.',empty:'No usable sources found. Try a different question.',unavailable:'Web AI is unavailable. Try Wikipedia or Lab notes.'};
+  if(chat){
+   const errors={
+    chatSetup:'Chat is unavailable. Try Wikipedia or Lab notes.',chatUnavailable:'I couldn’t generate a reply. Please try again.',
+    chatLimit:'The chat provider is busy. Try again later.',shared:'The shared daily chat limit has been reached.',
+    signin:'Sign in to use the AI tutor or choose Wikipedia or Lab notes.',setup:'Web search is unavailable right now.',
+    chatDaily:'You’ve reached today’s chat limit. Try again after midnight UTC.',
+    daily:'Daily search limit reached. Try again after midnight UTC.',monthly:'This month’s shared search allowance is used up.',
+    private:'Try a shorter public search question without personal details.',limit:'The search provider is at its limit. Please try later.',
+    empty:'No usable sources found. Try a different question.',unavailable:'The tutor couldn’t complete the request. Please try again.'
+   };
    try{
     const session=await sessionNow();
     if(active!==run)return;
     if(!session)throw Error('signin');
     if(owner&&owner!==session.user.id){identity(session.user.id);return}
     owner=session.user.id;
-    const topic=question.replace(/^(?:hi+|hey+|hello+)(?:\s+(?:tutor|buddy|bro|bot))?[,!\s]+(?=\S)/i,'');
-    const payload=chat?{
-     mode:'chat',question,
+    const payload={mode:'auto',question,allowSearch:allow.checked,
      history:memory.slice(-4).map(t=>({question:t.question,answer:t.answer.slice(0,500)}))
-    }:{question:contextual(topic)};
+    };
     const response=await fetch(cloud.url+'/functions/v1/vlsi-tutor',{
      method:'POST',headers:{apikey:cloud.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},
-     body:JSON.stringify(payload),signal:AbortSignal.any([run.signal,AbortSignal.timeout(40000)])
+     body:JSON.stringify(payload),signal:AbortSignal.any([run.signal,AbortSignal.timeout(58000)])
     });
     const result=await response.json();
     if(active!==run)return;
@@ -1207,8 +1209,7 @@ function setupTutor(){
    }catch(error){
     if(active!==run)return;
     status.remove();
-    const fallback=chat?errors.chatUnavailable:errors.unavailable;
-    add('p',Object.hasOwn(errors,error.message)&&!(chat&&error.message==='unavailable')?errors[error.message]:fallback);
+    add('p',Object.hasOwn(errors,error.message)?errors[error.message]:errors.unavailable);
     if(error.message==='signin')add('a','Sign in to VLSI Lab').href='#account';
     input.value=question;
    }
