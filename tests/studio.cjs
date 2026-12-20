@@ -85,12 +85,28 @@ for(const key of ['uart','spi']){
  await click('#runTick');
  await go('projects');
  await page.waitForTimeout(650);
- assert.equal(await page.locator('.serialProjects a').count(),2);
+ assert.equal(await page.locator('.serialProjects a').count(),3);
 }
 console.log('PASS mobile zoom, error inspection, keyboard stepping, serial steps, fault injection, project links and playback cleanup');
+await click('.serialProjects a[href="#fsm"]');
+await click('#markerEnd');
+const count=page.locator('#markerCount'),tick=page.locator('#markerTick');
+assert.equal(await count.textContent(),'2 matches · Clock 4, 7');
+await click('#overlap');
+assert.equal(await count.textContent(),'1 match · Clock 4');
+await click('#markerExample');
+await click('#markerBits button:nth-child(4)');
+for(let i=0;i<4;i++)await click('#markerStep');
+assert.equal(await tick.textContent(),'Clock 4 / 8 · S2 · Hit 0');
+await click('#markerBack');
+assert.match(await tick.textContent(),/S3/);
+await click('#markerReset');
+assert.match(await tick.textContent(),/Clock 0/);
+assert.equal(await page.locator('a[download]').count(),2);
+console.log('PASS FSM editing, overlap, stepping, rewind and downloads');
 for(const width of [1366,390,320,768,1024]){
  await page.setViewportSize({width,height:930});
- for(const key of ['lab','learn','projects','progress','portfolio','timing','verilog','kmap','adder','tools','fifo','pwm','uart','spi']){
+ for(const key of ['lab','learn','projects','progress','portfolio','timing','verilog','kmap','adder','tools','fifo','pwm','uart','spi','fsm']){
  await page.goto('https://lab.invalid/#'+key);
  await page.locator('main[data-page="'+key+'"] .studioHero').waitFor();
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);

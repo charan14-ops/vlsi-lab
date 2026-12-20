@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tO+Qe9v1HWWrEc8iYWsctb2lJSDOAN8NC7Scd/VdHZc=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RXd4pvuzAHcYfWZX7fJo2s3jJkE6C0UO4y+VO2dLXm8=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>VLSI Lab · Digital logic simulator</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2235%22%20height%3D%2235%22%20viewBox%3D%220%200%2036%2036%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2234%22%20height%3D%2234%22%20rx%3D%2210%22%20fill%3D%22%2362ead0%22%2F%3E%3Cpath%20stroke%3D%22%23092520%22%20stroke-width%3D%223%22%20d%3D%22M5%2021h7V11h7v14h6V15h6%22%2F%3E%3C%2Fsvg%3E">
 <meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
@@ -492,6 +492,27 @@ button:active,.btn:active{transform:scale(.98)}
 .serialProjects a:hover{border-color:#80e6d5}
 .serialProjects span{display:block;color:#bfcee5;margin-top:7px}
 @media(max-width:620px){.serialProjects{grid-template-columns:1fr}.dataBits{gap:3px}.waveBox{padding:3px}.serial .tabs button{padding:8px}.serial .row{gap:5px}.serial select{padding:5px}}
+.markerBits,.stateRail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:16px 0}
+.markerBits{grid-template-columns:repeat(8,minmax(0,1fr))}
+.markerBits button{padding:8px 0;min-width:0;min-height:46px;font:600 1.1rem Consolas,monospace}
+.markerBits .seen{color:#88e8fd;background:#173145}
+.markerBits .found{background:#174339;color:#88ffce}
+.markerBits [aria-current=step]{outline:2px solid #ffcf81;outline-offset:1px}
+.stateRail div{border:1px solid #405371;border-radius:12px;background:#0c1728;padding:12px 0;text-align:center;color:#bbcae1;transition:background .18s}
+.stateRail strong{display:block;font:600 1.25rem Consolas,monospace;margin-top:6px}
+.stateRail .current{background:#184841;color:#89ffcc;border-color:#67e7c6}
+.marker .tabs{gap:6px}
+.marker .tabs button{min-height:44px}
+.marker .row{flex-wrap:wrap;gap:8px}
+.marker .row label{width:auto;margin:0;display:flex;align-items:center;gap:8px}
+.marker #overlap{width:19px;height:19px;margin:0}
+.marker #markerCount{font:600 1rem Consolas,monospace;color:#88eac9}
+.marker .markerStatus{padding:14px;background:#0c1728;border-radius:12px;margin:14px 0}
+.marker .markerStatus output{margin:0 0 6px}
+.marker table{width:100%;font-size:.9rem}
+.marker td,.marker th{padding:8px 4px}
+.marker tr.active{background:#203954;color:#96e9ff}
+@media(min-width:840px){.serialProjects{grid-template-columns:repeat(3,1fr)}}
 </style></head>
 <body><a class="skip" href="#app" id="skip">Skip to content</a>
 <header><div class="wrap"><a class="brand" href="#lab" aria-label="VLSI Lab home"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="currentColor"/><path stroke="#092520" stroke-width="3" d="M5 21h7V11h7v14h6V15h6"/></svg>VLSI Lab</a>
@@ -637,11 +658,12 @@ const illustrations=[
  '<path d="M6 26h104v34H6zM32 26v34m26-34v34m26-34v34M9 15h60l-7-7m7 7-7 7"/><path d="M10 30h18v26H10zm26 0h18v26H36z" fill="currentColor" opacity=".6"/>',
  '<path d="M5 62V20h18v42h20V20h18v42h20V20h18v42h12" stroke-width="3"/>',
  '<path d="M5 20h15v44h17V20h34v44h16V20h24" stroke-width="3"/><path d="M12 76h92" stroke-dasharray="5 5"/>',
- '<path d="M3 30h16V9h16v21h16V9h16v21h16V9h16v21h14M3 70h32V49h48v21h30" stroke-width="3"/>'
+ '<path d="M3 30h16V9h16v21h16V9h16v21h16V9h16v21h14M3 70h32V49h48v21h30" stroke-width="3"/>',
+ '<g stroke-width="2"><circle cx="20" cy="42" r="15"/><circle cx="95" cy="42" r="15"/><path d="M35 42h44l-9-8m9 8-9 8M95 27C95 1 20 1 20 27l-6-8m6 8 6-8"/></g>'
 ];
 function lab(){
  samples=[];
- const cards=[['learn','Digital logic','12 interactive lessons','Learn digital logic'],['timing','Timing lab','Explore clock edges','D flip-flop timing lab'],['verilog','Verilog playground','Test an expression','Open Verilog playground'],['kmap','Karnaugh map','Simplify Boolean logic','Karnaugh map'],['adder','8-bit adder','Compare carry and overflow','8-bit adder'],['tools','Electronics tools','Calculate voltage and timing','Electronics tools'],['fifo','FIFO buffer','Queue sensor samples','FIFO buffer'],['pwm','PWM waveform','Tune an LED driver','PWM waveform'],['uart','UART telemetry','Frame a sensor byte','UART telemetry'],['spi','SPI display','Drive a serial bus','SPI display']];
+ const cards=[['learn','Digital logic','12 interactive lessons','Learn digital logic'],['timing','Timing lab','Explore clock edges','D flip-flop timing lab'],['verilog','Verilog playground','Test an expression','Open Verilog playground'],['kmap','Karnaugh map','Simplify Boolean logic','Karnaugh map'],['adder','8-bit adder','Compare carry and overflow','8-bit adder'],['tools','Electronics tools','Calculate voltage and timing','Electronics tools'],['fifo','FIFO buffer','Queue sensor samples','FIFO buffer'],['pwm','PWM waveform','Tune an LED driver','PWM waveform'],['uart','UART telemetry','Frame a sensor byte','UART telemetry'],['spi','SPI display','Drive a serial bus','SPI display'],['fsm','Sequence detector','Spot overlapping markers','Sequence detector']];
  app.innerHTML='<div class="row intro"><div>'+title('Logic gate simulator','Switch the inputs or select a truth-table row to see the circuit respond.')+'</div><button id="practice" class="primary">'+glyph('M8 3h8v6a4 4 0 0 1-8 0ZM8 5H3q0 7 6 7m7-7h5q0 7-6 7m-3 2v5m-5 2h10')+'Practice mode</button></div>'+
  '<div id="challenge" hidden></div><section class="panel simulator" aria-label="Interactive circuit"><div class="bar"><div class="gateList">'+Object.keys(gates).map(g=>'<button data-g="'+g+'">'+symbol(g)+g+'</button>').join('')+'</div><button class="reset" id="reset">'+glyph('M3 4v6h6M3 10a9 9 0 1 1 1 7',17)+'Reset</button></div>'+
  '<div class="lab"><div class="board"><div class="row"><span class="live">Live circuit</span><div class="labActions"><button id="scopeToggle" aria-expanded="false" aria-controls="scope">'+glyph('M2 13h5V5h6v13h5v-5h4',17)+'Signals</button><button class="quiet" id="auto">'+glyph('M6 4 20 12 6 20Z',16)+'Auto cycle</button></div></div><div class="diagram" id="diagram"></div><div class="row readout"><span id="eq" class="eq mono" aria-live="polite"></span><a href="#verilog" id="edit">'+glyph('m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',18)+'View Verilog</a></div></div>'+
@@ -1035,8 +1057,74 @@ function serialFrames(spi,byte,fault=-1){
  }
  return frames;
 }
+// Each state stores the length of the longest useful prefix of 1011.
+function detectorStep(state,bit,overlap){
+ const match=state===3&&bit===1;
+ const next=[[0,1],[2,1],[0,3],[2,overlap?1:0]];
+ return {state:next[state][bit],match};
+}
+const detectorRTL={
+ source:`// Serial marker detector. Sample one bit per rising edge.
+// Reset is synchronous. Match stays high for one cycle after detection.
+module marker1011 #(parameter OVERLAP=1)
+  (input clk, rst, din, output reg hit);
+  localparam EMPTY=2'd0, ONE=2'd1, TEN=2'd2, ONE_ZERO_ONE=2'd3;
+  reg [1:0] state;
+  always @(posedge clk) begin
+    if (rst) begin
+      state <= EMPTY;
+      hit <= 0;
+    end else begin
+      hit <= (state == ONE_ZERO_ONE) && din;
+      case (state)
+        EMPTY:        state <= din ? ONE : EMPTY;
+        ONE:          state <= din ? ONE : TEN;
+        TEN:          state <= din ? ONE_ZERO_ONE : EMPTY;
+        // After 1010 keep the suffix 10. After a hit optionally keep 1.
+        ONE_ZERO_ONE: state <= din ? (OVERLAP ? ONE : EMPTY) : TEN;
+        default:      state <= EMPTY;
+      endcase
+    end
+  end
+endmodule
+`,
+ bench:`\`timescale 1ns/1ps
+module tb;
+  reg clk=0, rst=1, din=0;
+  wire reuse_hit, fresh_hit;
+  marker1011 #(.OVERLAP(1)) reuse_dut(clk,rst,din,reuse_hit);
+  marker1011 #(.OVERLAP(0)) fresh_dut(clk,rst,din,fresh_hit);
+  always #5 clk=~clk;
+  integer word, i, available;
+  reg [3:0] recent;
+  reg want, fresh;
+  initial begin
+    for (word=0; word<256; word=word+1) begin
+      rst=1; recent=0; available=0;
+      @(posedge clk); #1;
+      if ({reuse_hit,fresh_hit} !== 2'b00) $fatal(1,"Reset failed");
+      rst=0;
+      for (i=7; i>=0; i=i-1) begin
+        din=word[i];
+        // Independent sliding-window check, without the DUT state table.
+        recent={recent[2:0],din};
+        available=available+1;
+        want=(recent==4'b1011);
+        fresh=want && available>=4;
+        if (fresh) available=0;
+        @(posedge clk); #1;
+        if ({reuse_hit,fresh_hit} !== {want,fresh})
+          $fatal(1,"Mismatch word %d bit %d",word,i);
+      end
+    end
+    $display("PASS marker1011 256 streams, both overlap modes");
+    $finish;
+  end
+endmodule
+`
+};
 function library(){
- app.innerHTML=title('Project library','Open a walkthrough to trace the gates. Download the module and testbench to check every input in Icarus Verilog.')+'<h2 class="section">Clocked RTL projects</h2><div class="serialProjects">'+serialRTL.map(({name},i)=>'<a href="#'+(i?'spi':'uart')+'">'+name+' →<span>Step through '+(i?'clock edges':'a sensor frame')+' · Download RTL and tests</span></a>').join('')+'</div><h2>Combinational projects</h2><p id="storageNotice" role="status" class="error"></p><div class="grid">'+projects.map(project=>{
+ app.innerHTML=title('Project library','Open a walkthrough to trace the gates. Download the module and testbench to check every input in Icarus Verilog.')+'<h2 class="section">Clocked RTL projects</h2><div class="serialProjects">'+serialRTL.map(({name},i)=>'<a href="#'+(i?'spi':'uart')+'">'+name+' →<span>Step through '+(i?'clock edges':'a sensor frame')+' · Download RTL and tests</span></a>').join('')+'<a href="#fsm">Sequence detector →<span>Find overlapping markers · Download RTL and tests</span></a></div><h2>Combinational projects</h2><p id="storageNotice" role="status" class="error"></p><div class="grid">'+projects.map(project=>{
   const [name,id,desc]=project;
   const {source,bench,rows,headers}=artifacts(project);
   const head=headers.map(h=>'<th scope="col">'+h+'</th>').join('');
@@ -1819,7 +1907,7 @@ function setupTutor(){
 }
 function setupSearch(){
  const modal=$('finder'),input=$('query'),results=$('matches');
- const entries=[['UART serial telemetry · 8N1','uart','Project'],['SPI display writer · mode 0','spi','Project'],['FIFO buffer · queue','fifo','Simulator'],['PWM waveform · duty cycle','pwm','Simulator'],['Logic gate simulator','lab','Simulator'],['D flip-flop timing lab','timing','Simulator'],['Verilog playground','verilog','Tool'],['Karnaugh map · K-map','kmap','Tool'],['8-bit adder · binary overflow','adder','Tool'],['My progress','progress','Dashboard'],['Project portfolio','portfolio','Dashboard'],
+ const entries=[['Sequence detector · FSM · 1011','fsm','Project'],['UART serial telemetry · 8N1','uart','Project'],['SPI display writer · mode 0','spi','Project'],['FIFO buffer · queue','fifo','Simulator'],['PWM waveform · duty cycle','pwm','Simulator'],['Logic gate simulator','lab','Simulator'],['D flip-flop timing lab','timing','Simulator'],['Verilog playground','verilog','Tool'],['Karnaugh map · K-map','kmap','Tool'],['8-bit adder · binary overflow','adder','Tool'],['My progress','progress','Dashboard'],['Project portfolio','portfolio','Dashboard'],
  ...(cloud?[['Account and sync','account','Sign in']]:[]),
  ...Object.keys(gates).map(name=>[name+' gate','lab/'+name,'Circuit']),
  ...lessons.map(([name],i)=>[name,'learn/'+i,'Lesson']),
@@ -1864,6 +1952,7 @@ const studioPages={
  portfolio:['Design journal','jaipur','M3 3h18v18H3ZM7 8h10M7 12h8M7 16h5'],
  timing:['Sequential logic','fuji','M12 2a10 10 0 1 1-.01 0M12 6v6l5 3'],
  kmap:['Boolean algebra','jaipur','M2 3h20v18H2ZM2 12h20M8 3v18M16 3v18'],
+ fsm:['Finite-state machines','jaipur','M2 12h20M6 8v8m6-8v8m6-8v8'],
  uart:['Serial telemetry','aurora','M2 6h5v12h6V6h9'],
  spi:['Peripheral buses','fuji','M2 17V7h5v10h5V7h5v10h5'],
  fifo:['Data flow','fuji','M3 5h18v14H3ZM9 5v14m6-14v14'],
@@ -2187,6 +2276,69 @@ function serialLab(spi){
  };
  restart();
 }
+function markerLab(){
+ app.innerHTML=title('Sequence detector','Find the 1011 marker in a serial stream. Follow the state register one clock edge at a time.')+
+ '<div class="pairLabs"><article class="panel bench marker"><div class="row"><b class="live">1011 detector</b><label><input type="checkbox" id="overlap" checked>Allow overlap</label></div>'+
+ '<p>Tap any bit to edit the stream. The detector reads left to right.</p><div class="markerBits" id="markerBits"></div>'+
+ '<div class="tabs"><button id="markerBack">Back</button><button class="primary" id="markerStep">Step</button><button id="markerEnd">Finish</button><button id="markerReset">Rewind</button></div>'+
+ '<div class="stateRail" id="rail">'+['–','1','10','101'].map((v,i)=>'<div>S'+i+'<strong>'+v+'</strong></div>').join('')+'</div>'+
+ '<div class="markerStatus" role="status"><output id="markerTick"></output><span id="markerCount"></span><p id="markerWhy"></p></div>'+
+ '<h3>Next state</h3><table><thead><tr><th>State</th><th>Input 0</th><th>Input 1</th></tr></thead><tbody id="markerTable"></tbody></table></article>'+
+ '<div class="panel bench guide"><h2>Try overlapping matches</h2><ol>'+
+ '<li>Step through 1, 0, 1. State S3 remembers the prefix 101. Predict the result if the next bit is 1.</li>'+
+ '<li>Step again. The detector pulses high at clock 4 and keeps the last 1 as the start of a new marker.</li>'+
+ '<li>Choose Finish. The second marker ends at clock 7. Turn off overlap to replay the same clocks with a fresh start after each match.</li>'+
+ '<li>Restore the example, then flip bit 4 to zero. Step four times. The suffix 10 of 1010 still starts a possible match, so the detector returns to S2.</li></ol>'+
+ '<button id="markerExample">Restore example</button></div></div>'+
+ '<section class="panel bench"><h2>Build a serial marker detector</h2><p>A receiver can use a known bit pattern to locate a frame boundary. This short marker is a teaching example. It can also appear inside arbitrary payloads.</p>'+
+ '<ol><li>Encode the four remembered prefixes in a two-bit register. S0 means no prefix.</li><li>At each rising edge, choose the next state using the table. Register a one-cycle hit when S3 receives 1.</li><li>Save both files together. Run the commands below with Icarus Verilog. The bench checks each clock against a sliding window in both modes.</li></ol>'+
+ '<div class="tabs">'+download('marker1011.v',detectorRTL.source,'Module .v')+download('marker1011_tb.sv',detectorRTL.bench,'Testbench .sv')+'</div>'+
+ '<pre>iverilog -g2012 -s tb -o marker.vvp marker1011.v marker1011_tb.sv\nvvp marker.vvp</pre><p>Expected output is <code>PASS marker1011 256 streams, both overlap modes</code>.</p><details><summary>Inspect Verilog</summary><pre id="markerCode"></pre></details></section>';
+ $('markerCode').textContent=detectorRTL.source;
+ const example='10110110';
+ let bits=Array.from(example,Number),clock=0;
+ const overlap=$('overlap'),buttons=bits.map((_,i)=>{
+  const button=document.createElement('button');
+  button.onclick=()=>{bits[i]^=1;render()};
+  $('markerBits').append(button);return button;
+ });
+ function render(){
+  // Replay the selected prefix so edits and reverse steps never leave stale hits.
+  const mode=overlap.checked,hits=[];
+  let state=0,previous=0;
+  for(let i=0;i<clock;i++){
+   previous=state;
+   const next=detectorStep(state,bits[i],mode);
+   state=next.state;
+   if(next.match)hits.push(i+1);
+  }
+  buttons.forEach((button,i)=>{
+   button.textContent=bits[i];
+   button.setAttribute('aria-label','Bit '+(i+1)+', value '+bits[i]+'. Toggle bit');
+   button.className=hits.includes(i+1)?'found':i<clock?'seen':'';
+   if(clock===i+1)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');
+  });
+  $('markerBack').disabled=$('markerReset').disabled=!clock;
+  $('markerStep').disabled=$('markerEnd').disabled=clock===bits.length;
+  Array.from($('rail').children).forEach((node,i)=>node.classList.toggle('current',state===i));
+  const hit=hits.includes(clock);
+  $('markerTick').textContent='Clock '+clock+' / 8 · S'+state+' · Hit '+Number(hit);
+  $('markerCount').textContent=hits.length+(hits.length===1?' match':' matches')+(hits.length?' · Clock '+hits.join(', '):'');
+  $('markerWhy').textContent=!clock?'Start in S0 with no bits stored.':hit?
+   (mode?'Found 1011. Keep its last 1 for the next marker.':'Found 1011. Start fresh on the next bit.'):
+   'S'+previous+' read '+bits[clock-1]+'. '+(state?'The longest matching suffix is '+'101'.slice(0,state)+'.':'No suffix starts a new marker.');
+  $('markerTable').innerHTML=[0,1,2,3].map(i=>'<tr class="'+(i===state?'active':'')+'"><th scope="row">S'+i+'</th>'+[0,1].map(bit=>{
+   const next=detectorStep(i,bit,mode);
+   return '<td>S'+next.state+(next.match?' + hit':'')+'</td>';
+  }).join('')+'</tr>').join('');
+ }
+ $('markerStep').onclick=()=>{clock++;render()};
+ $('markerBack').onclick=()=>{clock--;render()};
+ $('markerEnd').onclick=()=>{clock=8;render()};
+ $('markerReset').onclick=()=>{clock=0;render()};
+ $('markerExample').onclick=()=>{clock=0;bits=Array.from(example,Number);overlap.checked=true;render()};
+ overlap.onchange=render;render();
+}
 function route(){
  stopSerial();stopSerial=()=>{};
  leaveAccount();leaveAccount=()=>{};app.classList.remove('accountPage','focused');
@@ -2194,7 +2346,7 @@ function route(){
  stopCycle();
  const [key,target]=(location.hash.slice(1)||'lab').split('/');
  if(key==='lab'&&Object.hasOwn(gates,target))gate=target;
- const pages={lab,uart:()=>serialLab(false),spi:()=>serialLab(true),fifo,pwm,learn,verilog:playground,tools,projects:library,progress,portfolio,timing,kmap,adder:byteLab};
+ const pages={lab,fsm:markerLab,uart:()=>serialLab(false),spi:()=>serialLab(true),fifo,pwm,learn,verilog:playground,tools,projects:library,progress,portfolio,timing,kmap,adder:byteLab};
  if(cloud)pages.account=account;
  const pageKey=Object.hasOwn(pages,key)?key:'lab';
  pages[pageKey]();

@@ -14,6 +14,15 @@ Filter lessons by completion and projects by saved status. On the calculators pa
 
 ## Clocked RTL projects
 
+In the [1011 sequence detector](https://charan14-ops.github.io/vlsi-lab/#fsm), finish the default stream to find markers ending at clocks 4 and 7. Disable overlap to keep only the first. Change any bit to recompute the trace up to the current clock. The table highlights the current state and shows both possible next states. The Verilog module uses a synchronous active-high reset and a registered match pulse. Set the OVERLAP parameter to zero for non-overlapping detection.
+
+Save both files from the lab and run the self-checking test with Icarus Verilog.
+
+```sh
+iverilog -g2012 -s tb -o marker.vvp marker1011.v marker1011_tb.sv
+vvp marker.vvp
+```
+
 Start with the [UART transmitter](https://charan14-ops.github.io/vlsi-lab/#uart) and compare it with the [SPI display byte writer](https://charan14-ops.github.io/vlsi-lab/#spi). Try 0x96 and flip D3. Both receivers should reconstruct 0x9E. Select **Finish**, then **Inspect D3 error** to pause at the exact sample. The UART sample falls at tick 5 and the SPI sample at tick 10. Compare the sender and wire levels, then use the slider or arrow keys to explore adjacent ticks.
 
 On screens up to 620 pixels wide, **Zoom trace** starts enabled. The five-tick window follows playback. Toggle it to see the entire frame.
@@ -68,7 +77,7 @@ The browser playground evaluates one assignment to y using bits a and b, constan
 
 Open index.html directly or run `python -m http.server 8000 --bind 127.0.0.1` and visit http://127.0.0.1:8000/. No build step is required.
 
-Run `node test.mjs` to check the gates, timing transitions, parser, calculators, circuit models and data validation. The [verification workflow](.github/workflows/verify.yml) runs these checks and simulates all eleven downloadable modules with Icarus. Its production job tests the public Pages URL at four viewport widths. Pages publishes independently, so check the deployment revision before interpreting production results.
+Run `node test.mjs` to check the gates, timing transitions, parser, calculators, circuit models and data validation. The [verification workflow](.github/workflows/verify.yml) runs these checks and simulates all twelve downloadable modules with Icarus. Its production job tests the public Pages URL at four viewport widths. Pages publishes independently, so check the deployment revision before interpreting production results.
 
 ## Supabase rollout
 

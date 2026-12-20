@@ -120,3 +120,18 @@ for(const spi of [false,true])for(let value=0;value<256;value++){
  }
 }
 console.log('PASS: 4608 UART and SPI frames including every single data-bit fault');`,{console});
+
+runInNewContext(dashboard+`
+for(const overlap of [true,false])for(let input=0;input<256;input++){
+ const bits=input.toString(2).padStart(8,'0');
+ let state=0,start=0;
+ for(let i=1;i<=8;i++){
+  const step=detectorStep(state,Number(bits[i-1]),overlap);
+  const hit=bits.slice(start,i).endsWith('1011');
+  if(hit&&!overlap)start=i;
+  const expected=[3,2,1,0].find(n=>bits.slice(start,i).endsWith('101'.slice(0,n)));
+  if(step.match!==hit||step.state!==expected)throw Error('Marker '+bits+' at '+i);
+  state=step.state;
+ }
+}
+console.log('PASS: 4096 sequence detector transitions in both overlap modes');`,{console});
