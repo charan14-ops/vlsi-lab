@@ -155,3 +155,15 @@ for(let mask=0;mask<8;mask++)for(const input of [null,255])for(const ready of [f
  if(p.taken!==incoming||p.sent!==out||p.after.some((x,i)=>x!==expected[i]))throw Error('Pipeline mismatch');
 }
 console.log('PASS: 128 round-robin decisions and 32 elastic pipeline cases');`,{console});
+
+runInNewContext(dashboard+`
+for(let x=0;x<256;x++)for(let y=0;y<256;y++){
+ const m=x-128,n=y-128;
+ const multiply=arithmeticTrace(false,m,n);
+ if(multiply.length!==9||multiply[8].a*256+multiply[8].q!==m*n)throw Error('Booth '+m+' '+n);
+ const divide=arithmeticTrace(true,x,y);
+ if(!y){if(divide.length)throw Error('Zero divisor');continue}
+ if(divide.length!==9||divide[8].q!==Math.floor(x/y)||divide[8].a!==x%y)throw Error('Divide '+x+' '+y);
+ for(let i=1;i<=8;i++)if(divide[i].a!==(x>>(8-i))%y)throw Error('Partial remainder');
+}
+console.log('PASS: 65536 Booth products and 65536 division cases including zero divisors');`,{console});

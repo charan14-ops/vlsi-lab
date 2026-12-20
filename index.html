@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+98Y+auQpZ5rRpW7XxxmFIW11ER/kuiphBleysLaB8w=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4sWWZHXMTVTZ6vG7KVee6UVV65JJqBEOS/UPHLalH6U=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>VLSI Lab · Digital logic simulator</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2235%22%20height%3D%2235%22%20viewBox%3D%220%200%2036%2036%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2234%22%20height%3D%2234%22%20rx%3D%2210%22%20fill%3D%22%2362ead0%22%2F%3E%3Cpath%20stroke%3D%22%23092520%22%20stroke-width%3D%223%22%20d%3D%22M5%2021h7V11h7v14h6V15h6%22%2F%3E%3C%2Fsvg%3E">
 <meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
@@ -533,6 +533,20 @@ button:active,.btn:active{transform:scale(.98)}
 #flowLog li{border-top:1px solid #35435c;padding:10px 0}
 #flowLog b{display:inline-block;min-width:2em;color:var(--tone)}
 @media(max-width:620px){.ports{grid-template-columns:repeat(2,minmax(0,1fr))}.flow .tabs button{padding:8px}.flowGrid{gap:5px}}
+.mathInputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mathInputs label{margin-top:0}
+.mathLab .tabs{gap:6px;flex-wrap:wrap}
+.mathLab .tabs button{min-height:44px;padding:9px 12px}
+.mathLab .regLabel{margin:16px 0 7px;color:#bed2e7}
+.regBits{display:flex;gap:4px}
+.regBits span{flex:1;text-align:center;padding:11px 0;border-radius:7px;font:600 1.1rem Consolas,monospace;background:#0b1525;border:1px solid #34455d;color:#a5b9cf}
+.regBits .bit1{background:#174b48;border-color:#5ee9c8;color:#92ffde}
+.mathLab .flowRead{margin-top:18px}
+.mathLab table{width:100%;margin-top:18px}
+.mathLab caption{text-align:left;font-weight:bold;margin-bottom:9px}
+.mathLab tbody tr:last-child{background:#1b3b48;color:#9dfbe2}
+.mathLab td,.mathLab th{padding:7px 3px}
+@media(max-width:620px){.mathLab .tabs button{padding:8px 6px;font-size:.84rem}.regBits{gap:2px}}
 </style></head>
 <body><a class="skip" href="#app" id="skip">Skip to content</a>
 <header><div class="wrap"><a class="brand" href="#lab" aria-label="VLSI Lab home"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="currentColor"/><path stroke="#092520" stroke-width="3" d="M5 21h7V11h7v14h6V15h6"/></svg>VLSI Lab</a>
@@ -681,11 +695,13 @@ const illustrations=[
  '<path d="M3 30h16V9h16v21h16V9h16v21h16V9h16v21h14M3 70h32V49h48v21h30" stroke-width="3"/>',
  '<g stroke-width="2"><circle cx="20" cy="42" r="15"/><circle cx="95" cy="42" r="15"/><path d="M35 42h44l-9-8m9 8-9 8M95 27C95 1 20 1 20 27l-6-8m6 8 6-8"/></g>',
  '<path d="M9 14h31v56H9m0-37h31M9 51h31m0-9h66l-14-14m14 14L92 56" stroke-width="3"/>',
- '<path d="M4 20h24v44H4zm42 0h24v44H46zm42 0h24v44H88zM28 42h18m24 0h18" stroke-width="3"/>'
+ '<path d="M4 20h24v44H4zm42 0h24v44H46zm42 0h24v44H88zM28 42h18m24 0h18" stroke-width="3"/>',
+ '<path d="M25 10l66 64M91 10 25 74M10 42h96" stroke-width="3"/>',
+ '<path d="M10 42h96" stroke-width="4"/><circle cx="58" cy="17" r="8"/><circle cx="58" cy="67" r="8"/>'
 ];
 function lab(){
  samples=[];
- const cards=[['learn','Digital logic','12 interactive lessons','Learn digital logic'],['timing','Timing lab','Explore clock edges','D flip-flop timing lab'],['verilog','Verilog playground','Test an expression','Open Verilog playground'],['kmap','Karnaugh map','Simplify Boolean logic','Karnaugh map'],['adder','8-bit adder','Compare carry and overflow','8-bit adder'],['tools','Electronics tools','Calculate voltage and timing','Electronics tools'],['fifo','FIFO buffer','Queue sensor samples','FIFO buffer'],['pwm','PWM waveform','Tune an LED driver','PWM waveform'],['uart','UART telemetry','Frame a sensor byte','UART telemetry'],['spi','SPI display','Drive a serial bus','SPI display'],['fsm','Sequence detector','Spot overlapping markers','Sequence detector'],['arbiter','Round-robin arbiter','Share a bus fairly','Round-robin arbiter'],['pipeline','Elastic pipeline','Trace backpressure','Elastic pipeline']];
+ const cards=[['learn','Digital logic','12 interactive lessons','Learn digital logic'],['timing','Timing lab','Explore clock edges','D flip-flop timing lab'],['verilog','Verilog playground','Test an expression','Open Verilog playground'],['kmap','Karnaugh map','Simplify Boolean logic','Karnaugh map'],['adder','8-bit adder','Compare carry and overflow','8-bit adder'],['tools','Electronics tools','Calculate voltage and timing','Electronics tools'],['fifo','FIFO buffer','Queue sensor samples','FIFO buffer'],['pwm','PWM waveform','Tune an LED driver','PWM waveform'],['uart','UART telemetry','Frame a sensor byte','UART telemetry'],['spi','SPI display','Drive a serial bus','SPI display'],['fsm','Sequence detector','Spot overlapping markers','Sequence detector'],['arbiter','Round-robin arbiter','Share a bus fairly','Round-robin arbiter'],['pipeline','Elastic pipeline','Trace backpressure','Elastic pipeline'],['booth','Booth multiplier','Multiply signed bytes','Booth multiplier'],['divider','Restoring divider','Divide unsigned bytes','Restoring divider']];
  app.innerHTML='<div class="row intro"><div>'+title('Logic gate simulator','Switch the inputs or select a truth-table row to see the circuit respond.')+'</div><button id="practice" class="primary">'+glyph('M8 3h8v6a4 4 0 0 1-8 0ZM8 5H3q0 7 6 7m7-7h5q0 7-6 7m-3 2v5m-5 2h10')+'Practice mode</button></div>'+
  '<div id="challenge" hidden></div><section class="panel simulator" aria-label="Interactive circuit"><div class="bar"><div class="gateList">'+Object.keys(gates).map(g=>'<button data-g="'+g+'">'+symbol(g)+g+'</button>').join('')+'</div><button class="reset" id="reset">'+glyph('M3 4v6h6M3 10a9 9 0 1 1 1 7',17)+'Reset</button></div>'+
  '<div class="lab"><div class="board"><div class="row"><span class="live">Live circuit</span><div class="labActions"><button id="scopeToggle" aria-expanded="false" aria-controls="scope">'+glyph('M2 13h5V5h6v13h5v-5h4',17)+'Signals</button><button class="quiet" id="auto">'+glyph('M6 4 20 12 6 20Z',16)+'Auto cycle</button></div></div><div class="diagram" id="diagram"></div><div class="row readout"><span id="eq" class="eq mono" aria-live="polite"></span><a href="#verilog" id="edit">'+glyph('m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',18)+'View Verilog</a></div></div>'+
@@ -1297,8 +1313,144 @@ module tb;
 endmodule
 `
 };
+// One load followed by eight iterations. Keep a ninth accumulator bit
+// so the negation of the smallest signed byte is representable.
+function arithmeticTrace(div,x,y){
+ let a=0,q=(div?x:y)&255,prev=0;
+ const rows=[{a,q,prev}];
+ if(div&&!y)return [];
+ for(let i=0;i<8;i++){
+  if(div){
+   const shifted=a*2+(q>>7),trial=shifted-y;
+   a=trial<0?shifted:trial;
+   q=((q<<1)&255)+Number(trial>=0);
+   rows.push({a,q,shifted,trial});
+  }else{
+   const pair=(q&1)*2+prev;
+   const adjusted=a+(pair===1?x:pair===2?-x:0);
+   prev=q&1;
+   q=(q>>1)|((adjusted&1)<<7);
+   a=adjusted>>1;
+   rows.push({a,q,prev,pair,adjusted});
+  }
+ }
+ return rows;
+}
+const arithmeticRTL=[
+ {id:'booth8',source:`// Signed radix-2 Booth multiplier. Pulse start while idle.
+// A ninth bit allows subtraction of -128 without overflow.
+module booth8(input clk, rst, start, input signed [7:0] x, y,
+              output reg signed [15:0] product, output reg busy, done);
+  reg signed [8:0] acc, m;
+  reg [7:0] q;
+  reg prev;
+  reg [2:0] count;
+  reg signed [8:0] adjusted;
+  always @* begin
+    case ({q[0],prev})
+      2'b01: adjusted=acc+m;
+      2'b10: adjusted=acc-m;
+      default: adjusted=acc;
+    endcase
+  end
+  always @(posedge clk) begin
+    done <= 0;
+    if (rst) begin
+      busy <= 0; product <= 0;
+    end else if (!busy && start) begin
+      m <= {x[7],x}; acc <= 0; q <= y; prev <= 0;
+      count <= 0; busy <= 1;
+    end else if (busy) begin
+      // Shift the combined accumulator, multiplier and previous bit.
+      acc <= adjusted >>> 1;
+      q <= {adjusted[0],q[7:1]};
+      prev <= q[0];
+      count <= count + 1'b1;
+      if (count==7) begin
+        product <= {adjusted,q[7:1]};
+        done <= 1; busy <= 0;
+      end
+    end
+  end
+endmodule
+`},
+ {id:'divide8',source:`// Unsigned restoring divider. Pulse start while idle.
+// A zero divisor sets div_zero and done on load. Ignore both results.
+module divide8(input clk, rst, start, input [7:0] x, y,
+               output reg [7:0] quotient, remainder,
+               output reg busy, done, div_zero);
+  reg [7:0] rem, q, divisor;
+  reg [2:0] count;
+  wire [8:0] shifted={rem,q[7]};
+  wire fits=shifted >= {1'b0,divisor};
+  wire [8:0] next_rem=fits ? shifted-divisor : shifted;
+  wire [7:0] next_q={q[6:0],fits};
+  always @(posedge clk) begin
+    done <= 0;
+    if (rst) begin
+      busy <= 0; div_zero <= 0; quotient <= 0; remainder <= 0;
+    end else if (!busy && start) begin
+      div_zero <= (y==0);
+      if (y==0) begin
+        done <= 1; quotient <= 0; remainder <= 0;
+      end else begin
+        rem <= 0; q <= x; divisor <= y; count <= 0; busy <= 1;
+      end
+    end else if (busy) begin
+      rem <= next_rem[7:0]; q <= next_q; count <= count+1'b1;
+      if (count==7) begin
+        quotient <= next_q; remainder <= next_rem[7:0];
+        done <= 1; busy <= 0;
+      end
+    end
+  end
+endmodule
+`}
+];
+function arithmeticBench(div){
+ const id=div?'divide8':'booth8';
+ return `\`timescale 1ns/1ps
+module tb;
+  reg clk=0, rst=1, start=0;
+  reg [7:0] x, y;
+  wire busy, done;
+  ${div?'wire [7:0] quot, rem; wire div_zero;':'wire signed [15:0] product;'}
+  ${id} dut(clk,rst,start,x,y,${div?'quot,rem,busy,done,div_zero':'product,busy,done'});
+  always #5 clk=~clk;
+  integer i,j,k;
+  task step;
+    begin @(posedge clk); #1; end
+  endtask
+  initial begin
+    step(); rst=0;
+    if ({busy,done}!==2'b00) $fatal(1,"Reset");
+    for (i=${div?0:-128};i<${div?256:128};i=i+1)
+      for (j=${div?0:-128};j<${div?256:128};j=j+1) begin
+        x=i; y=j; start=1; step();
+        start=0; x=0; y=0;
+        ${div?`if (j==0) begin
+          if ({busy,done,div_zero}!==3'b011) $fatal(1,"Zero divisor");
+        end else`:''} begin
+          ${div?'if (div_zero!==0) $fatal(1,"Unexpected error");':''}
+          for (k=0;k<8;k=k+1) begin
+            if ({busy,done}!==2'b10) $fatal(1,"Latency");
+            step();
+          end
+          if ({busy,done}!==2'b01) $fatal(1,"Completion");
+          if (${div?'quot!==(i/j) || rem!==(i%j)':'$signed(product)!==(i*j)'})
+            $fatal(1,"Wrong result for %d and %d",i,j);
+        end
+        step();
+        if (done!==0) $fatal(1,"Done pulse");
+      end
+    $display("PASS ${id} 65536 operand pairs");
+    $finish;
+  end
+endmodule
+`;
+}
 function library(){
- app.innerHTML=title('Project library','Open a walkthrough to trace the gates. Download the module and testbench to check every input in Icarus Verilog.')+'<h2 class="section">Clocked RTL projects</h2><div class="serialProjects">'+serialRTL.map(({name},i)=>'<a href="#'+(i?'spi':'uart')+'">'+name+' →<span>Step through '+(i?'clock edges':'a sensor frame')+' · Download RTL and tests</span></a>').join('')+'<a href="#fsm">Sequence detector →<span>Find overlapping markers · Download RTL and tests</span></a><a href="#arbiter">Round-robin arbiter →<span>Share a bus between four devices</span></a><a href="#pipeline">Elastic pipeline →<span>Trace stalls and backpressure</span></a></div><h2>Combinational projects</h2><p id="storageNotice" role="status" class="error"></p><div class="grid">'+projects.map(project=>{
+ app.innerHTML=title('Project library','Open a walkthrough to trace the gates. Download the module and testbench to check every input in Icarus Verilog.')+'<h2 class="section">Clocked RTL projects</h2><div class="serialProjects">'+serialRTL.map(({name},i)=>'<a href="#'+(i?'spi':'uart')+'">'+name+' →<span>Step through '+(i?'clock edges':'a sensor frame')+' · Download RTL and tests</span></a>').join('')+'<a href="#fsm">Sequence detector →<span>Find overlapping markers · Download RTL and tests</span></a><a href="#arbiter">Round-robin arbiter →<span>Share a bus between four devices</span></a><a href="#pipeline">Elastic pipeline →<span>Trace stalls and backpressure</span></a><a href="#booth">Booth multiplier →<span>Scale a signed sensor reading</span></a><a href="#divider">Restoring divider →<span>Group samples into packets</span></a></div><h2>Combinational projects</h2><p id="storageNotice" role="status" class="error"></p><div class="grid">'+projects.map(project=>{
   const [name,id,desc]=project;
   const {source,bench,rows,headers}=artifacts(project);
   const head=headers.map(h=>'<th scope="col">'+h+'</th>').join('');
@@ -2081,7 +2233,7 @@ function setupTutor(){
 }
 function setupSearch(){
  const modal=$('finder'),input=$('query'),results=$('matches');
- const entries=[['Round-robin bus arbitration · fairness','arbiter','Project'],['Elastic pipeline · valid ready backpressure','pipeline','Project'],['Sequence detector · FSM · 1011','fsm','Project'],['UART serial telemetry · 8N1','uart','Project'],['SPI display writer · mode 0','spi','Project'],['FIFO buffer · queue','fifo','Simulator'],['PWM waveform · duty cycle','pwm','Simulator'],['Logic gate simulator','lab','Simulator'],['D flip-flop timing lab','timing','Simulator'],['Verilog playground','verilog','Tool'],['Karnaugh map · K-map','kmap','Tool'],['8-bit adder · binary overflow','adder','Tool'],['My progress','progress','Dashboard'],['Project portfolio','portfolio','Dashboard'],
+ const entries=[['Booth multiplier · signed arithmetic','booth','Project'],['Restoring divider · quotient and remainder','divider','Project'],['Round-robin bus arbitration · fairness','arbiter','Project'],['Elastic pipeline · valid ready backpressure','pipeline','Project'],['Sequence detector · FSM · 1011','fsm','Project'],['UART serial telemetry · 8N1','uart','Project'],['SPI display writer · mode 0','spi','Project'],['FIFO buffer · queue','fifo','Simulator'],['PWM waveform · duty cycle','pwm','Simulator'],['Logic gate simulator','lab','Simulator'],['D flip-flop timing lab','timing','Simulator'],['Verilog playground','verilog','Tool'],['Karnaugh map · K-map','kmap','Tool'],['8-bit adder · binary overflow','adder','Tool'],['My progress','progress','Dashboard'],['Project portfolio','portfolio','Dashboard'],
  ...(cloud?[['Account and sync','account','Sign in']]:[]),
  ...Object.keys(gates).map(name=>[name+' gate','lab/'+name,'Circuit']),
  ...lessons.map(([name],i)=>[name,'learn/'+i,'Lesson']),
@@ -2126,6 +2278,8 @@ const studioPages={
  portfolio:['Design journal','jaipur','M3 3h18v18H3ZM7 8h10M7 12h8M7 16h5'],
  timing:['Sequential logic','fuji','M12 2a10 10 0 1 1-.01 0M12 6v6l5 3'],
  kmap:['Boolean algebra','jaipur','M2 3h20v18H2ZM2 12h20M8 3v18M16 3v18'],
+ booth:['Signed arithmetic','fuji','M5 5l14 14M19 5 5 19'],
+ divider:['Integer arithmetic','aurora','M3 12h18M11 5h2v2h-2zm0 12h2v2h-2z'],
  arbiter:['Shared resources','fuji','M3 6h6v12H3m18-6H9m7-5 5 5-5 5'],
  pipeline:['Data flow','aurora','M2 6h5v12H2zm8 0h5v12h-5zm8 0h4v12h-4z'],
  fsm:['Finite-state machines','jaipur','M2 12h20M6 8v8m6-8v8m6-8v8'],
@@ -2592,6 +2746,70 @@ function flowLab(pipe){
  $('flowReset').onclick=reset;
  reset();
 }
+function arithmeticLab(div){
+ const {id,source}=arithmeticRTL[Number(div)];
+ const presets=div?[[173,12],[7,16],[255,0]]:[[-13,7],[-128,-128],[23,-5]];
+ const op=div?' ÷ ':' × ',range=div?'min="0" max="255"':'min="-128" max="127"';
+ const labels=div?['Samples','Packet size']:['Sample M','Gain Q'];
+ const steps=div?[
+  'Load 173 samples and a packet size of 12. The dividend starts in Q. The remainder A starts at zero.',
+  'Step once. Shift the next dividend bit into A. Try subtracting 12. If the result is negative, keep the shifted value and append 0 to Q.',
+  'At step 5 the shifted value reaches 21. Subtract 12, keep 9 and append 1 to Q.',
+  'Finish to find the number of full packets and leftover samples. Check that 12 × 14 + 5 = 173. Try a zero packet size to see the error path.'
+ ]:[
+  'Load a signed sensor sample of −13 and an integer gain of 7. The accumulator A and previous bit start at zero.',
+  'Read the low bit of Q followed by the previous bit. Pair 10 subtracts M, 01 adds M, and 00 or 11 leaves A unchanged.',
+  'Shift the combined registers right by one. Preserve the sign of A, move its low bit into Q and save the old low bit of Q.',
+  'Finish eight shifts. Read the low eight bits of A followed by Q as a signed product. Try −128 × −128 to see why A needs a ninth bit.'
+ ];
+ app.innerHTML=title(div?'Restoring divider':'Booth multiplier',div?'Group a stream of sensor samples into full packets using unsigned 8-bit division.':'Scale a sensor reading using two signed 8-bit operands and a 16-bit product.')+
+ '<div class="pairLabs"><article class="panel bench mathLab"><div class="mathInputs">'+labels.map((name,i)=>'<label>'+name+'<input id="arg'+i+'" type="number" step="1" required '+range+'></label>').join('')+'</div>'+
+ '<div class="tabs">'+presets.map(([x,y],i)=>'<button data-preset="'+i+'">'+x+op+y+'</button>').join('')+'</div>'+
+ '<div id="registers"></div><div class="flowRead" role="status"><strong id="mathResult"></strong><p id="mathWhy"></p></div>'+
+ '<div class="tabs"><button id="mathBack">Back</button><button class="primary" id="mathStep">Step</button><button id="mathEnd">Finish</button><button id="mathReset">Rewind</button></div>'+
+ '<div id="mathHistory"></div></article><div class="panel bench guide"><h2>'+(div?'Packetize a reading':'Scale a reading')+'</h2><ol>'+steps.map(s=>'<li>'+s+'</li>').join('')+'</ol><a href="#'+(div?'booth':'divider')+'">Try the '+(div?'multiplier':'divider')+' →</a></div></div>'+
+ '<section class="panel bench"><h2>Verify the hardware</h2><ol><li>Save the module and testbench together. The module uses a synchronous reset. Pulse start for one clock while idle.</li><li>After loading, wait eight rising edges for done.'+(div?' Division by zero raises div_zero and done immediately on load. Ignore the result in that case.':'')+'</li><li>Run these Icarus Verilog commands. The testbench compares every operand pair with built-in arithmetic and checks completion timing.</li></ol>'+
+ '<div class="tabs">'+download(id+'.v',source,'Module .v')+download(id+'_tb.sv',arithmeticBench(div),'Testbench .sv')+'</div>'+
+ '<pre>iverilog -g2012 -s tb -o '+id+'.vvp '+id+'.v '+id+'_tb.sv\nvvp '+id+'.vvp</pre><p>Expected output is <code>PASS '+id+' 65536 operand pairs</code>.</p><details><summary>Inspect Verilog</summary><pre id="mathCode"></pre></details></section>';
+ $('mathCode').textContent=source;
+ const fields=[$('arg0'),$('arg1')];
+ let rows=[],index=0,x,y;
+ function register(label,value,width){
+  const bits=(value&((1<<width)-1)).toString(2).padStart(width,'0');
+  return '<div class="regLabel">'+label+' · '+value+'</div><div class="regBits" role="img" aria-label="'+label+' binary '+bits.split('').join(' ')+'">'+Array.from(bits,b=>'<span class="bit'+b+'">'+b+'</span>').join('')+'</div>';
+ }
+ function draw(){
+  const r=rows[index],end=index===8;
+  $('mathBack').disabled=$('mathReset').disabled=!index;
+  $('mathStep').disabled=$('mathEnd').disabled=!r||end;
+  if(!r){
+   $('registers').replaceChildren();$('mathHistory').replaceChildren();
+   $('mathResult').textContent=Number.isNaN(x)||Number.isNaN(y)?'Check both operands':'Division by zero';
+   $('mathWhy').textContent=Number.isNaN(x)||Number.isNaN(y)?'Enter whole numbers from '+(div?'0 to 255.':'−128 to 127.'):'Packet size must be positive. The circuit flags an error instead of running eight steps.';
+   return;
+  }
+  $('registers').innerHTML=register(div?'A · remainder':'A · accumulator',r.a,9)+register('Q · raw byte',r.q,8);
+  const product=r.a*256+r.q;
+  $('mathResult').textContent=end?(div?r.q+' full packets · '+r.a+' left':x+op+y+' = '+product):'Step '+index+' / 8'+(div?' · Divisor '+y:' · Previous bit '+r.prev);
+  $('mathWhy').textContent=!index?(div?'Load Q with '+x+'. Bring its leftmost bit into A first.':'Load M = '+x+' and Q = '+y+'. Q is displayed as an unsigned bit pattern.'):
+   div?r.shifted+' − '+y+' = '+r.trial+'. '+(r.trial<0?'Restore '+r.shifted+' and append 0.':'Keep '+r.trial+' and append 1.')+(end?' Check '+y+' × '+r.q+' + '+r.a+' = '+x+'.':''):
+   'Pair '+['00','01','10','11'][r.pair]+' → '+['hold A','add M','subtract M','hold A'][r.pair]+'. A before shift = '+r.adjusted+'. After sign extension and shift, A = '+r.a+'.';
+  $('mathHistory').innerHTML='<table><caption>Register history</caption><thead><tr><th>Step</th><th>'+(div?'Trial':'Pair')+'</th><th>A</th><th>Q</th></tr></thead><tbody>'+rows.slice(0,index+1).map((row,i)=>'<tr><th scope="row">'+i+'</th><td>'+(!i?'Load':div?row.trial:row.pair.toString(2).padStart(2,'0'))+'</td><td>'+row.a+'</td><td>'+row.q+'</td></tr>').join('')+'</tbody></table>';
+ }
+ function loadOperands(){
+  [x,y]=fields.map(f=>f.validity.valid?f.valueAsNumber:NaN);
+  rows=Number.isNaN(x)||Number.isNaN(y)?[]:arithmeticTrace(div,x,y);
+  index=0;draw();
+ }
+ function preset(i){fields.forEach((f,j)=>f.value=presets[i][j]);loadOperands()}
+ fields.forEach(f=>f.oninput=loadOperands);
+ app.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>preset(+b.dataset.preset));
+ $('mathStep').onclick=()=>{index++;draw()};
+ $('mathBack').onclick=()=>{index--;draw()};
+ $('mathEnd').onclick=()=>{index=8;draw()};
+ $('mathReset').onclick=()=>{index=0;draw()};
+ preset(0);
+}
 function route(){
  stopSerial();stopSerial=()=>{};
  leaveAccount();leaveAccount=()=>{};app.classList.remove('accountPage','focused');
@@ -2599,7 +2817,7 @@ function route(){
  stopCycle();
  const [key,target]=(location.hash.slice(1)||'lab').split('/');
  if(key==='lab'&&Object.hasOwn(gates,target))gate=target;
- const pages={lab,arbiter:()=>flowLab(false),pipeline:()=>flowLab(true),fsm:markerLab,uart:()=>serialLab(false),spi:()=>serialLab(true),fifo,pwm,learn,verilog:playground,tools,projects:library,progress,portfolio,timing,kmap,adder:byteLab};
+ const pages={lab,booth:()=>arithmeticLab(false),divider:()=>arithmeticLab(true),arbiter:()=>flowLab(false),pipeline:()=>flowLab(true),fsm:markerLab,uart:()=>serialLab(false),spi:()=>serialLab(true),fifo,pwm,learn,verilog:playground,tools,projects:library,progress,portfolio,timing,kmap,adder:byteLab};
  if(cloud)pages.account=account;
  const pageKey=Object.hasOwn(pages,key)?key:'lab';
  pages[pageKey]();

@@ -14,6 +14,11 @@ Filter lessons by completion and projects by saved status. On the calculators pa
 
 ## Clocked RTL projects
 
+- [Booth multiplier](https://charan14-ops.github.io/vlsi-lab/#booth) scales a signed byte by a signed gain. Start with −13 × 7. Follow the low bit and previous bit to see when the circuit adds, subtracts or shifts. A nine-bit accumulator handles the −128 boundary. The 16-bit product is −91 for the default example.
+- [Restoring divider](https://charan14-ops.github.io/vlsi-lab/#divider) divides an unsigned sample count by the number of samples per packet. For 173 ÷ 12 the quotient is 14 with 5 remaining. The zero-divisor case signals an error on load.
+
+Both arithmetic modules take eight processing clocks after a valid load. Their self-checking testbenches try all 65,536 input pairs per module and check result timing. The project pages include Icarus commands, register histories and example inputs. Editing either input starts a new trace.
+
 - [Round-robin arbiter](https://charan14-ops.github.io/vlsi-lab/#arbiter) models four devices sharing a bus. A grant completes one transfer on the rising edge. Hold requests until served. Disable the bus and verify that priority does not move. The `rr_bus` bench checks 128 decisions across four starting positions, 16 request masks and both enable values.
 - [Elastic pipeline](https://charan14-ops.github.io/vlsi-lab/#pipeline) moves bytes through three registers. Fill it while the receiver is stalled. Once a valid byte has been blocked, the source must keep offering it. Release the stall and observe simultaneous output and input transfers. The `elastic3` bench checks all eight occupancy patterns with four combinations of source valid and receiver ready, then verifies output order.
 
@@ -82,7 +87,7 @@ The browser playground evaluates one assignment to y using bits a and b, constan
 
 Open index.html directly or run `python -m http.server 8000 --bind 127.0.0.1` and visit http://127.0.0.1:8000/. No build step is required.
 
-Run `node test.mjs` to check the gates, timing transitions, parser, calculators, circuit models and data validation. The [verification workflow](.github/workflows/verify.yml) runs these checks and simulates all fourteen downloadable modules with Icarus. Its production job tests the public Pages URL at four viewport widths. Pages publishes independently, so check the deployment revision before interpreting production results.
+Run `node test.mjs` to check the gates, timing transitions, parser, calculators, circuit models and data validation. The [verification workflow](.github/workflows/verify.yml) runs these checks and simulates all sixteen downloadable modules with Icarus. Its production job tests the public Pages URL at four viewport widths. Pages publishes independently, so check the deployment revision before interpreting production results.
 
 ## Supabase rollout
 

@@ -85,7 +85,7 @@ for(const key of ['uart','spi']){
  await click('#runTick');
  await go('projects');
  await page.waitForTimeout(650);
- assert.equal(await page.locator('.serialProjects a').count(),5);
+ assert.equal(await page.locator('.serialProjects a').count(),7);
 }
 console.log('PASS mobile zoom, error inspection, keyboard stepping, serial steps, fault injection, project links and playback cleanup');
 await click('.serialProjects a[href="#fsm"]');
@@ -132,9 +132,37 @@ assert.deepEqual(await values(),['–','–','3']);
 await click('#flowReset');
 assert.equal(await page.locator('a[download]').count(),2);
 console.log('PASS shared bus rotation and pause, pipeline stall, drain, undo and reset');
+await go('booth');
+const result=page.locator('#mathResult');
+await click('#mathStep');
+assert.match(await page.locator('#mathWhy').innerText(),/Pair 10.*subtract M/);
+await click('#mathEnd');
+assert.match(await result.innerText(),/= -91$/);
+await click('[data-preset="1"]');
+await click('#mathEnd');
+assert.match(await result.innerText(),/= 16384$/);
+await page.locator('#arg0').fill('128');
+assert.equal(await result.innerText(),'Check both operands');
+assert.equal(await page.locator('.regBits').count(),0);
+await go('divider');
+for(let i=0;i<5;i++)await click('#mathStep');
+assert.match(await page.locator('#mathWhy').innerText(),/21 − 12 = 9/);
+await click('#mathEnd');
+assert.equal(await result.innerText(),'14 full packets · 5 left');
+await click('#mathBack');
+assert.match(await result.innerText(),/Step 7/);
+await click('#mathReset');
+assert.match(await result.innerText(),/Step 0/);
+await click('[data-preset="2"]');
+assert.equal(await result.innerText(),'Division by zero');
+assert.ok(await page.locator('#mathEnd').isDisabled());
+await page.locator('#arg1').fill('2');
+await click('#mathEnd');
+assert.equal(await result.innerText(),'127 full packets · 1 left');
+console.log('PASS arithmetic stepping, signed boundary, invalid inputs and zero divisor recovery');
 for(const width of [1366,390,320,768,1024]){
  await page.setViewportSize({width,height:930});
- for(const key of ['lab','learn','projects','progress','portfolio','timing','verilog','kmap','adder','tools','fifo','pwm','uart','spi','fsm','pipeline','arbiter']){
+ for(const key of ['lab','learn','projects','progress','portfolio','timing','verilog','kmap','adder','tools','fifo','pwm','uart','spi','fsm','pipeline','arbiter','booth','divider']){
  await page.goto('https://lab.invalid/#'+key);
  await page.locator('main[data-page="'+key+'"] .studioHero').waitFor();
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);

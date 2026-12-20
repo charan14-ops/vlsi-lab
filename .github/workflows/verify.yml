@@ -25,13 +25,13 @@ jobs:
           const {execFileSync} = require('node:child_process');
           const html = fs.readFileSync('index.html','utf8');
           const code = html.slice(html.indexOf('const projects='), html.indexOf('function library()'));
-          const designs = vm.runInNewContext(code+'\nprojects.map(artifacts).concat(detectorRTL,arbRTL,pipeRTL,serialRTL.map((d,i)=>({...d,bench:serialBench(!!i)})))', {}, {timeout:1000});
-          if (designs.length < 14) throw Error('Missing designs');
+          const designs = vm.runInNewContext(code+'\nprojects.map(artifacts).concat(detectorRTL,arbRTL,pipeRTL,arithmeticRTL.map((d,i)=>({...d,bench:arithmeticBench(!!i)})),serialRTL.map((d,i)=>({...d,bench:serialBench(!!i)})))', {}, {timeout:1000});
+          if (designs.length < 16) throw Error('Missing designs');
           for (const {source,bench} of designs) {
             fs.writeFileSync('design.v',source);
             fs.writeFileSync('bench.sv',bench);
             execFileSync('iverilog',['-g2012','-s','tb','-o','simulation','design.v','bench.sv'],{stdio:'inherit'});
-            const result=execFileSync('vvp',['simulation'],{encoding:'utf8',timeout:5000});
+            const result=execFileSync('vvp',['simulation'],{encoding:'utf8',timeout:30000});
             console.log(result);
             if (!result.includes('PASS ')) throw Error('Missing pass marker');
           }
