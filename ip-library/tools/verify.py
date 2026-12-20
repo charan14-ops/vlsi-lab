@@ -55,6 +55,8 @@ def write(path, data):
 def main(action):
     top = Path.cwd().name
     rtl = sorted(str(p) for p in Path("rtl").glob("*.sv"))
+    if top == "soc":
+        rtl.extend(["../uart/rtl/uart.sv", "../pwm_timer/rtl/pwm_timer.sv"])
     tb = sorted(str(p) for p in Path("tb").glob("*.sv"))
     Path("build").mkdir(exist_ok=True)
     report = Path("../../docs/blocks", top + ".report.json")

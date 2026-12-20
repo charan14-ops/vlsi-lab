@@ -1,0 +1,5 @@
+read_verilog -sv ../uart/rtl/uart.sv ../pwm_timer/rtl/pwm_timer.sv rtl/soc.sv
+hierarchy -check -top soc
+synth -flatten -top soc
+check -assert
+tee -o build/stat.json stat -json
