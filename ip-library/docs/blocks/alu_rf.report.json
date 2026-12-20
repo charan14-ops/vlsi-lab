@@ -1,0 +1,325 @@
+{
+  "id": "alu_rf",
+  "fixture": false,
+  "revision": "5caa35d10f5a5172c2d7c014228fe57c09f83e8f",
+  "versions": {
+    "iverilog": "Icarus Verilog version 12.0 (stable) ()",
+    "verilator": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+    "yosys": "Yosys 0.33 (git sha1 2584903a060)"
+  },
+  "tests": [
+    {
+      "name": "constant register zero",
+      "status": "pass"
+    },
+    {
+      "name": "signed addition limit",
+      "status": "pass"
+    },
+    {
+      "name": "signed subtraction limit",
+      "status": "pass"
+    },
+    {
+      "name": "signed less than and disabled write",
+      "status": "pass"
+    },
+    {
+      "name": "unsigned wrap",
+      "status": "pass"
+    },
+    {
+      "name": "unsigned borrow",
+      "status": "pass"
+    },
+    {
+      "name": "logical right by 31",
+      "status": "pass"
+    },
+    {
+      "name": "masked shift count",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 0",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 1",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 2",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 3",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 4",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 5",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 6",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 7",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 8",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 9",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 10",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 11",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 12",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 13",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 14",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 15",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 16",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 17",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 18",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 19",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 20",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 21",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 22",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 23",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 24",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 25",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 26",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 27",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 28",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 29",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 30",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 31",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 32",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 33",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 34",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 35",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 36",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 37",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 38",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 39",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 40",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 41",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 42",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 43",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 44",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 45",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 46",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 47",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 48",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 49",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 50",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 51",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 52",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 53",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 54",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 55",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 56",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 57",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 58",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 59",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 60",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 61",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 62",
+      "status": "pass"
+    },
+    {
+      "name": "random instruction group 63",
+      "status": "pass"
+    }
+  ],
+  "summary": {
+    "pass": 72,
+    "fail": 0
+  },
+  "lint": "pass",
+  "verilator": "pass",
+  "yosys": {
+    "status": "pass",
+    "cells": 4007,
+    "byType": {
+      "$_ANDNOT_": 1717,
+      "$_AND_": 58,
+      "$_DFFE_PN0P_": 480,
+      "$_MUX_": 314,
+      "$_NAND_": 41,
+      "$_NOR_": 91,
+      "$_NOT_": 113,
+      "$_ORNOT_": 99,
+      "$_OR_": 1027,
+      "$_XNOR_": 7,
+      "$_XOR_": 60
+    }
+  },
+  "openlane": null,
+  "rtlRun": "https://github.com/charan14-ops/vlsi-lab/actions/runs/50583144634"
+}

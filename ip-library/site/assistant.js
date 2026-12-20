@@ -39,7 +39,7 @@ export function answer(question,context){
   return {text:record.title+' · '+r.summary.pass+'/'+r.tests.length+' '+t.passed+' ('+t.both+'). '+r.yosys.cells+' '+t.cells+'.',url:r.rtlRun||source(record),id:record.id}
  }
  if(ids.length&&!record.info)return {text:t.noData,url:urls}
- const terms=new Set([...q].filter(k=>!['spi','uart','i2c','pwm','timer','fifo','async','pwm_timer','async_fifo'].includes(k)))
+ const terms=new Set([...q].filter(k=>!['spi','uart','i2c','pwm','timer','fifo','async','pwm_timer','async_fifo','crc','debounce','debouncer','alu','alu_rf'].includes(k)))
  let best=null,high=.10
  for(const row of examples){
   if(ids.length&&row.id!==record.id)continue

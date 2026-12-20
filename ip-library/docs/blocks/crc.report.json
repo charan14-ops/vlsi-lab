@@ -1,0 +1,179 @@
+{
+  "id": "crc",
+  "fixture": false,
+  "revision": "5caa35d10f5a5172c2d7c014228fe57c09f83e8f",
+  "versions": {
+    "iverilog": "Icarus Verilog version 12.0 (stable) ()",
+    "verilator": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+    "yosys": "Yosys 0.33 (git sha1 2584903a060)"
+  },
+  "tests": [
+    {
+      "name": "empty message",
+      "status": "pass"
+    },
+    {
+      "name": "CCITT-FALSE check string",
+      "status": "pass"
+    },
+    {
+      "name": "ISO-HDLC check string",
+      "status": "pass"
+    },
+    {
+      "name": "invalid byte ignored",
+      "status": "pass"
+    },
+    {
+      "name": "clear beats valid",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 0",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 1",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 2",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 3",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 4",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 5",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 6",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 7",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 8",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 9",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 10",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 11",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 12",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 13",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 14",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 15",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 16",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 17",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 18",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 19",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 20",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 21",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 22",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 23",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 24",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 25",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 26",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 27",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 28",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 29",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 30",
+      "status": "pass"
+    },
+    {
+      "name": "random stream 31",
+      "status": "pass"
+    }
+  ],
+  "summary": {
+    "pass": 37,
+    "fail": 0
+  },
+  "lint": "pass",
+  "verilator": "pass",
+  "yosys": {
+    "status": "pass",
+    "cells": 57,
+    "byType": {
+      "$_DFFE_PN1P_": 16,
+      "$_ORNOT_": 5,
+      "$_OR_": 12,
+      "$_XNOR_": 11,
+      "$_XOR_": 13
+    }
+  },
+  "openlane": null,
+  "rtlRun": "https://github.com/charan14-ops/vlsi-lab/actions/runs/50583144634"
+}

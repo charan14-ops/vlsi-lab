@@ -1,0 +1,66 @@
+{
+  "id": "crc",
+  "title": "CRC-16 and CRC-32",
+  "summary": "Detect accidental changes in a byte stream",
+  "difficulty": "intermediate",
+  "problem": "A receiver can recompute a compact check value over the same ordered bytes. The width selects a complete CRC profile, including bit order and final inversion.",
+  "ports": [
+    {
+      "name": "clk",
+      "width": 1,
+      "direction": "input",
+      "description": "Rising-edge clock"
+    },
+    {
+      "name": "rst_n",
+      "width": 1,
+      "direction": "input",
+      "description": "Active-low asynchronous reset"
+    },
+    {
+      "name": "clear",
+      "width": 1,
+      "direction": "input",
+      "description": "Restart before the next byte"
+    },
+    {
+      "name": "valid",
+      "width": 1,
+      "direction": "input",
+      "description": "Accept data unless clear is high"
+    },
+    {
+      "name": "data",
+      "width": 8,
+      "direction": "input",
+      "description": "Byte to fold"
+    },
+    {
+      "name": "crc_out",
+      "width": 16,
+      "direction": "output",
+      "description": "Current finalized remainder"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "WIDTH",
+      "default": 16,
+      "meaning": "16 for CCITT-FALSE or 32 for ISO-HDLC"
+    }
+  ],
+  "keyIdeas": [
+    "Seed both profiles with all ones",
+    "Process the 16-bit profile MSB first and the 32-bit profile LSB first",
+    "Pause without changing state when valid is low"
+  ],
+  "commonMistakes": [
+    "Including a newline after the check string",
+    "Inverting the internal state after every byte",
+    "Sending a byte on the clear edge"
+  ],
+  "related": [
+    "uart",
+    "spi"
+  ]
+}

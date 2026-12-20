@@ -1,0 +1,254 @@
+{
+  "id": "debounce",
+  "fixture": false,
+  "revision": "5caa35d10f5a5172c2d7c014228fe57c09f83e8f",
+  "versions": {
+    "iverilog": "Icarus Verilog version 12.0 (stable) ()",
+    "verilator": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+    "yosys": "Yosys 0.33 (git sha1 2584903a060)"
+  },
+  "tests": [
+    {
+      "name": "reset low",
+      "status": "pass"
+    },
+    {
+      "name": "seven samples rejected",
+      "status": "pass"
+    },
+    {
+      "name": "synchronizer delay",
+      "status": "pass"
+    },
+    {
+      "name": "eighth qualified sample",
+      "status": "pass"
+    },
+    {
+      "name": "held high without retrigger",
+      "status": "pass"
+    },
+    {
+      "name": "short release rejected",
+      "status": "pass"
+    },
+    {
+      "name": "release has no rising pulse",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 0",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 1",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 2",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 3",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 4",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 5",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 6",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 7",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 8",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 9",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 10",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 11",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 12",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 13",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 14",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 15",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 16",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 17",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 18",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 19",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 20",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 21",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 22",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 23",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 24",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 25",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 26",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 27",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 28",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 29",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 30",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 31",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 32",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 33",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 34",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 35",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 36",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 37",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 38",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 39",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 40",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 41",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 42",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 43",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 44",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 45",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 46",
+      "status": "pass"
+    },
+    {
+      "name": "bounce train 47",
+      "status": "pass"
+    }
+  ],
+  "summary": {
+    "pass": 55,
+    "fail": 0
+  },
+  "lint": "pass",
+  "verilator": "pass",
+  "yosys": {
+    "status": "pass",
+    "cells": 20,
+    "byType": {
+      "$_ANDNOT_": 5,
+      "$_AND_": 1,
+      "$_DFFE_PN0P_": 1,
+      "$_DFF_PN0_": 6,
+      "$_NAND_": 2,
+      "$_OR_": 2,
+      "$_XNOR_": 1,
+      "$_XOR_": 2
+    }
+  },
+  "openlane": null,
+  "rtlRun": "https://github.com/charan14-ops/vlsi-lab/actions/runs/50583144634"
+}

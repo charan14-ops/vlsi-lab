@@ -4,7 +4,7 @@ From this folder run `npm ci`, `node --test traces.test.js` and `npm run dev`. U
 
 ## Signals
 
-Open PWM, UART, Async FIFO, SPI or I²C and select Signals. These are simulation captures from the committed VCD conversions. SPI shows mode 0 and I²C shows a write. The PWM slider is a separate behavioral illustration. Use Proof for recorded CI results. Local make report runs can replace the committed data.
+Open PWM, UART, Async FIFO, SPI, I²C, CRC, Debouncer or ALU + Registers and select Signals. These are simulation captures from the committed VCD conversions. SPI shows mode 0 and I²C shows a write. The PWM slider is a separate behavioral illustration. Use Proof for recorded CI results. Local make report runs can replace the committed data.
 
 - Hover for simultaneous signal values. Click to pin. Use Ctrl or Cmd with the wheel to zoom and drag to pan.
 - On touch screens, scrub with one finger, pinch to zoom or double tap to fit.

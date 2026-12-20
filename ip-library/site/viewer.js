@@ -24,7 +24,9 @@ export function viewer(root,id,{rows,end,edges,cycles,scale}){
  const plot=$('.plot'), svg=$('svg'), labels=[...root.querySelectorAll('.keys button')]
  let start=0,span=end,at=cycles[0]?.[0]??0,pinned=false,base=16,active=selected.get(id)
  let width=0,frame=0,lastTap=0,drag=null,pinch=null
- const height=rows.length*48,points=new Map()
+ const rowHeight=rows.some(s=>s.width>16)?68:48
+ labels.forEach(button=>button.style.height=rowHeight+'px')
+ const height=rows.length*rowHeight,points=new Map()
  const x=t=>(t-start)*width/span
  const ratio=client=>clamp((client-plot.getBoundingClientRect().left)/Math.max(1,plot.clientWidth),0,1)
  const val=(s,t)=>format(valueAt(s,t),base)
@@ -50,8 +52,8 @@ export function viewer(root,id,{rows,end,edges,cycles,scale}){
   let html='<defs><pattern id="unknown" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6L6 0" stroke="#fc8a98"/></pattern></defs>'
   for(let j=1;j<8;j++)html+='<path stroke="#294655" stroke-dasharray="2 4" d="M'+width*j/8+' 0v'+height+'"/>'
   rows.forEach((s,i)=>{
-   const y=48*i+24, c=colors[i%4], a=s.changes
-   if(active===s.name)html+=`<rect x="0" y="${y-24}" width="100%" height="48" fill="#1a4652"/>`
+   const y=rowHeight*(i+.5), c=colors[i%4], a=s.changes
+   if(active===s.name)html+=`<rect x="0" y="${y-rowHeight/2}" width="100%" height="${rowHeight}" fill="#1a4652"/>`
    let idx=upper(a,start),time=start,bits=valueAt(s,start),path=''
    while(time<start+span){
     const to=Math.min(a[idx]?.[0]??Infinity,start+span)

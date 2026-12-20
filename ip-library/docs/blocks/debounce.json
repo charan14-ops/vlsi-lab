@@ -1,0 +1,66 @@
+{
+  "id": "debounce",
+  "title": "Button debouncer",
+  "summary": "Qualify a noisy asynchronous button",
+  "difficulty": "beginner",
+  "problem": "A switch can cross its threshold repeatedly during one press. Two flops sample the input before a consecutive-sample filter accepts a new level.",
+  "ports": [
+    {
+      "name": "clk",
+      "width": 1,
+      "direction": "input",
+      "description": "Rising-edge clock"
+    },
+    {
+      "name": "rst_n",
+      "width": 1,
+      "direction": "input",
+      "description": "Active-low asynchronous reset"
+    },
+    {
+      "name": "raw",
+      "width": 1,
+      "direction": "input",
+      "description": "Asynchronous active-high input"
+    },
+    {
+      "name": "synced",
+      "width": 1,
+      "direction": "output",
+      "description": "Second synchronizer stage"
+    },
+    {
+      "name": "clean",
+      "width": 1,
+      "direction": "output",
+      "description": "Qualified button level"
+    },
+    {
+      "name": "rise",
+      "width": 1,
+      "direction": "output",
+      "description": "Pulse on accepted press"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "STABLE",
+      "default": 8,
+      "meaning": "Positive number of consecutive differing samples"
+    }
+  ],
+  "keyIdeas": [
+    "Keep the first synchronizer stage isolated",
+    "Restart the count when the old level returns",
+    "Qualify both press and release"
+  ],
+  "commonMistakes": [
+    "Using raw as a clock",
+    "Counting nonconsecutive samples",
+    "Relying on simulation for metastability guarantees"
+  ],
+  "related": [
+    "async_fifo",
+    "pwm_timer"
+  ]
+}

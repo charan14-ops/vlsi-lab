@@ -34,7 +34,7 @@ export const waveText={
   help:'Click to pin, drag to pan or scrub with touch. Use ← → for clock edges, + / − to zoom, Home / End for limits. Jump by ns or cycle, starting at #1.',
   description:'Captured signal transitions',badTime:'Enter a time inside the capture or a valid cycle such as #1.',
   start:'Start',end:'End',label:'Signal inspector',stepBack:'Previous edge',stepNext:'Next edge',diagram:'Signal path',inside:'Internal',inputs:'Inputs',outputs:'Outputs',select:'Select a trace in Signals to highlight its path.',focus:'Selected signal',clock:'Clock',clear:'Clear',legend:'Hatching means unknown (x). A dotted midline means high impedance (z).',
-  labels:{pwm_timer:'Half-duty PWM with a four-cycle period and rollover ticks.',uart:'Loopback of byte 0x41, least significant bit first.',spi:'Mode 0 exchange. The master sends 0xA5 and the slave sends 0x3C.',i2c:'Write 0xA5 to address 0x50. Both bytes receive an ACK.',async_fifo:'Filling a 16-word queue, rejecting extra writes and reading it back.'}
+  labels:{crc:'ASCII digits 1 through 9, an idle cycle and clear. The two CRC outputs come from separate instances.',debounce:'A short press, a held press and a bouncing release.',alu_rf:'Arithmetic limits, a signed comparison and masked shifts.',pwm_timer:'Half-duty PWM with a four-cycle period and rollover ticks.',uart:'Loopback of byte 0x41, least significant bit first.',spi:'Mode 0 exchange. The master sends 0xA5 and the slave sends 0x3C.',i2c:'Write 0xA5 to address 0x50. Both bytes receive an ACK.',async_fifo:'Filling a 16-word queue, rejecting extra writes and reading it back.'}
 }
 
 
@@ -44,12 +44,16 @@ export const tutorText={
  welcome:'What would you like to explore?',local:'Local Q&A',native:'On-device AI',expand:'Explain with AI',thinking:'Explaining…',unavailable:'On-device generation is unavailable here. The project answer is still shown.',
  unknown:'I couldn’t find that in the lab. Ask about one of the verified blocks, a port, or a test result.',
  general:['SPI vs I²C','Why Gray code?','How many tests passed?'],
- suggestions:{spi:['How does SPI mode 3 work?','What is MISO?'],i2c:['What is clock stretching?','Why NACK a read?'],uart:['What is parity?','What causes overrun?'],async_fifo:['Why Gray code?','Why do flags lag?'],pwm_timer:['What is duty cycle?','What is setup slack?']},
+ suggestions:{crc:['What is the CRC check value?','What does clear do?'],debounce:['Why eight samples?','What is rise?'],alu_rf:['Carry vs overflow','What is register zero?'],spi:['How does SPI mode 3 work?','What is MISO?'],i2c:['What is clock stretching?','Why NACK a read?'],uart:['What is parity?','What causes overrun?'],async_fifo:['Why Gray code?','Why do flags lag?'],pwm_timer:['What is duty cycle?','What is setup slack?']},
  prompt:'Explain the given lab answer to a beginner in two short sentences. Only use the supplied evidence. Do not invent measurements or add instructions.',
  passed:'checks passed per simulator',cells:'generic Yosys cells',both:'Icarus and Verilator',measured:'Verification',source:'Lab repository',tests:'checks across',blocks:'verified blocks',noData:'No verified results are available for this planned block yet.'
 }
 export const lessons=[
  ['spi','spi vs i2c compare difference between interfaces which bus','SPI uses a select line and separate data paths to exchange bits simultaneously. I²C shares two open-drain lines, sends an address and uses a ninth clock for acknowledgment.'],
+ ['crc','crc check value checksum digits 123456789','For the nine ASCII digits 123456789, CCITT-FALSE gives 0x29B1 and ISO-HDLC gives 0xCBF43926. Do not include a newline.'],
+ ['debounce','debounce samples eight threshold stable','The filter accepts eight consecutive changed samples by default. Returning to the old level restarts the count. The two synchronizer stages add latency.'],
+ ['alu_rf','carry overflow borrow vs','Carry tracks unsigned addition or no borrow on subtraction. Overflow means the signed result is outside the representable range.'],
+ ['alu_rf','register zero r0','Register zero always reads zero and discards writes. The zero flag instead describes the current ALU result.'],
  ['spi','spi mode modes cpol cpha polarity phase sampling edges clock','CPOL sets idle SCLK. CPHA 0 samples the first edge of each bit, CPHA 1 the second. Modes 0, 1, 2 and 3 use CPOL/CPHA 00, 01, 10 and 11 respectively. Modes 0 and 3 sample rising edges.'],
  ['spi','miso mosi output enable high impedance select cs_n','MOSI carries master data to the slave. MISO carries the reply. Gate the slave’s MISO pad with miso_oe so a deselected device releases the shared wire.'],
  ['spi','spi speed frequency clock divider div sclk','SCLK frequency is the system clock divided by twice DIV. With DIV 4 the master uses eight system clocks per bit. The slave needs at least that many to synchronize incoming signals.'],

@@ -1,4 +1,7 @@
 export const picks={
+ crc:'clk clear valid data crc16 crc32',
+ debounce:'clk raw synced clean rise',
+ alu_rf:'clk op a b result carry overflow negative zero',
  pwm_timer:'clk enable period duty count pwm tick',
  uart:'clk tx_valid tx_data tx rx rx_valid rx_data',
  spi:'sclk cs_n mosi miso tx_data rx_data done',

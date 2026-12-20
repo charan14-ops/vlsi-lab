@@ -1,0 +1,120 @@
+{
+  "id": "alu_rf",
+  "title": "ALU and register file",
+  "summary": "Compute with two stored operands",
+  "difficulty": "intermediate",
+  "problem": "Two asynchronous read ports feed a combinational ALU. A separate write port updates one register on a clock edge. Register zero always reads zero.",
+  "ports": [
+    {
+      "name": "clk",
+      "width": 1,
+      "direction": "input",
+      "description": "Rising-edge clock"
+    },
+    {
+      "name": "rst_n",
+      "width": 1,
+      "direction": "input",
+      "description": "Active-low asynchronous reset"
+    },
+    {
+      "name": "ra",
+      "width": 4,
+      "direction": "input",
+      "description": "Left source index"
+    },
+    {
+      "name": "rb",
+      "width": 4,
+      "direction": "input",
+      "description": "Right source index"
+    },
+    {
+      "name": "wa",
+      "width": 4,
+      "direction": "input",
+      "description": "Write destination"
+    },
+    {
+      "name": "wd",
+      "width": 32,
+      "direction": "input",
+      "description": "Write value"
+    },
+    {
+      "name": "we",
+      "width": 1,
+      "direction": "input",
+      "description": "Write enable"
+    },
+    {
+      "name": "op",
+      "width": 3,
+      "direction": "input",
+      "description": "Operation code"
+    },
+    {
+      "name": "a",
+      "width": 32,
+      "direction": "output",
+      "description": "Left operand"
+    },
+    {
+      "name": "b",
+      "width": 32,
+      "direction": "output",
+      "description": "Right operand"
+    },
+    {
+      "name": "result",
+      "width": 32,
+      "direction": "output",
+      "description": "ALU output"
+    },
+    {
+      "name": "zero",
+      "width": 1,
+      "direction": "output",
+      "description": "Result equals zero"
+    },
+    {
+      "name": "negative",
+      "width": 1,
+      "direction": "output",
+      "description": "Result sign bit"
+    },
+    {
+      "name": "carry",
+      "width": 1,
+      "direction": "output",
+      "description": "Add carry or subtract no-borrow"
+    },
+    {
+      "name": "overflow",
+      "width": 1,
+      "direction": "output",
+      "description": "Signed arithmetic overflow"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "WIDTH",
+      "default": 32,
+      "meaning": "Power-of-two word width of at least 2 bits"
+    }
+  ],
+  "keyIdeas": [
+    "Read ports track register contents continuously",
+    "Unsigned carry and signed overflow answer different questions",
+    "The shift count uses only the low log2(WIDTH) bits"
+  ],
+  "commonMistakes": [
+    "Writing r0 and expecting a stored value",
+    "Interpreting subtraction carry as borrow",
+    "Comparing signed values as unsigned"
+  ],
+  "related": [
+    "soc",
+    "crc"
+  ]
+}
