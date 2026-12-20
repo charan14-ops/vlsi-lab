@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+t7geLu5Ghb7ObW5kn9dq+EN4aO64iupbR9tRpFeITw=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aI/+tOB3bq2b133KGAZAsT2XxmSh6sPatqRcQ5nGZw0=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>VLSI Lab · Digital logic simulator</title>
 <meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
 <style>
@@ -175,6 +175,16 @@ button:active,.btn:active{transform:scale(.98)}
 #composer button{width:100%}
 @media(max-width:650px){#askAI{padding:10px 8px;font-size:.84rem;flex-direction:column;gap:2px;border-radius:15px 0 0 15px;bottom:14vh}#tutor{border-radius:0}footer{padding-bottom:120px}}
 @media print{#askAI,#tutor[open]{display:none}}
+#chatShelf{padding:16px;overflow:auto;flex:1}
+#chatShelf a{color:var(--mint)}
+.chatEntry{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:14px 0}
+.chatEntry .resume{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}
+.chatEntry span{display:block;font-size:.78rem;color:var(--dim);margin-top:5px}
+.chatEntry .remove{color:#ffb8ad;padding:10px 6px}
+#messages summary{cursor:pointer;color:var(--mint)}
+#tutor .bar{gap:6px;padding:12px}
+#tutor .bar button{font-size:.87rem;padding:10px 8px}
+@media(max-width:360px){#tutor .bar strong{font-size:.84rem}#tutor .bar{padding:8px}}
 </style></head>
 <body><a class="skip" href="#app" id="skip">Skip to content</a>
 <header><div class="wrap"><a class="brand" href="#lab" aria-label="VLSI Lab home"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="currentColor"/><path stroke="#092520" stroke-width="3" d="M5 21h7V11h7v14h6V15h6"/></svg>VLSI Lab</a>
@@ -184,7 +194,8 @@ button:active,.btn:active{transform:scale(.98)}
 <main id="app" tabindex="-1"></main>
 <button id="askAI" aria-haspopup="dialog" aria-controls="tutor"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 7V3m-2 0h4M2 12v4m20-4v4"/><rect x="5" y="7" width="14" height="13" rx="4"/><path d="M9 12v1m6-1v1m-5 3h4"/></svg>Ask AI</button>
 <dialog id="tutor" aria-label="VLSI AI tutor">
- <div class="bar row"><strong>VLSI AI tutor</strong><button id="clearChat">Clear</button><button id="closeChat" aria-label="Close AI tutor">✕</button></div>
+ <div class="bar row"><strong>VLSI AI tutor</strong><button id="clearChat">New chat</button><button id="chatHistory" aria-expanded="false" aria-controls="chatShelf">History</button><button id="closeChat" aria-label="Close AI tutor">✕</button></div>
+ <section id="chatShelf" aria-label="Saved chats" hidden></section>
  <div id="messages" role="log" aria-label="Questions and answers"></div>
  <form id="composer">
   <label>Source <select id="aiMode"><option value="web">Web AI</option><option value="wiki">Wikipedia</option><option value="notes">Lab notes</option></select></label>
@@ -712,6 +723,11 @@ async function account(){
  let db;
  try{
   db=await connectAccount();
+  if(db.auth.onAuthStateChange&&!db.tutorListener){
+   db.tutorListener=db.auth.onAuthStateChange((event,session)=>{
+    if(event==='SIGNED_OUT')document.dispatchEvent(new CustomEvent('lab-session',{detail:null}));
+   });
+  }
   const {data,error}=await db.auth.getSession();
   if(!box.isConnected)return;
   if(error)throw error;
@@ -757,6 +773,7 @@ async function account(){
   };
  }
  async function signedIn(user){
+  document.dispatchEvent(new CustomEvent('lab-session',{detail:user.id}));
   box.innerHTML='<h2>Progress sync</h2><p class="identity"></p><p>Merge this browser’s completed lessons and saved projects with your account. This also copies cloud items to this browser. Removed bookmarks may return. Your name and notes stay local.</p><p>Only merge on a personal device. Signing out keeps local progress.</p><div class="tabs"><button class="primary">Merge progress</button><button>Sign out</button></div><output></output><div class="wide" id="summary"></div>';
   box.querySelector('.identity').textContent=user.email;
   box.insertAdjacentHTML('beforeend','<a class="btn" href="#progress">Open dashboard</a>');
@@ -779,7 +796,7 @@ async function account(){
   leave.onclick=()=>run(async()=>{
    const {error}=await db.auth.signOut({scope:'local'});
    if(error)throw error;
-   $('clearChat').click();
+   document.dispatchEvent(new CustomEvent('lab-session',{detail:null}));
    if(box.isConnected)start();
   },'Sign-out failed. Reload to clear the in-memory session.');
   // Never infer a role from the browser. Recheck permissions on every refresh.
@@ -957,13 +974,123 @@ function byteLab(){
 }
 function setupTutor(){
  const panel=$('tutor'),log=$('messages'),input=$('askText'),send=$('sendAI'),mode=$('aiMode');
- let active,previous='';
+ let active,owner=null,thread=crypto.randomUUID(),memory=[],revision=0,pending=null;
+ const shelf=$('chatShelf'),history=$('chatHistory'),form=$('composer');
  function describe(){
-  if(previous)return;
-  $('aiPrivacy').textContent=mode.value==='web'?'Tavily receives your question. Sign in for up to 10 searches per day while credits last.':mode.value==='wiki'?'Wikipedia receives keywords from your question. No sign-in needed.':'Only local lab notes are searched.';
-  if(mode.value==='web'&&!servicePromise)add('a',' Sign in','',$('aiPrivacy')).href='#account';
+  $('aiPrivacy').textContent=mode.value==='web'?'Web AI chats save to your account. Tavily receives your question and excerpts from up to 3 recent exchanges.':mode.value==='wiki'?'Wikipedia receives search terms. This exchange is not saved.':'Lab notes stay on this page and are not saved.';
+  if(mode.value==='web'&&!owner)add('a',' Sign in','',$('aiPrivacy')).href='#account';
  }
- mode.onchange=()=>{previous='';describe()};
+ mode.onchange=describe;
+ function toggleHistory(open){
+  shelf.hidden=!open;log.hidden=form.hidden=open;
+  history.setAttribute('aria-expanded',String(open));history.textContent=open?'Back':'History';
+ }
+ function resetChat(){
+  revision++;cancel();memory=[];thread=crypto.randomUUID();pending=null;
+  shelf.replaceChildren();toggleHistory(false);intro();input.value='';describe();
+  if(panel.open)input.focus();
+ }
+ function identity(id){
+  if(owner===id)return;
+  owner=id;resetChat();
+ }
+ // Clear private content even on an automatic sign-out or account change.
+ document.addEventListener('lab-session',e=>identity(e.detail));
+ async function sessionNow(){
+  const db=servicePromise?await connectAccount():null;
+  return db?(await db.auth.getSession()).data.session:null;
+ }
+ async function records(session,table,params,method='GET',row){
+  const response=await fetch(cloud.url+'/rest/v1/'+table+'?'+new URLSearchParams(params),{
+   method,headers:{apikey:cloud.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},
+   body:row?JSON.stringify(row):undefined,cache:'no-store',signal:AbortSignal.timeout(12000)
+  });
+  if(!response.ok)throw Error('storage');
+  return method==='GET'?response.json():null;
+ }
+ // Reserve space for the current question within the search endpoint's 380-character limit.
+ function contextual(question){
+  if(!memory.length)return question;
+  const recent=memory.slice(-3),budget=Math.floor((380-question.length-15)/recent.length)-7;
+  const clip=(text,n)=>Array.from(text.slice(0,n)).join('').replace(/[\uD800-\uDBFF]$/,'');
+  const context=recent.map(t=>{
+   const q=clip(t.question,Math.floor(budget*.68));
+   return 'Q: '+q+' A: '+clip(t.answer,budget-q.length);
+  }).join(' ');
+  return context+' Now: '+question;
+ }
+ function answer(turn){
+  add('b',turn.answer?'Web AI · Tavily':'Web results · no generated answer');
+  if(turn.answer)add('p',turn.answer,'answer');
+  const links=add('details','');
+  add('summary','Search sources','',links);
+  for(const ref of turn.sources){
+   let url;try{url=new URL(ref?.url)}catch{continue}
+   if(url.protocol!=='https:'||url.username||url.password)continue;
+   const link=add('a',ref.title+' · '+url.hostname+' ↗','reference',links);
+   link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';
+  }
+ }
+ async function openChat(row){
+  const ticket=++revision;
+  shelf.replaceChildren();add('p','Opening chat…','',shelf);
+  try{
+   const session=await sessionNow();
+   if(!session||session.user.id!==owner)throw Error();
+   const rows=[];
+   for(let offset=0;offset<Number(row.turns);offset+=100){
+    const part=await records(session,'vlsi_chat_turns',{select:'question,answer,sources',thread:'eq.'+row.thread,order:'id.asc',offset,limit:100});
+    if(ticket!==revision)return;
+    rows.push(...part);if(part.length<100)break;
+   }
+   if(!rows.length)throw Error();
+   resetChat();thread=row.thread;memory=rows;mode.value='web';describe();log.replaceChildren();
+   for(const t of rows){add('p',t.question,'question');answer(t)}
+   log.scrollTop=log.scrollHeight;input.focus();
+  }catch{if(ticket===revision)shelf.textContent='Could not open this chat. Go back and try History again.'}
+ }
+ async function listChats(offset=0){
+  const ticket=++revision;
+  toggleHistory(true);shelf.replaceChildren();add('p','Loading saved chats…','',shelf);
+  try{
+   if(pending)await pending;
+   const session=await sessionNow();
+   if(ticket!==revision)return;
+   if(!session){
+    shelf.textContent='Sign in to see your saved Web AI chats. ';
+    add('a','Sign in','',shelf).href='#account';return;
+   }
+   if(owner&&owner!==session.user.id){identity(session.user.id);return}
+   owner=session.user.id;
+   const rows=await records(session,'vlsi_chat_history',{select:'thread,title,last_at,turns',order:'last_at.desc,thread.asc',limit:21,offset});
+   if(ticket!==revision)return;
+   shelf.replaceChildren();add('h2','Saved chats','',shelf);
+   if(!rows.length)add('p','No saved conversations here yet.','',shelf);
+   for(const row of rows.slice(0,20)){
+    const line=add('div','','chatEntry',shelf);
+    const resume=add('button',row.title,'resume',line);
+    add('span',new Date(row.last_at).toLocaleDateString()+' · '+row.turns+(Number(row.turns)===1?' answer':' answers'),'',resume);
+    resume.onclick=()=>openChat(row);
+    const remove=add('button','Delete','remove',line);
+    remove.setAttribute('aria-label','Delete chat '+row.title);
+    remove.onclick=async()=>{
+     if(!confirm('Permanently delete this conversation and all its answers?'))return;
+     remove.disabled=resume.disabled=true;
+     try{
+      const current=await sessionNow();
+      if(ticket!==revision||current?.user.id!==owner)return;
+      await records(current,'vlsi_chat_turns',{thread:'eq.'+row.thread},'DELETE');
+      if(ticket!==revision)return;
+      if(thread===row.thread)resetChat();
+      listChats(offset);
+     }catch{remove.disabled=resume.disabled=false;add('p','Could not delete chat. Try again.','',line)}
+    };
+   }
+   if(offset)add('button','Newer','',shelf).onclick=()=>listChats(offset-20);
+   if(rows.length>20)add('button','Older','',shelf).onclick=()=>listChats(offset+20);
+  }catch{if(ticket===revision)shelf.textContent='History is unavailable. Go back and retry.'}
+ }
+ history.onclick=()=>{if(active)return;if(shelf.hidden)listChats();else{revision++;toggleHistory(false);input.focus()}};
  describe();
  const sources=[
   ['XOR gate','A two-input XOR gate outputs 1 when its inputs are different. It outputs 0 when the inputs are equal.','lab/XOR'],
@@ -982,21 +1109,21 @@ function setupTutor(){
  function intro(){
   log.replaceChildren();
   add('b','Ask about digital design');
-  add('p','Search across the web with AI or use Wikipedia and lab notes as a guest. This chat clears on reload.');
+  add('p','Search across the web with AI or use Wikipedia and lab notes as a guest. Use History to reopen saved Web AI conversations.');
   for(const q of ['When does XOR output 1?','What causes signed overflow?','What is a Karnaugh map?']){
    const btn=add('button',q);
    btn.onclick=()=>{input.value=q;input.focus()};
   }
  }
  function cancel(){
-  active?.abort();active=null;
+  active?.abort();active=null;history.disabled=false;
   mode.disabled=false;
   input.disabled=false;send.textContent='Ask AI';
  }
  $('askAI').onclick=()=>{describe();panel.showModal();input.focus()};
  $('closeChat').onclick=()=>panel.close();
  panel.onclose=()=>{if(active){cancel();add('p','Generation stopped.')}};
- $('clearChat').onclick=()=>{cancel();previous='';describe();intro();input.value='';input.focus()};
+ $('clearChat').onclick=resetChat;
  panel.onclick=e=>{if(e.target.matches('a[href^="#"]'))panel.close()};
  input.onkeydown=e=>{
   if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('composer').requestSubmit()}
@@ -1022,24 +1149,25 @@ function setupTutor(){
   if(!question)return;
   const run=active=new AbortController();
   const online=mode.value==='wiki',web=mode.value==='web';
-  mode.disabled=true;
+  history.disabled=true;mode.disabled=true;
   input.disabled=true;input.value='';send.textContent='Stop';
   add('p',question,'question');
   const status=add('p',web?'Searching the web…':online?'Searching Wikipedia…':'Checking lab notes…');
   log.scrollTop=log.scrollHeight;
   run.signal.addEventListener('abort',()=>status.remove());
   function finish(){
-   active=null;mode.disabled=false;input.disabled=false;send.textContent='Ask AI';
+   active=null;history.disabled=false;mode.disabled=false;input.disabled=false;send.textContent='Ask AI';
    log.scrollTop=log.scrollHeight;input.focus();
   }
   if(web){
    const errors={signin:'Sign in for Web AI or choose Wikipedia or Lab notes above.',setup:'Web AI is awaiting its API key. Try Wikipedia or Lab notes.',daily:'Daily search limit reached. Try again after midnight UTC.',monthly:'This month’s shared search allowance is used up.',limit:'The search provider is at its limit. Please try later.',empty:'No usable sources found. Try a different question.',unavailable:'Web AI is unavailable. Try Wikipedia or Lab notes.'};
    try{
-    const db=servicePromise?await connectAccount():null;
-    const session=db?(await db.auth.getSession()).data.session:null;
+    const session=await sessionNow();
     if(active!==run)return;
     if(!session)throw Error('signin');
-    const query=previous?'Previous question: '+previous.slice(0,96)+' Follow-up: '+question:question;
+    if(owner&&owner!==session.user.id){identity(session.user.id);return}
+    owner=session.user.id;
+    const query=contextual(question);
     const response=await fetch(cloud.url+'/functions/v1/vlsi-tutor',{
      method:'POST',headers:{apikey:cloud.key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},
      body:JSON.stringify({question:query}),signal:AbortSignal.any([run.signal,AbortSignal.timeout(40000)])
@@ -1048,26 +1176,18 @@ function setupTutor(){
     if(active!==run)return;
     if(!response.ok)throw Error(response.status===401?'signin':result.error);
     status.remove();
-    add('b',result.answer?'Web AI · Tavily':'Web results · no generated answer');
-    if(result.answer)add('p',result.answer,'answer');
-    add('b','Search sources');
-    for(const ref of result.sources){
-     let url;try{url=new URL(ref.url)}catch{continue}
-     if(url.protocol!=='https:'||url.username||url.password)continue;
-     const link=add('a',ref.title+' · '+url.hostname+' ↗','reference');
-     link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';
-    }
-    previous='';
-    const follow=add('button','Ask a follow-up','reply');
-    follow.onclick=()=>{
-     if(active)return;
-     mode.value='web';previous=question;
-     $('aiPrivacy').textContent='Tavily will also receive the start of your previous question. ';
-     const reset=add('button','Cancel follow-up','',$('aiPrivacy'));
-     reset.type='button';reset.onclick=()=>{previous='';describe()};
-     input.focus();
-    };
-    describe();
+    const turn={question,answer:result.answer||'',sources:result.sources};
+    memory.push(turn);answer(turn);describe();
+    const saved=add('p','Saving…','saveStatus');
+    log.scrollTop=log.scrollHeight;
+    pending=records(session,'vlsi_chat_turns',{},'POST',{thread,...turn}).then(()=>{
+     saved.textContent='Saved to History';
+    }).catch(()=>{
+     saved.textContent='This answer could not be saved. It is only available on this page.';
+    });
+    await pending;
+    if(active!==run)return;
+    pending=null;
    }catch(error){
     if(active!==run)return;
     status.remove();
