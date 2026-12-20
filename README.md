@@ -79,3 +79,11 @@ Groq can receive your question and excerpts of up to four recent exchanges, with
 2. Deploy [vlsi-tutor](supabase/functions/vlsi-tutor/index.ts) with gateway JWT verification enabled. Update the allowed origin for another deployment.
 3. Store a [Groq key](https://console.groq.com/keys) as GROQ_API_KEY in Supabase Edge Function Secrets. Keep the account on the free plan. Save a free [Tavily](https://app.tavily.com/) key as TAVILY_API_KEY in Supabase Edge Function Secrets. Never put it in the page or repository. Keep pay-as-you-go disabled. Each Tavily request uses [basic search with a detailed answer](https://docs.tavily.com/documentation/api-reference/endpoint/search).
 4. Run `node tests/web-ai.mjs` and `node tests/tutor.cjs` with Playwright installed for the latter. Both use simulated provider responses. VERIFY a live signed-in question and a follow-up after secret setup.
+
+## Account visuals and accessibility
+
+Select **Sign in** in the header. Use **Edit email** to correct an address and **I already have a code** to resume verification. The resend control waits 60 seconds after a successful request. Provider rate limits can still apply. Test both learner and administrator paths with `node tests/account.cjs` using the dependencies in the verification workflow. All authentication requests in this test are simulated.
+
+The account background changes every ten seconds. Use Previous, Pause or Next to control it. The slideshow starts paused when the device requests reduced motion. Photos are served locally and load only on the account route. Keep the assets directory alongside index.html.
+
+Photos under the [Unsplash License](https://unsplash.com/license) include [Mount Fuji by Jettapol Angkitanon](https://unsplash.com/photos/zw-93eDrovk), [Hawa Mahal by Ankit Oscar Xalxo](https://unsplash.com/photos/xnxIZBHojxw) and [Northern lights by Federico Bottos](https://unsplash.com/photos/uWmWoH9maR4). The [Supabase](https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/supabase.svg) and [GitHub](https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/github.svg) marks are from Simple Icons and identify the authentication service and code repository.

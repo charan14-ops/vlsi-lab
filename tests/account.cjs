@@ -20,6 +20,8 @@ async function main(){
    const headers={'access-control-allow-origin':'https://lab.invalid','access-control-allow-methods':'GET, POST, OPTIONS','access-control-allow-headers':'*'};
    await page.route('**/*',async route=>{
     const req=route.request(),url=new URL(req.url());
+    if(url.origin==='https://lab.invalid'&&/^\/assets\/(fuji|jaipur|aurora)\.webp$/.test(url.pathname))
+     return route.fulfill({contentType:'image/webp',body:fs.readFileSync('.'+url.pathname)});
     if(url.origin==='https://lab.invalid')return route.fulfill({contentType:'text/html',body:html});
     if(url.hostname==='cdn.jsdelivr.net')return route.fulfill({headers,contentType:'application/javascript',body:sdk});
     if(url.origin!==fixture.url){unexpected.push(url.origin);return route.abort()}
@@ -48,9 +50,25 @@ async function main(){
    await page.goto('https://lab.invalid/#learn');
    await page.getByRole('button',{name:'13',exact:true}).click();
    await page.getByText('My progress',{exact:true}).click();
-   await page.getByText('Account and sync').click();
+   if(admin)await page.emulateMedia({reducedMotion:'reduce'});
+   await page.getByRole('link',{name:admin?'Account and sync':'Sign in',exact:true}).click();
+   await page.getByRole('button',{name:admin?'Play scenery':'Pause scenery'}).click();
+   await page.getByRole('button',{name:'Next scene'}).click();
+   await page.getByText('Hawa Mahal',{exact:true}).waitFor();
+   await page.getByRole('button',{name:'Previous scene'}).click();
+   await page.getByText('Mount Fuji',{exact:true}).waitFor();
+   await page.waitForFunction(()=>[...document.querySelectorAll('.landscape')].every(img=>img.naturalWidth>0));
+   for(const width of [320,390,768,912,1366]){
+    await page.setViewportSize({width,height:800});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   }
+   await page.setViewportSize({width:360,height:800});
    await page.getByLabel('Email',{exact:true}).fill(user.email);
    await page.getByText(admin?'I already have a code':'Send code',{exact:true}).click();
+   if(!admin)assert.ok(await page.locator('#resend').isDisabled());
+   await page.getByText('Edit email',{exact:true}).click();
+   assert.equal(await page.getByLabel('Email',{exact:true}).inputValue(),user.email);
+   await page.getByText('I already have a code',{exact:true}).click();
    await page.getByLabel('Email code').fill('123456');
    await page.getByText('Verify code').click();
    await page.getByText(/Code verification failed/).waitFor();

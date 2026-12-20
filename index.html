@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3sCn+Kry4SyVgmMuMUzXdWMeKcNdWjsVUad+5eqxBwk=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-syPPuoBsdEOWP4/eVC2Q2s1ScDl89bWqIgdUclLfObw=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>VLSI Lab · Digital logic simulator</title>
 <meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
 <style>
@@ -188,14 +188,133 @@ button:active,.btn:active{transform:scale(.98)}
 #tutor .bar{gap:6px;padding:12px}
 #tutor .bar button{font-size:.87rem;padding:10px 8px}
 @media(max-width:360px){#tutor .bar strong{font-size:.84rem}#tutor .bar{padding:8px}}
+/* Motion and colour are accents. All tasks work with motion disabled. */
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:translateX(0)}}
+@keyframes scan{from{transform:translateX(-105%)}to{transform:translateX(105%)}}
+@media screen{
+ body{background:radial-gradient(ellipse at 4% 0,#12444b66,transparent 46%),radial-gradient(ellipse at 95% 10%,#47266952,transparent 50%),#090e18}
+ header{background:#0c1120ed;border-bottom:1px solid #ffffff14}
+ .brand svg{filter:drop-shadow(0 0 10px #45dfbd36)}
+ a,button,.primary,.card svg{transition:color .18s,border-color .18s,background-color .18s,box-shadow .2s,transform .2s}
+ .primary,#accountLink,#askAI{background:linear-gradient(110deg,#70f0c0,#6bdcff);border-color:transparent;color:#07232a}
+ .primary:hover,#accountLink:hover,#askAI:hover{box-shadow:0 3px 22px #44e6d939;color:#051327;background:linear-gradient(110deg,#89ffd5,#96e6ff)}
+ button:active:not(:disabled){transform:scale(.98)}
+ #accountLink{white-space:nowrap;font-weight:700}
+ .utilities{gap:8px}
+ .board{background:radial-gradient(ellipse at 60% 40%,#4336884a,transparent 65%),radial-gradient(#263951 1px,transparent 1.3px) 0 0/19px 19px,#0b1422}
+ .simulator{box-shadow:0 16px 58px #0003}
+ .intro h1,.sceneTitle{color:#f8fbff}
+ .card:hover svg{transform:translateY(-3px) rotate(-3deg)}
+ .card:hover{box-shadow:0 10px 28px #0507116e}
+ .card:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #92eaff;outline-offset:3px}
+ main>h1,.intro,.destinations .card,#messages .answer,.entryForm{animation:rise .32s ease-out both}
+ .destinations .card:nth-child(2n){animation-delay:.05s}
+ .destinations .card:nth-child(3n){animation-delay:.1s}
+ #tutor[open]{animation:slideIn .24s ease-out}
+ .sourceLink{display:inline-flex;gap:7px;align-items:center}
+}
+@media(min-width:901px) and (max-width:1090px){
+ nav{gap:14px}nav a{font-size:.86rem}.utilities a,#find{padding:8px;font-size:.85rem}.utilities kbd{display:none}
+}
+@media(max-width:520px){
+ .utilities{gap:5px}.utilities a,#find{padding:7px;font-size:.8rem}
+ .utilities a[href="#progress"]{font-size:0;gap:0}
+ .utilities a[href="#progress"] svg{display:block}
+}
+@media(max-width:355px){.utilities a,#find{padding:6px}.brand svg{width:23px}.brand{gap:4px}}
+/* Sign-in scene */
+#app.accountPage{width:100%;max-width:none;padding:0;position:relative;isolation:isolate;overflow:hidden;background:#101c32}
+.accountPage .accountLayout{width:min(1136px,88%);margin:auto;display:grid;grid-template-columns:1fr minmax(380px,454px);gap:7%;align-items:center;min-height:max(650px,calc(100svh - 74px));padding:52px 0}
+#scenery,#scenery:after,.landscape{position:absolute;inset:0}
+#scenery{z-index:-1;overflow:hidden;background:linear-gradient(135deg,#12355a,#633665)}
+.landscape{width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.05) translateX(2%);transition:opacity 1.25s,transform 1.6s ease}
+.landscape.current{opacity:1;transform:scale(1.012) translateX(0)}
+#scenery:after{content:"";background:linear-gradient(90deg,#060d1d0a 35%,#040c2059),linear-gradient(0deg,#050c1eee,transparent 50%);pointer-events:none}
+#scenery:before{content:"";position:absolute;inset:-18px;z-index:1;backdrop-filter:blur(14px);mask-image:linear-gradient(100deg,#0001 28%,#000 77%);pointer-events:none}
+.accountPage~#askAI{bottom:12px}
+@media(max-width:1250px){.accountPage~#askAI{font-size:0;gap:0;width:46px;height:45px;padding:8px}}
+@media(max-width:600px){nav{display:flex;justify-content:space-between;gap:4px}nav a{font-size:clamp(.68rem,3.24vw,.82rem)}}
+.sceneInfo{align-self:end;padding-bottom:12px;text-shadow:0 2px 16px #030514;min-width:0}
+.sceneTitle{font-size:clamp(2.4rem,5vw,4.4rem);line-height:1.06;letter-spacing:-.055em;font-weight:680}
+#place{display:flex;gap:7px;align-items:center;color:#f7faff;font-size:1rem;margin:14px 0 22px}
+#place svg{color:#9fffe9}
+.sceneControls{display:flex;gap:9px;align-items:center}
+.sceneControls button{display:grid;place-items:center;width:43px;height:43px;border-radius:50%;padding:0;background:#0f18266b;backdrop-filter:blur(12px);border:1px solid #fff6;color:white}
+.sceneControls button:hover{background:#344760}
+.sceneControls svg,.entryForm svg,#place svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#sceneDots{display:flex;gap:6px;margin-left:10px}
+#sceneDots i{width:7px;height:7px;border-radius:6px;background:#fff6;transition:width .35s}
+#sceneDots .active{width:22px;background:#8fffe0}
+#credit{display:inline-block;font-size:.8rem;color:#d6dfef;margin-top:16px}
+#credit:hover{text-decoration:underline}
+#accountBox{align-items:stretch;margin:0;gap:16px;padding:clamp(26px,3.5vw,42px);border:1px solid #b3d6ff40;border-radius:26px;background:linear-gradient(145deg,#162338ed,#0d1225f7);backdrop-filter:blur(24px);box-shadow:0 23px 64px #04081866;color:#f5f8ff}
+#accountBox h2{font-size:clamp(1.55rem,2.3vw,2rem);line-height:1.18;letter-spacing:-.9px}
+#accountBox p{color:#bfccdf;line-height:1.55;font-size:.96rem}
+#accountBox .entryForm{margin:0}
+.entryForm>p{margin-top:11px}
+.entryForm label{font-weight:620;margin-top:25px;font-size:.92rem}
+.fieldIcon{position:relative;display:block;margin-top:8px}
+.fieldIcon svg{position:absolute;top:16px;left:15px;color:#95adc6}
+#accountBox input{height:52px;margin:0;background:#060e20a8;border-color:#53647c;padding:0 12px 0 46px;border-radius:12px;font-size:1rem;font-weight:400}
+#accountBox input:focus{border-color:var(--mint);outline:0;box-shadow:0 0 0 3px #63e8c42e}
+#accountBox input::placeholder{color:#94a6c0}
+#accountBox .codeInput{letter-spacing:.2em;font-family:Consolas,monospace;font-size:1.17rem}
+.entryForm .primary{margin:18px 0 0;width:100%;height:50px;font-size:1rem;border-radius:12px;position:relative;overflow:hidden}
+#accountBox[aria-busy=true] .primary:after{position:absolute;content:"";inset:0;background:linear-gradient(90deg,transparent,#ffffff8a,transparent);animation:scan 1s infinite}
+#accountBox .textBtn{display:block;margin:8px auto 0;background:none;border:0;color:#92efe0;padding:10px 4px;min-height:44px}
+#accountBox .textBtn:hover{text-decoration:underline}
+#accountBox output:empty{display:none}
+#accountBox output{font-size:.91rem}
+#accountBox output.error{color:#ffbcae}
+#accountBox .secureNote{border-top:1px solid #c3dbfc28;padding-top:18px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#a4b6cc;font-size:.8rem;text-align:center}
+.secureNote span,.stamp{display:flex;align-items:center;gap:7px}
+.secureNote svg{color:#42d79b;width:15px}
+.stamp{font-weight:700;letter-spacing:-.4px;font-size:1.08rem}
+.stamp>svg{width:36px;height:36px;color:var(--mint)}
+#accountBox .formActions{display:flex;justify-content:space-between;gap:7px;flex-wrap:wrap}
+#accountBox .formActions button{margin:6px 0 0;font-size:.86rem}
+#accountBox .formActions button:disabled{color:#b1bfd3;cursor:default;opacity:1}
+#accountBox .tabs{display:flex;flex-wrap:wrap}
+#accountBox .tabs button{font-family:inherit}
+#accountBox .identity{color:#b7f8ea}
+#accountBox #summary:empty{display:none}
+@media(max-width:800px){
+ .accountPage .accountLayout{width:min(90%,455px);grid-template-columns:1fr;gap:25px;min-height:calc(100svh - 112px);padding:40px 0;align-content:center}
+ .sceneInfo{grid-row:1;display:grid;grid-template-columns:1fr auto;gap:2px 6px;align-items:end;padding:0;text-shadow:0 1px 8px #02071b}
+ .sceneControls{grid-column:2;grid-row:1/3;gap:4px}
+ #sceneDots{display:none}
+ #scenery:after{background:linear-gradient(0deg,#050c1eee 0%,#050c1e22 55%,#050c1e91 81%,transparent)}
+ #scenery .landscape{height:285px;top:-42px;object-position:50% 54%;mask-image:linear-gradient(black 65%,transparent)}
+ #scenery{background:linear-gradient(150deg,#1e4565,#161730 70%)}
+ #scenery:before{top:150px}
+ .sceneInfo #credit{font-size:.68rem;grid-column:1/-1;margin:5px 0 0}
+ .sceneInfo #place{font-size:.76rem;justify-content:start;margin:0}
+ .sceneInfo .sceneTitle{font-size:clamp(1.15rem,5vw,1.55rem)}
+ .sceneInfo .sceneControls button{width:39px;height:39px}
+ .sceneInfo #place svg{width:14px}
+ .accountPage .accountLayout{align-content:start;gap:16px;padding:82px 0 72px}
+ #accountBox .secureNote{font-size:.77rem}
+ #accountBox .stamp{font-size:.94rem}
+ #accountBox .stamp svg{width:29px;height:29px}
+ .sceneTitle{font-size:1.45rem}.sceneControls,#place{justify-content:center}
+ #place{font-size:.87rem;margin:6px 0 10px}
+ #credit{margin:10px 0 0}
+ #scenery:before{mask-image:linear-gradient(0deg,transparent 5%,#0009 60%,transparent)}
+ #accountBox{padding:24px;gap:15px}
+ .accountPage~#askAI{bottom:12px}
+}
+@media(max-width:380px){#accountBox{padding:20px}.entryForm label{margin-top:18px}}
+@media(prefers-reduced-motion:reduce){.card:hover svg,button:active:not(:disabled){transform:none}}
+.visuallyHidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style></head>
 <body><a class="skip" href="#app" id="skip">Skip to content</a>
 <header><div class="wrap"><a class="brand" href="#lab" aria-label="VLSI Lab home"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="currentColor"/><path stroke="#092520" stroke-width="3" d="M5 21h7V11h7v14h6V15h6"/></svg>VLSI Lab</a>
 <nav aria-label="Lab tools"><a href="#lab">Simulator</a><a href="#learn">Learn</a><a href="#verilog">Verilog</a><a href="#tools">Calculators</a><a href="#projects">Projects</a></nav>
-<div class="utilities"><button id="find" aria-label="Search the lab" title="Search the lab (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><kbd>/</kbd></button><a class="btn" href="#progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-5m7 5V9m7 11V4" stroke-width="3"/></svg>My progress</a></div></div></header>
+<div class="utilities"><button id="find" aria-label="Search the lab" title="Search the lab (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><kbd>/</kbd></button><a class="btn" aria-label="My progress" href="#progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-5m7 5V9m7 11V4" stroke-width="3"/></svg>My progress</a><a href="#account" id="accountLink" class="btn">Sign in</a></div></div></header>
 <dialog id="finder" aria-label="Search the lab"><div class="row"><input type="search" aria-label="Search lessons, projects and tools" id="query" placeholder="Search lessons, projects and tools" autocomplete="off"><button id="closeFind" aria-label="Close search">✕</button></div><div id="matches"></div></dialog>
 <main id="app" tabindex="-1"></main>
-<button id="askAI" aria-haspopup="dialog" aria-controls="tutor"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 7V3m-2 0h4M2 12v4m20-4v4"/><rect x="5" y="7" width="14" height="13" rx="4"/><path d="M9 12v1m6-1v1m-5 3h4"/></svg>Ask AI</button>
+<button id="askAI" aria-label="Ask AI" aria-haspopup="dialog" aria-controls="tutor"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 7V3m-2 0h4M2 12v4m20-4v4"/><rect x="5" y="7" width="14" height="13" rx="4"/><path d="M9 12v1m6-1v1m-5 3h4"/></svg>Ask AI</button>
 <dialog id="tutor" aria-label="VLSI AI tutor">
  <div class="bar row"><strong>VLSI AI tutor</strong><button id="clearChat">New chat</button><button id="chatHistory" aria-expanded="false" aria-controls="chatShelf">History</button><button id="closeChat" aria-label="Close AI tutor">✕</button></div>
  <section id="chatShelf" aria-label="Saved chats" hidden></section>
@@ -209,7 +328,7 @@ button:active,.btn:active{transform:scale(.98)}
   <p>Check sources before relying on answers. Keep private details out of questions.</p>
  </form>
 </dialog>
-<footer><span>VLSI Lab · Digital design playground</span><a href="#portfolio">Project portfolio</a><a href="https://github.com/charan14-ops/vlsi-lab">Source on GitHub</a></footer>
+<footer><span>VLSI Lab · Digital design playground</span><a href="#portfolio">Project portfolio</a><a class="sourceLink" href="https://github.com/charan14-ops/vlsi-lab"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Source on GitHub</a></footer>
 <script>
 'use strict';
 // The simulator and Verilog exercises share a two-state, single-bit model.
@@ -720,10 +839,62 @@ function decodeRows(rows,uid){
  return {lessons:rows.filter(r=>r.kind==='lesson').map(r=>Number(r.item)),
   projects:rows.filter(r=>r.kind==='bookmark').map(r=>r.item)};
 }
+// Stop timers and media listeners when the student navigates away.
+let leaveAccount=()=>{};
+const scenes=[
+ ['fuji','Mount Fuji','Yamanashi, Japan','Jettapol Angkitanon','zw-93eDrovk'],
+ ['jaipur','Hawa Mahal','Jaipur, India','Ankit Oscar Xalxo','xnxIZBHojxw'],
+ ['aurora','Northern lights','Ersfjordbotn, Norway','Federico Bottos','uWmWoH9maR4']
+];
+function lineIcon(path){
+ return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>';
+}
+function setupScenery(){
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ let index=0,paused=motion.matches,timer;
+ const pause=$('pauseScene');
+ function schedule(){
+  clearInterval(timer);
+  if(!paused&&!document.hidden)timer=setInterval(()=>show(index+1),10000);
+ }
+ function show(next){
+  index=(next+scenes.length)%scenes.length;
+  const [,name,location,artist,id]=scenes[index];
+  $('sceneName').textContent=name;$('scenePlace').textContent=location;
+  $('credit').textContent='Photo by '+artist+' on Unsplash';
+  $('credit').href='https://unsplash.com/photos/'+id;
+  document.querySelectorAll('.landscape').forEach((el,i)=>el.classList.toggle('current',i===index));
+  document.querySelectorAll('#sceneDots i').forEach((el,i)=>el.classList.toggle('active',i===index));
+  schedule();
+ }
+ function setPause(value){
+  paused=value;
+  pause.innerHTML=lineIcon(paused?'M8 5l11 7-11 7Z':'M8 5v14M16 5v14');
+  pause.setAttribute('aria-label',paused?'Play scenery':'Pause scenery');schedule();
+ }
+ $('prevScene').onclick=()=>show(index-1);
+ $('nextScene').onclick=()=>show(index+1);
+ pause.onclick=()=>setPause(!paused);
+ const reduce=()=>{if(motion.matches)setPause(true)};
+ motion.addEventListener('change',reduce);
+ document.addEventListener('visibilitychange',schedule);
+ show(0);setPause(paused);
+ return ()=>{clearInterval(timer);motion.removeEventListener('change',reduce);document.removeEventListener('visibilitychange',schedule)};
+}
 async function account(){
- app.innerHTML=title('Account','Sign-in lasts until this page is reloaded or closed.')+
-  '<article class="panel" id="accountBox"><p role="status">Connecting…</p></article>';
+ app.classList.add('accountPage');
+ app.innerHTML='<h1 class="visuallyHidden">Account</h1><div id="scenery" aria-hidden="true">'+scenes.map(([file],i)=>'<img alt="" class="landscape" src="assets/'+file+'.webp" fetchpriority="'+(i?'low':'high')+'">').join('')+'</div>'+
+  '<div class="accountLayout"><section class="sceneInfo" aria-label="Scenery">'+
+  '<div id="sceneName" class="sceneTitle"></div><div id="place">'+lineIcon('M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z')+'<span id="scenePlace"></span></div>'+
+  '<div class="sceneControls"><button id="prevScene" aria-label="Previous scene">'+lineIcon('M15 6l-6 6 6 6')+'</button><button id="pauseScene"></button><button id="nextScene" aria-label="Next scene">'+lineIcon('M9 6l6 6-6 6')+'</button><span id="sceneDots" aria-hidden="true"><i></i><i></i><i></i></span></div>'+
+  '<a id="credit" target="_blank" rel="noopener noreferrer"></a></section>'+
+  '<article class="panel" id="accountBox"><p role="status">Connecting…</p></article></div>';
  const box=$('accountBox');
+ const stamp='<div class="stamp">'+document.querySelector('.brand svg').outerHTML+'VLSI Lab</div>';
+ const security='<p class="secureNote"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M11.9 1.036c-.015-.986-1.26-1.41-1.874-.637L.764 12.05C-.33 13.427.65 15.455 2.409 15.455h9.579l.113 7.51c.014.985 1.259 1.408 1.873.636l9.262-11.653c1.093-1.375.113-3.403-1.645-3.403h-9.642z"/></svg>Sign-in by Supabase</span>Your session ends when you reload or close this tab.</p>';
+ const stopSlides=setupScenery();
+ let countdown,resendAfter=0,lastAddress='';
+ leaveAccount=()=>{stopSlides();clearInterval(countdown)};
  let db;
  try{
   db=await connectAccount();
@@ -746,37 +917,73 @@ async function account(){
   const buttons=box.querySelectorAll('button');
   buttons.forEach(b=>b.disabled=true);
   const status=box.querySelector('output');
-  status.textContent='Working…';
-  try{await task(status)}catch{status.textContent=message}
-  finally{buttons.forEach(b=>b.disabled=false);box.removeAttribute('aria-busy')}
+  status.classList.remove('error');status.textContent='Working…';
+  try{await task(status)}catch{status.classList.add('error');status.textContent=message}
+  finally{
+   box.removeAttribute('aria-busy');
+   buttons.forEach(b=>b.disabled=b.id==='resend'&&Date.now()<resendAfter);
+   if($('resend')&&Date.now()>=resendAfter)$('resend').disabled=false;
+  }
  }
- function start(){
-  box.innerHTML='<h2>Sign in or create an account</h2><p>Enter your email to receive a one-time code. Your first sign-in creates a VLSI Lab account. Supabase manages sign-in and Brevo delivers the email.</p><form class="wide"><label>Email<input type="email" autocomplete="email" required maxlength="254"></label><button class="primary section">Send code</button> <button type="submit" value="existing">I already have a code</button></form><output></output>';
+ function start(address=''){
+  clearInterval(countdown);
+  box.innerHTML=stamp+'<form class="entryForm"><h2>Welcome to VLSI Lab</h2><p>Use an email code to sign in or create an account. Save chats and sync your progress.</p>'+
+   '<label>Email<span class="fieldIcon">'+lineIcon('M3 5h18v14H3ZM3 6l9 7 9-7')+'<input type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254" spellcheck="false"></span></label>'+
+   '<button class="primary">Send code '+lineIcon('M4 12h16m-6-6 6 6-6 6')+'</button><button class="textBtn" type="submit" value="existing">I already have a code</button></form><output aria-live="polite"></output>'+security;
+  const input=box.querySelector('input');
+  if(address){input.value=address;input.focus()}
+
   box.querySelector('form').onsubmit=e=>{
    e.preventDefault();
-   const email=box.querySelector('input').value.trim();
+   const email=input.value.trim();
    if(e.submitter?.value==='existing'){confirmEmail(email);return}
-   run(async()=>{
-    const {error}=await db.auth.signInWithOtp({email});
-    if(error)throw error;
-    if(box.isConnected)confirmEmail(email);
-   },'Unable to send a code. Check your email address and wait before retrying.');
+   if(email===lastAddress&&Date.now()<resendAfter){
+    confirmEmail(email);return;
+   }
+   sendCode(email);
   };
  }
- function confirmEmail(email){
-  box.innerHTML='<h2>Check your inbox</h2><form class="wide"><label>Email code<input required type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10"></label><div class="tabs section"><button class="primary">Verify code</button><button type="button">Start over</button></div></form><output></output>';
-  box.querySelector('[type=button]').onclick=start;
+ function sendCode(email){
+  run(async()=>{
+   const {error}=await db.auth.signInWithOtp({email});
+   if(error)throw error;
+   if(box.isConnected){lastAddress=email;resendAfter=Date.now()+60000;confirmEmail(email,true)}
+  },'Unable to send a code. Check your email address and wait before retrying.');
+ }
+ function confirmEmail(email,sent=false){
+  clearInterval(countdown);
+  box.innerHTML=stamp+'<form class="entryForm"><h2>Check your inbox</h2><p>Enter the code sent to <strong class="identity"></strong>.</p>'+
+   '<label>Email code<span class="fieldIcon">'+lineIcon('M5 10h14v11H5ZM8 10V7a4 4 0 0 1 8 0v3M12 14v3')+'<input class="codeInput" required type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" placeholder="••••••"></span></label>'+
+   '<button class="primary">Verify code '+lineIcon('M4 12h16m-6-6 6 6-6 6')+'</button><div class="formActions"><button class="textBtn" type="button" id="editEmail">Edit email</button><button class="textBtn" type="button" id="resend">Resend code</button></div></form><output aria-live="polite"></output>'+security;
+  box.querySelector('.identity').textContent=email;
+  const input=box.querySelector('input'),resend=$('resend');
+  input.focus();
+  input.onpaste=e=>{
+   const digits=e.clipboardData.getData('text').replace(/[\s-]/g,'');
+   if(/^[0-9]{6,10}$/.test(digits)){e.preventDefault();input.value=digits}
+  };
+  function update(){
+   const seconds=email===lastAddress?Math.max(0,Math.ceil((resendAfter-Date.now())/1000)):0;
+   resend.disabled=seconds>0||box.hasAttribute('aria-busy');
+   resend.textContent=seconds?'Resend in '+seconds+'s':'Resend code';
+   if(!seconds)clearInterval(countdown);
+  }
+  countdown=setInterval(update,1000);update();
+  if(sent)box.querySelector('output').textContent='Code sent. Check spam if it hasn’t arrived.';
+  $('editEmail').onclick=()=>start(email);
+  resend.onclick=()=>{if(email!==lastAddress||Date.now()>=resendAfter)sendCode(email)};
   box.querySelector('form').onsubmit=e=>{
    e.preventDefault();
-   const token=box.querySelector('input').value.trim();
+   const token=input.value.trim();
    run(async()=>{
     const {data,error}=await db.auth.verifyOtp({email,token,type:'email'});
-    if(error||!data.session)throw Error('Verification failed');
+    if(error||!data.session){input.select();throw Error('Verification failed')}
     if(box.isConnected)await signedIn(data.session.user);
-   },'Code verification failed. Try again or request a fresh code.');
+   },'Code verification failed. Check the digits or request a new code.');
   };
  }
  async function signedIn(user){
+  clearInterval(countdown);
   document.dispatchEvent(new CustomEvent('lab-session',{detail:user.id}));
   box.innerHTML='<h2>Progress sync</h2><p class="identity"></p><p>Merge this browser’s completed lessons and saved projects with your account. This also copies cloud items to this browser. Removed bookmarks may return. Your name and notes stay local.</p><p>Only merge on a personal device. Signing out keeps local progress.</p><div class="tabs"><button class="primary">Merge progress</button><button>Sign out</button></div><output></output><div class="wide" id="summary"></div>';
   box.querySelector('.identity').textContent=user.email;
@@ -1284,6 +1491,7 @@ function setupSearch(){
  });
 }
 function route(){
+ leaveAccount();leaveAccount=()=>{};app.classList.remove('accountPage');
  stopCycle();
  const [key,target]=(location.hash.slice(1)||'lab').split('/');
  if(key==='lab'&&Object.hasOwn(gates,target))gate=target;
@@ -1309,5 +1517,6 @@ try{
  if(Array.isArray(stored))stored.filter(validProject).forEach(id=>bookmarks.add(id));
 }catch{saved=false}
 $('skip').onclick=e=>{e.preventDefault();app.focus()};
+document.addEventListener('lab-session',e=>{$('accountLink').textContent=e.detail?'Account':'Sign in'});
 setupTutor();setupSearch();window.addEventListener('hashchange',route);route();
 </script></body></html>
