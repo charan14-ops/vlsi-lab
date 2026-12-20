@@ -1,0 +1,5 @@
+read_verilog -sv rtl/debounce.sv
+hierarchy -check -top debounce
+synth -flatten -top debounce
+check -assert
+tee -o build/stat.json stat -json

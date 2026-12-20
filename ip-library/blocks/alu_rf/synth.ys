@@ -1,0 +1,5 @@
+read_verilog -sv rtl/alu_rf.sv
+hierarchy -check -top alu_rf
+synth -flatten -top alu_rf
+check -assert
+tee -o build/stat.json stat -json

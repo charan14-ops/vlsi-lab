@@ -1,0 +1,5 @@
+read_verilog -sv rtl/crc.sv
+hierarchy -check -top crc
+synth -flatten -top crc
+check -assert
+tee -o build/stat.json stat -json
