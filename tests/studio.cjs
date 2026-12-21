@@ -85,7 +85,7 @@ for(const key of ['uart','spi']){
  await click('#runTick');
  await go('projects');
  await page.waitForTimeout(650);
- assert.equal(await page.locator('.serialProjects a').count(),7);
+ assert.equal(await page.locator('.serialProjects a').count(),8);
 }
 console.log('PASS mobile zoom, error inspection, keyboard stepping, serial steps, fault injection, project links and playback cleanup');
 await click('.serialProjects a[href="#fsm"]');
@@ -160,9 +160,26 @@ await page.locator('#arg1').fill('2');
 await click('#mathEnd');
 assert.equal(await result.innerText(),'127 full packets · 1 left');
 console.log('PASS arithmetic stepping, signed boundary, invalid inputs and zero divisor recovery');
+await go('alu');
+await click('[data-flag="N"]');await click('[data-flag="V"]');
+await click('#aluClock');
+assert.match(await page.locator('#aluStatus').innerText(),/All four flags correct · NZCV 1001/);
+await click('#carryDemo');
+assert.match(await page.locator('#aluReg').innerText(),/Y = 128/);
+await click('#aluClock');
+assert.match(await page.locator('#aluReg').innerText(),/NZCV 0110/);
+await click('#borrowDemo');await click('#aluClock');
+assert.match(await page.locator('#aluReg').innerText(),/NZCV 1000/);
+await click('[data-op="6"]');
+assert.ok(await page.locator('#aluB').isDisabled());
+await page.locator('#aluA').fill('256');
+assert.ok(await page.locator('#aluClock').isDisabled());
+await click('#aluReset');
+assert.equal(await page.locator('#flowLog li').count(),0);
+console.log('PASS ALU predictions, register hold, validation and reset');
 for(const width of [1366,390,320,768,1024]){
  await page.setViewportSize({width,height:930});
- for(const key of ['lab','learn','projects','progress','portfolio','timing','verilog','kmap','adder','tools','fifo','pwm','uart','spi','fsm','pipeline','arbiter','booth','divider']){
+ for(const key of ['lab','learn','projects','progress','portfolio','timing','verilog','kmap','adder','tools','fifo','pwm','uart','spi','fsm','pipeline','arbiter','booth','divider','alu']){
  await page.goto('https://lab.invalid/#'+key);
  await page.locator('main[data-page="'+key+'"] .studioHero').waitFor();
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);

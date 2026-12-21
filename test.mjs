@@ -167,3 +167,16 @@ for(let x=0;x<256;x++)for(let y=0;y<256;y++){
  for(let i=1;i<=8;i++)if(divide[i].a!==(x>>(8-i))%y)throw Error('Partial remainder');
 }
 console.log('PASS: 65536 Booth products and 65536 division cases including zero divisors');`,{console});
+
+runInNewContext(dashboard+`
+for(let a=0;a<256;a++)for(let b=0;b<256;b++){
+ const x=a>127?a-256:a,t=b>127?b-256:b;
+ const values=[a+b,a-b,a&b,a|b,a^b,255-a,a*2,Math.floor(a/2)];
+ for(let op=0;op<8;op++){
+  const r=aluStep(op,a,b),y=(values[op]+256)%256;
+  const exact=op===0?x+t:op===1?x-t:0;
+  const c=[a+b>255,a>=b,false,false,false,false,a>=128,a%2][op];
+  if(r.y!==y||r.n!==+(y>=128)||r.z!==+(y===0)||r.c!==+c||r.v!==+(exact>127||exact< -128))throw Error('ALU '+[op,a,b]);
+ }
+}
+console.log('PASS 524288 ALU results and flags');`,{console});

@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4sWWZHXMTVTZ6vG7KVee6UVV65JJqBEOS/UPHLalH6U=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kAsKf1a0i9nyV2BwxdVmV3ka9BIvnEH1jSyiHedi6U4=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>VLSI Lab · Digital logic simulator</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2235%22%20height%3D%2235%22%20viewBox%3D%220%200%2036%2036%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2234%22%20height%3D%2234%22%20rx%3D%2210%22%20fill%3D%22%2362ead0%22%2F%3E%3Cpath%20stroke%3D%22%23092520%22%20stroke-width%3D%223%22%20d%3D%22M5%2021h7V11h7v14h6V15h6%22%2F%3E%3C%2Fsvg%3E">
 <meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
@@ -547,6 +547,7 @@ button:active,.btn:active{transform:scale(.98)}
 .mathLab tbody tr:last-child{background:#1b3b48;color:#9dfbe2}
 .mathLab td,.mathLab th{padding:7px 3px}
 @media(max-width:620px){.mathLab .tabs button{padding:8px 6px;font-size:.84rem}.regBits{gap:2px}}
+.dataBits.aluFlags{grid-template-columns:repeat(4,minmax(0,1fr))}.aluFlags button{font-size:.93rem}.mathInputs label span{display:block;font:500 .86rem Consolas,monospace;margin-top:6px}#aluReg .regBits{margin:12px 0}#aluOps{margin-bottom:18px}
 </style></head>
 <body><a class="skip" href="#app" id="skip">Skip to content</a>
 <header><div class="wrap"><a class="brand" href="#lab" aria-label="VLSI Lab home"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="currentColor"/><path stroke="#092520" stroke-width="3" d="M5 21h7V11h7v14h6V15h6"/></svg>VLSI Lab</a>
@@ -697,11 +698,12 @@ const illustrations=[
  '<path d="M9 14h31v56H9m0-37h31M9 51h31m0-9h66l-14-14m14 14L92 56" stroke-width="3"/>',
  '<path d="M4 20h24v44H4zm42 0h24v44H46zm42 0h24v44H88zM28 42h18m24 0h18" stroke-width="3"/>',
  '<path d="M25 10l66 64M91 10 25 74M10 42h96" stroke-width="3"/>',
- '<path d="M10 42h96" stroke-width="4"/><circle cx="58" cy="17" r="8"/><circle cx="58" cy="67" r="8"/>'
+ '<path d="M10 42h96" stroke-width="4"/><circle cx="58" cy="17" r="8"/><circle cx="58" cy="67" r="8"/>',
+ '<path d="M16 8l42 18L100 8v43L58 76 16 51ZM58 76v8M27 0v13m64-13v13" stroke-width="3"/>'
 ];
 function lab(){
  samples=[];
- const cards=[['learn','Digital logic','12 interactive lessons','Learn digital logic'],['timing','Timing lab','Explore clock edges','D flip-flop timing lab'],['verilog','Verilog playground','Test an expression','Open Verilog playground'],['kmap','Karnaugh map','Simplify Boolean logic','Karnaugh map'],['adder','8-bit adder','Compare carry and overflow','8-bit adder'],['tools','Electronics tools','Calculate voltage and timing','Electronics tools'],['fifo','FIFO buffer','Queue sensor samples','FIFO buffer'],['pwm','PWM waveform','Tune an LED driver','PWM waveform'],['uart','UART telemetry','Frame a sensor byte','UART telemetry'],['spi','SPI display','Drive a serial bus','SPI display'],['fsm','Sequence detector','Spot overlapping markers','Sequence detector'],['arbiter','Round-robin arbiter','Share a bus fairly','Round-robin arbiter'],['pipeline','Elastic pipeline','Trace backpressure','Elastic pipeline'],['booth','Booth multiplier','Multiply signed bytes','Booth multiplier'],['divider','Restoring divider','Divide unsigned bytes','Restoring divider']];
+ const cards=[['learn','Digital logic','12 interactive lessons','Learn digital logic'],['timing','Timing lab','Explore clock edges','D flip-flop timing lab'],['verilog','Verilog playground','Test an expression','Open Verilog playground'],['kmap','Karnaugh map','Simplify Boolean logic','Karnaugh map'],['adder','8-bit adder','Compare carry and overflow','8-bit adder'],['tools','Electronics tools','Calculate voltage and timing','Electronics tools'],['fifo','FIFO buffer','Queue sensor samples','FIFO buffer'],['pwm','PWM waveform','Tune an LED driver','PWM waveform'],['uart','UART telemetry','Frame a sensor byte','UART telemetry'],['spi','SPI display','Drive a serial bus','SPI display'],['fsm','Sequence detector','Spot overlapping markers','Sequence detector'],['arbiter','Round-robin arbiter','Share a bus fairly','Round-robin arbiter'],['pipeline','Elastic pipeline','Trace backpressure','Elastic pipeline'],['booth','Booth multiplier','Multiply signed bytes','Booth multiplier'],['divider','Restoring divider','Divide unsigned bytes','Restoring divider'],['alu','8-bit ALU','Predict processor flags','8-bit ALU']];
  app.innerHTML='<div class="row intro"><div>'+title('Logic gate simulator','Switch the inputs or select a truth-table row to see the circuit respond.')+'</div><button id="practice" class="primary">'+glyph('M8 3h8v6a4 4 0 0 1-8 0ZM8 5H3q0 7 6 7m7-7h5q0 7-6 7m-3 2v5m-5 2h10')+'Practice mode</button></div>'+
  '<div id="challenge" hidden></div><section class="panel simulator" aria-label="Interactive circuit"><div class="bar"><div class="gateList">'+Object.keys(gates).map(g=>'<button data-g="'+g+'">'+symbol(g)+g+'</button>').join('')+'</div><button class="reset" id="reset">'+glyph('M3 4v6h6M3 10a9 9 0 1 1 1 7',17)+'Reset</button></div>'+
  '<div class="lab"><div class="board"><div class="row"><span class="live">Live circuit</span><div class="labActions"><button id="scopeToggle" aria-expanded="false" aria-controls="scope">'+glyph('M2 13h5V5h6v13h5v-5h4',17)+'Signals</button><button class="quiet" id="auto">'+glyph('M6 4 20 12 6 20Z',16)+'Auto cycle</button></div></div><div class="diagram" id="diagram"></div><div class="row readout"><span id="eq" class="eq mono" aria-live="polite"></span><a href="#verilog" id="edit">'+glyph('m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',18)+'View Verilog</a></div></div>'+
@@ -1449,8 +1451,94 @@ module tb;
 endmodule
 `;
 }
+// This ALU defines subtraction carry as no borrow.
+function aluStep(op,a,b){
+ const wide=[a+b,a+255-b+1,a&b,a|b,a^b,255-a,a<<1,a>>1][op];
+ const y=wide&255;
+ const overflow=op===0?~(a^b)&(a^y):op===1?(a^b)&(a^y):0;
+ return {y,n:y>>7,z:Number(y===0),c:op===7?a&1:wide>>8,v:(overflow>>7)&1};
+}
+const aluRTL={
+ source:`// Registered 8-bit ALU. Flags are negative, zero, carry, overflow.
+// Subtraction uses C=1 when no borrow is needed.
+module alu8(input clk, rst, input [2:0] op, input [7:0] a,b,
+            output reg [7:0] y, output reg [3:0] flags);
+  reg [8:0] tmp;
+  reg ov;
+  always @* begin
+    ov = 0;
+    case (op)
+      0: begin
+        tmp = {1'b0,a}+b;
+        ov = (a[7]==b[7]) && (tmp[7]!=a[7]);
+      end
+      1: begin
+        tmp = {1'b0,a}+{1'b0,~b}+9'd1;
+        ov = (a[7]!=b[7]) && (tmp[7]!=a[7]);
+      end
+      2: tmp = {1'b0,a & b};
+      3: tmp = {1'b0,a | b};
+      4: tmp = {1'b0,a ^ b};
+      5: tmp = {1'b0,~a};
+      6: tmp = {a,1'b0};
+      7: tmp = {a[0],1'b0,a[7:1]};
+      default: tmp = 0;
+    endcase
+  end
+  always @(posedge clk) begin
+    if (rst) begin y <= 0; flags <= 4'b0100; end
+    else begin
+      y <= tmp[7:0];
+      flags <= {tmp[7],tmp[7:0]==0,tmp[8],ov};
+    end
+  end
+endmodule
+`,
+ bench:`\`timescale 1ns/1ps
+module tb;
+  reg clk=0, rst=1;
+  reg [2:0] op;
+  reg [7:0] a,b;
+  wire [7:0] y;
+  wire [3:0] flags;
+  alu8 dut(clk,rst,op,a,b,y,flags);
+  integer i,j,k,s,t,calc;
+  reg carry,overflow;
+  reg [7:0] want;
+  always #5 clk=~clk;
+  initial begin
+    @(posedge clk); #1;
+    if ({y,flags}!==12'h004) $fatal(1,"Reset");
+    rst=0;
+    for(k=0;k<8;k=k+1)
+      for(i=0;i<256;i=i+1)
+        for(j=0;j<256;j=j+1) begin
+          op=k; a=i; b=j;
+          s=i>127?i-256:i; t=j>127?j-256:j;
+          carry=0; calc=0;
+          case(k)
+            0: begin want=i+j; carry=i+j>255; calc=s+t; end
+            1: begin want=i-j; carry=i>=j; calc=s-t; end
+            2: want=i&j;
+            3: want=i|j;
+            4: want=i^j;
+            5: want=255-i;
+            6: begin want=i*2; carry=i>=128; end
+            7: begin want=i/2; carry=i%2; end
+          endcase
+          overflow=calc>127 || calc< -128;
+          @(posedge clk); #1;
+          if ({y,flags}!=={want,want[7],want==0,carry,overflow})
+            $fatal(1,"ALU op %d inputs %d %d",k,i,j);
+        end
+    $display("PASS alu8 524288 results and flags");
+    $finish;
+  end
+endmodule
+`
+};
 function library(){
- app.innerHTML=title('Project library','Open a walkthrough to trace the gates. Download the module and testbench to check every input in Icarus Verilog.')+'<h2 class="section">Clocked RTL projects</h2><div class="serialProjects">'+serialRTL.map(({name},i)=>'<a href="#'+(i?'spi':'uart')+'">'+name+' →<span>Step through '+(i?'clock edges':'a sensor frame')+' · Download RTL and tests</span></a>').join('')+'<a href="#fsm">Sequence detector →<span>Find overlapping markers · Download RTL and tests</span></a><a href="#arbiter">Round-robin arbiter →<span>Share a bus between four devices</span></a><a href="#pipeline">Elastic pipeline →<span>Trace stalls and backpressure</span></a><a href="#booth">Booth multiplier →<span>Scale a signed sensor reading</span></a><a href="#divider">Restoring divider →<span>Group samples into packets</span></a></div><h2>Combinational projects</h2><p id="storageNotice" role="status" class="error"></p><div class="grid">'+projects.map(project=>{
+ app.innerHTML=title('Project library','Open a walkthrough to trace the gates. Download the module and testbench to check every input in Icarus Verilog.')+'<h2 class="section">Clocked RTL projects</h2><div class="serialProjects">'+serialRTL.map(({name},i)=>'<a href="#'+(i?'spi':'uart')+'">'+name+' →<span>Step through '+(i?'clock edges':'a sensor frame')+' · Download RTL and tests</span></a>').join('')+'<a href="#fsm">Sequence detector →<span>Find overlapping markers · Download RTL and tests</span></a><a href="#arbiter">Round-robin arbiter →<span>Share a bus between four devices</span></a><a href="#pipeline">Elastic pipeline →<span>Trace stalls and backpressure</span></a><a href="#booth">Booth multiplier →<span>Scale a signed sensor reading</span></a><a href="#divider">Restoring divider →<span>Group samples into packets</span></a><a href="#alu">8-bit ALU →<span>Predict processor flags</span></a></div><h2>Combinational projects</h2><p id="storageNotice" role="status" class="error"></p><div class="grid">'+projects.map(project=>{
   const [name,id,desc]=project;
   const {source,bench,rows,headers}=artifacts(project);
   const head=headers.map(h=>'<th scope="col">'+h+'</th>').join('');
@@ -2233,7 +2321,7 @@ function setupTutor(){
 }
 function setupSearch(){
  const modal=$('finder'),input=$('query'),results=$('matches');
- const entries=[['Booth multiplier · signed arithmetic','booth','Project'],['Restoring divider · quotient and remainder','divider','Project'],['Round-robin bus arbitration · fairness','arbiter','Project'],['Elastic pipeline · valid ready backpressure','pipeline','Project'],['Sequence detector · FSM · 1011','fsm','Project'],['UART serial telemetry · 8N1','uart','Project'],['SPI display writer · mode 0','spi','Project'],['FIFO buffer · queue','fifo','Simulator'],['PWM waveform · duty cycle','pwm','Simulator'],['Logic gate simulator','lab','Simulator'],['D flip-flop timing lab','timing','Simulator'],['Verilog playground','verilog','Tool'],['Karnaugh map · K-map','kmap','Tool'],['8-bit adder · binary overflow','adder','Tool'],['My progress','progress','Dashboard'],['Project portfolio','portfolio','Dashboard'],
+ const entries=[['8-bit ALU · processor flags','alu','Project'],['Booth multiplier · signed arithmetic','booth','Project'],['Restoring divider · quotient and remainder','divider','Project'],['Round-robin bus arbitration · fairness','arbiter','Project'],['Elastic pipeline · valid ready backpressure','pipeline','Project'],['Sequence detector · FSM · 1011','fsm','Project'],['UART serial telemetry · 8N1','uart','Project'],['SPI display writer · mode 0','spi','Project'],['FIFO buffer · queue','fifo','Simulator'],['PWM waveform · duty cycle','pwm','Simulator'],['Logic gate simulator','lab','Simulator'],['D flip-flop timing lab','timing','Simulator'],['Verilog playground','verilog','Tool'],['Karnaugh map · K-map','kmap','Tool'],['8-bit adder · binary overflow','adder','Tool'],['My progress','progress','Dashboard'],['Project portfolio','portfolio','Dashboard'],
  ...(cloud?[['Account and sync','account','Sign in']]:[]),
  ...Object.keys(gates).map(name=>[name+' gate','lab/'+name,'Circuit']),
  ...lessons.map(([name],i)=>[name,'learn/'+i,'Lesson']),
@@ -2279,6 +2367,7 @@ const studioPages={
  timing:['Sequential logic','fuji','M12 2a10 10 0 1 1-.01 0M12 6v6l5 3'],
  kmap:['Boolean algebra','jaipur','M2 3h20v18H2ZM2 12h20M8 3v18M16 3v18'],
  booth:['Signed arithmetic','fuji','M5 5l14 14M19 5 5 19'],
+ alu:['Processor design','aurora','M3 3l9 5 9-5v12l-9 6-9-6Z'],
  divider:['Integer arithmetic','aurora','M3 12h18M11 5h2v2h-2zm0 12h2v2h-2z'],
  arbiter:['Shared resources','fuji','M3 6h6v12H3m18-6H9m7-5 5 5-5 5'],
  pipeline:['Data flow','aurora','M2 6h5v12H2zm8 0h5v12h-5zm8 0h4v12h-4z'],
@@ -2810,6 +2899,58 @@ function arithmeticLab(div){
  $('mathReset').onclick=()=>{index=0;draw()};
  preset(0);
 }
+function aluLab(){
+ const ops=['ADD','SUB','AND','OR','XOR','NOT','SHL','SHR'];
+ const binary=x=>x.toString(2).padStart(8,'0');
+ const signed=x=>x>127?x-256:x;
+ app.innerHTML=title('8-bit ALU','Predict the result flags, then clock a processor instruction into the output register.')+
+ '<div class="pairLabs"><article class="panel bench mathLab"><div class="tabs" id="aluOps">'+ops.map((o,i)=>'<button data-op="'+i+'">'+o+'</button>').join('')+'</div>'+
+ '<div class="mathInputs">'+['A','B'].map((l,i)=>'<label>Operand '+l+'<input type="number" required min="0" max="255" id="alu'+l+'" value="'+(i?1:127)+'"><span id="bits'+l+'"></span></label>').join('')+'</div>'+
+ '<div class="tabs"><button id="signedDemo">127 + 1</button><button id="carryDemo">255 + 1</button><button id="borrowDemo">0 − 1</button></div>'+
+ '<h3 class="section">Predict the flags</h3><p>Tap each flag you expect to be 1. Leave the rest at 0.</p><div class="dataBits aluFlags">'+['N','Z','C','V'].map(l=>'<button data-flag="'+l+'" aria-pressed="false">'+l+' · 0</button>').join('')+'</div>'+
+ '<div class="tabs"><button class="primary" id="aluClock">Clock +1</button><button id="aluReset">Reset</button></div>'+
+ '<div class="flowRead" role="status"><strong id="aluStatus"></strong><p id="aluExplain"></p></div><div id="aluReg"></div><ol id="flowLog"></ol></article>'+
+ '<div class="panel bench guide"><h2>Carry or overflow?</h2><ol><li>Start with 127 + 1. The result is 128 unsigned or −128 signed. Predict N and V, then clock once.</li><li>Select 255 + 1. The byte wraps to zero. Predict Z and C. Compare both entries in the clock log.</li><li>Try 0 − 1. Borrow is required, so C clears. The stored byte is 255, or −1 signed.</li><li>Try SHL with A = 128. The top bit moves into carry. SHR shifts right and fills with zero.</li></ol><p>N copies the top bit. Z marks zero. C records carry, no borrow or a shifted-out bit. V marks signed overflow for ADD and SUB. Logic operations clear C and V.</p><a href="#adder">Inspect the adder →</a></div></div>'+
+ '<section class="panel bench"><h2>Build a registered datapath</h2><ol><li>Use a three-bit opcode to select ADD through SHR in the order above. NOT and both one-bit shifts use only A.</li><li>Keep a ninth bit for carry. Register the low byte and NZCV together on the rising edge. Synchronous reset sets the byte to zero and NZCV to 0100.</li><li>Save both files together and run the commands below with Icarus Verilog. Expect PASS alu8 after all 524,288 cases.</li></ol><div class="tabs">'+download('alu8.v',aluRTL.source,'Module .v')+download('alu8_tb.sv',aluRTL.bench,'Testbench .sv')+'</div><pre>iverilog -g2012 -s tb -o alu.vvp alu8.v alu8_tb.sv\nvvp alu.vvp</pre><details><summary>Inspect Verilog</summary><pre id="aluCode"></pre></details></section>';
+ $('aluCode').textContent=aluRTL.source;
+ const a=$('aluA'),b=$('aluB'),buttons=app.querySelectorAll('[data-op]'),flags=app.querySelectorAll('[data-flag]');
+ let op=0,clock=0;
+ function predict(el,on){
+  el.setAttribute('aria-pressed',String(on));
+  el.textContent=el.dataset.flag+' · '+Number(on);
+ }
+ function prepare(){
+  b.disabled=op>=5;
+  buttons.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===op)));
+  flags.forEach(el=>predict(el,false));
+  for(const f of [a,b])$(f===a?'bitsA':'bitsB').textContent=f.disabled?'Unused':f.validity.valid?binary(+f.value)+' · '+signed(+f.value)+' signed':'Enter 0–255';
+  $('aluClock').disabled=!a.validity.valid||(!b.disabled&&!b.validity.valid);
+  $('aluStatus').textContent='Next · '+ops[op]+' ('+op.toString(2).padStart(3,'0')+')';
+  $('aluExplain').textContent='The register holds its value until the next clock.';
+ }
+ function register(y,f){
+  $('aluReg').innerHTML='<b>Y = '+y+' · '+signed(y)+' signed · NZCV '+f+'</b><div class="regBits">'+Array.from(binary(y),v=>'<span class="bit'+v+'">'+v+'</span>').join('')+'</div>';
+ }
+ function sample(i,x){op=i;a.value=x;b.value=1;prepare()}
+ buttons.forEach((el,i)=>el.onclick=()=>{op=i;prepare()});
+ flags.forEach(el=>el.onclick=()=>predict(el,el.getAttribute('aria-pressed')!=='true'));
+ a.oninput=b.oninput=prepare;
+ $('signedDemo').onclick=()=>sample(0,127);
+ $('carryDemo').onclick=()=>sample(0,255);
+ $('borrowDemo').onclick=()=>sample(1,0);
+ $('aluClock').onclick=()=>{
+  const x=+a.value,t=b.disabled?0:+b.value,{y,n,z,c,v}=aluStep(op,x,t);
+  const actual=[n,z,c,v].join(''),miss=Array.from(flags).filter((el,i)=>el.textContent.slice(-1)!==actual[i]);
+  const instruction=ops[op]+' '+x+(op<5?', '+t:'');
+  register(y,actual);
+  $('aluStatus').textContent=miss.length?'Check '+miss.map(el=>el.dataset.flag).join(', ')+' · NZCV '+actual:'All four flags correct · NZCV '+actual;
+  $('aluExplain').textContent=op<2?'Signed result '+(op?signed(x)-signed(t):signed(x)+signed(t))+(v?' is outside −128 to 127. ':' fits in a byte. ')+(op?(c?'No borrow.':'Borrow required.'):(c?'Unsigned carry.':'No unsigned carry.')):op>=6?'Shifted out '+c+'.':'Bitwise result. Carry and overflow clear.';
+  const row=document.createElement('li');row.textContent=++clock+' · '+instruction+' → '+y+' · NZCV '+actual;
+  const log=$('flowLog');log.prepend(row);if(log.children.length>5)log.lastChild.remove();
+ };
+ $('aluReset').onclick=()=>{clock=0;$('flowLog').replaceChildren();sample(0,127);register(0,'0100')};
+ $('aluReset').click();
+}
 function route(){
  stopSerial();stopSerial=()=>{};
  leaveAccount();leaveAccount=()=>{};app.classList.remove('accountPage','focused');
@@ -2817,7 +2958,7 @@ function route(){
  stopCycle();
  const [key,target]=(location.hash.slice(1)||'lab').split('/');
  if(key==='lab'&&Object.hasOwn(gates,target))gate=target;
- const pages={lab,booth:()=>arithmeticLab(false),divider:()=>arithmeticLab(true),arbiter:()=>flowLab(false),pipeline:()=>flowLab(true),fsm:markerLab,uart:()=>serialLab(false),spi:()=>serialLab(true),fifo,pwm,learn,verilog:playground,tools,projects:library,progress,portfolio,timing,kmap,adder:byteLab};
+ const pages={lab,alu:aluLab,booth:()=>arithmeticLab(false),divider:()=>arithmeticLab(true),arbiter:()=>flowLab(false),pipeline:()=>flowLab(true),fsm:markerLab,uart:()=>serialLab(false),spi:()=>serialLab(true),fifo,pwm,learn,verilog:playground,tools,projects:library,progress,portfolio,timing,kmap,adder:byteLab};
  if(cloud)pages.account=account;
  const pageKey=Object.hasOwn(pages,key)?key:'lab';
  pages[pageKey]();

@@ -14,6 +14,8 @@ Filter lessons by completion and projects by saved status. On the calculators pa
 
 ## Clocked RTL projects
 
+The [8-bit ALU](https://charan14-ops.github.io/vlsi-lab/#alu) registers its output and four flags on a clock edge. Compare 127 + 1 with 255 + 1 to separate signed overflow from unsigned carry. Inputs are unsigned byte encodings, so enter 255 to represent signed −1. For subtraction, carry means no borrow. Logic operations clear C and V. Shifts move one bit into carry. The testbench checks eight instructions across every byte pair.
+
 - [Booth multiplier](https://charan14-ops.github.io/vlsi-lab/#booth) scales a signed byte by a signed gain. Start with −13 × 7. Follow the low bit and previous bit to see when the circuit adds, subtracts or shifts. A nine-bit accumulator handles the −128 boundary. The 16-bit product is −91 for the default example.
 - [Restoring divider](https://charan14-ops.github.io/vlsi-lab/#divider) divides an unsigned sample count by the number of samples per packet. For 173 ÷ 12 the quotient is 14 with 5 remaining. The zero-divisor case signals an error on load.
 
@@ -87,7 +89,7 @@ The browser playground evaluates one assignment to y using bits a and b, constan
 
 Open index.html directly or run `python -m http.server 8000 --bind 127.0.0.1` and visit http://127.0.0.1:8000/. No build step is required.
 
-Run `node test.mjs` to check the gates, timing transitions, parser, calculators, circuit models and data validation. The [verification workflow](.github/workflows/verify.yml) runs these checks and simulates all sixteen downloadable modules with Icarus. Its production job tests the public Pages URL at four viewport widths. Pages publishes independently, so check the deployment revision before interpreting production results.
+Run `node test.mjs` to check the gates, timing transitions, parser, calculators, circuit models and data validation. The [verification workflow](.github/workflows/verify.yml) runs these checks and simulates all seventeen downloadable modules with Icarus. Its production job tests the public Pages URL at four viewport widths. Pages publishes independently, so check the deployment revision before interpreting production results.
 
 ## Supabase rollout
 
