@@ -14,6 +14,11 @@ Filter lessons by completion and projects by saved status. On the calculators pa
 
 ## Clocked RTL projects
 
+- [Windowed watchdog](https://charan14-ops.github.io/vlsi-lab/#watchdog) accepts heartbeats on rising edges 2 through 4 after reset or service. A first-edge beat faults early. Missing the fourth edge faults late. Reset clears both. The monitor requires a running clock.
+- [Digital input filter](https://charan14-ops.github.io/vlsi-lab/#filter) changes output only after three consecutive synchronized samples disagree with the current output. It models a digital filter after synchronization.
+
+Select a trace, edit any of its 12 samples and step through the result. Edits recompute from reset. The timeline previews future edges. Each self-checking bench tests all 4,096 input sequences. These are educational designs without physical timing or safety qualification.
+
 [Processor studio](https://charan14-ops.github.io/vlsi-lab/#cpu) is a custom teaching architecture with a 16-word ROM, four byte registers and three rising edges per instruction. Start with the calibration, LED mask and countdown examples. Clock advances one phase. Back reverses one phase. Run stops at HALT or 4,096 clocks. Editing a byte or program requires Load changes. Download program.hex before switching examples to keep your work.
 
 Save lab_cpu.v and lab_cpu_tb.sv beside program.hex. Compile with `iverilog -g2012 -s tb -o cpu.vvp lab_cpu.v lab_cpu_tb.sv`. Run `vvp cpu.vvp` to verify the bundled programs for all 256 inputs or `vvp cpu.vvp +custom +input=37` to run the exported ROM. The processor expects external combinational instruction memory. Timing is modeled in clock edges without physical board delays.
@@ -93,7 +98,7 @@ The browser playground evaluates one assignment to y using bits a and b, constan
 
 Open index.html directly or run `python -m http.server 8000 --bind 127.0.0.1` and visit http://127.0.0.1:8000/. No build step is required.
 
-Run `node test.mjs` to check the gates, timing transitions, parser, calculators, circuit models and data validation. The [verification workflow](.github/workflows/verify.yml) runs these checks and simulates all eighteen downloadable modules with Icarus. Its production job tests the public Pages URL at four viewport widths. Pages publishes independently, so check the deployment revision before interpreting production results.
+Run `node test.mjs` to check the gates, timing transitions, parser, calculators, circuit models and data validation. The [verification workflow](.github/workflows/verify.yml) runs these checks and simulates all twenty downloadable modules with Icarus. Its production job tests the public Pages URL at four viewport widths. Pages publishes independently, so check the deployment revision before interpreting production results.
 
 ## Supabase rollout
 

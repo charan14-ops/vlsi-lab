@@ -200,3 +200,21 @@ for(const bad of ['','IN R4','JNZ R0, 1','LDI R0, 256','OUT R2, 4','HALT R0','NO
  if(!rejected)throw Error('Invalid assembly accepted');
 }
 console.log('PASS 768 CPU runs and invalid assembly checks');`,{console});
+
+runInNewContext(dashboard+`
+for(let n=0;n<4096;n++){
+ const bits=n.toString(2).padStart(12,'0');
+ const w=guardTrace(true,bits),f=guardTrace(false,bits);
+ let last=0,alarm=0,level=0;
+ for(let i=1;i<=12;i++){
+  if(!alarm){
+   if(bits[i-1]==='1'){if(i-last===1)alarm=1;last=i}
+   else if(i-last>=4)alarm=2;
+  }
+  const recent=bits.slice(0,i).slice(-3);
+  if(recent==='111')level=1;
+  if(recent==='000')level=0;
+  if(w[i-1].out!==alarm||f[i-1].out!==level)throw Error('Trace '+bits+' clock '+i);
+ }
+}
+console.log('PASS 98304 watchdog and filter clock checks');`,{console});

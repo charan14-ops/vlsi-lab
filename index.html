@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PyYI4envKsDSU2aMWo1jHtEdWjYTVxQpxLbUW9eBLFA=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yumZLs9830Mob8dNG3loXc3NaW2CxlKuCncI7RDeyJE=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>VLSI Lab · Digital logic simulator</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2235%22%20height%3D%2235%22%20viewBox%3D%220%200%2036%2036%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2234%22%20height%3D%2234%22%20rx%3D%2210%22%20fill%3D%22%2362ead0%22%2F%3E%3Cpath%20stroke%3D%22%23092520%22%20stroke-width%3D%223%22%20d%3D%22M5%2021h7V11h7v14h6V15h6%22%2F%3E%3C%2Fsvg%3E">
 <meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
@@ -556,7 +556,17 @@ button:active,.btn:active{transform:scale(.98)}
 .cpu .tabs,#cpuExamples{gap:6px;flex-wrap:wrap}
 .cpu button,#cpuExamples button{min-height:44px}
 #cpuError{color:#ffcb90}
-@media(max-width:620px){.cpu .tabs button{padding:8px;font-size:.85rem}.cpu .row{flex-wrap:wrap}.cpuRoute span{font-size:.8rem}}</style></head>
+@media(max-width:620px){.cpu .tabs button{padding:8px;font-size:.85rem}.cpu .row{flex-wrap:wrap}.cpuRoute span{font-size:.8rem}}
+#guardBits{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;margin:18px 0}
+#guardBits button{display:grid;justify-content:center;padding:7px 0;gap:4px;min-width:0;font:600 1.12rem Consolas,monospace}
+#guardBits small{color:#adbed6;font-size:.76rem}
+#guardBits .selected{outline:2px solid #ffd090;outline-offset:1px}
+#guardWave{display:block;width:100%;background:#0a1322;border-radius:10px;margin:14px 0;font:600 16px Consolas,monospace;fill:#bed5e9}
+.guard .tabs{gap:6px;flex-wrap:wrap}
+.guard .tabs button{min-height:44px;padding:8px}
+.guard .row{flex-wrap:wrap}
+@media(max-width:740px){#guardBits{grid-template-columns:repeat(6,1fr)}.guard .tabs button{font-size:.85rem;padding:7px}}
+</style></head>
 <body><a class="skip" href="#app" id="skip">Skip to content</a>
 <header><div class="wrap"><a class="brand" href="#lab" aria-label="VLSI Lab home"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="currentColor"/><path stroke="#092520" stroke-width="3" d="M5 21h7V11h7v14h6V15h6"/></svg>VLSI Lab</a>
 <nav aria-label="Lab tools"><a href="#lab">Simulator</a><a href="#learn">Learn</a><a href="#verilog">Verilog</a><a href="#tools">Calculators</a><a href="#projects">Projects</a></nav>
@@ -708,11 +718,13 @@ const illustrations=[
  '<path d="M25 10l66 64M91 10 25 74M10 42h96" stroke-width="3"/>',
  '<path d="M10 42h96" stroke-width="4"/><circle cx="58" cy="17" r="8"/><circle cx="58" cy="67" r="8"/>',
  '<path d="M16 8l42 18L100 8v43L58 76 16 51ZM58 76v8M27 0v13m64-13v13" stroke-width="3"/>',
- '<path d="M25 10h66v64H25zM39 24h38v36H39zM5 26h20M5 42h20M5 58h20M91 26h20M91 42h20M91 58h20" stroke-width="3"/>'
+ '<path d="M25 10h66v64H25zM39 24h38v36H39zM5 26h20M5 42h20M5 58h20M91 26h20M91 42h20M91 58h20" stroke-width="3"/>',
+ '<circle cx="58" cy="42" r="32"/><path d="M58 18v24l17 12" stroke-width="3"/>',
+ '<path d="M3 62h16V22h8v40h16V22h46v40h24" stroke-width="3"/>'
 ];
 function lab(){
  samples=[];
- const cards=[['learn','Digital logic','12 interactive lessons','Learn digital logic'],['timing','Timing lab','Explore clock edges','D flip-flop timing lab'],['verilog','Verilog playground','Test an expression','Open Verilog playground'],['kmap','Karnaugh map','Simplify Boolean logic','Karnaugh map'],['adder','8-bit adder','Compare carry and overflow','8-bit adder'],['tools','Electronics tools','Calculate voltage and timing','Electronics tools'],['fifo','FIFO buffer','Queue sensor samples','FIFO buffer'],['pwm','PWM waveform','Tune an LED driver','PWM waveform'],['uart','UART telemetry','Frame a sensor byte','UART telemetry'],['spi','SPI display','Drive a serial bus','SPI display'],['fsm','Sequence detector','Spot overlapping markers','Sequence detector'],['arbiter','Round-robin arbiter','Share a bus fairly','Round-robin arbiter'],['pipeline','Elastic pipeline','Trace backpressure','Elastic pipeline'],['booth','Booth multiplier','Multiply signed bytes','Booth multiplier'],['divider','Restoring divider','Divide unsigned bytes','Restoring divider'],['alu','8-bit ALU','Predict processor flags','8-bit ALU'],['cpu','Processor studio','Execute assembly','Processor studio']];
+ const cards=[['learn','Digital logic','12 interactive lessons','Learn digital logic'],['timing','Timing lab','Explore clock edges','D flip-flop timing lab'],['verilog','Verilog playground','Test an expression','Open Verilog playground'],['kmap','Karnaugh map','Simplify Boolean logic','Karnaugh map'],['adder','8-bit adder','Compare carry and overflow','8-bit adder'],['tools','Electronics tools','Calculate voltage and timing','Electronics tools'],['fifo','FIFO buffer','Queue sensor samples','FIFO buffer'],['pwm','PWM waveform','Tune an LED driver','PWM waveform'],['uart','UART telemetry','Frame a sensor byte','UART telemetry'],['spi','SPI display','Drive a serial bus','SPI display'],['fsm','Sequence detector','Spot overlapping markers','Sequence detector'],['arbiter','Round-robin arbiter','Share a bus fairly','Round-robin arbiter'],['pipeline','Elastic pipeline','Trace backpressure','Elastic pipeline'],['booth','Booth multiplier','Multiply signed bytes','Booth multiplier'],['divider','Restoring divider','Divide unsigned bytes','Restoring divider'],['alu','8-bit ALU','Predict processor flags','8-bit ALU'],['cpu','Processor studio','Execute assembly','Processor studio'],['watchdog','Windowed watchdog','Check heartbeat timing','Windowed watchdog'],['filter','Digital input filter','Reject switch bounce','Digital input filter']];
  app.innerHTML='<div class="row intro"><div>'+title('Logic gate simulator','Switch the inputs or select a truth-table row to see the circuit respond.')+'</div><button id="practice" class="primary">'+glyph('M8 3h8v6a4 4 0 0 1-8 0ZM8 5H3q0 7 6 7m7-7h5q0 7-6 7m-3 2v5m-5 2h10')+'Practice mode</button></div>'+
  '<div id="challenge" hidden></div><section class="panel simulator" aria-label="Interactive circuit"><div class="bar"><div class="gateList">'+Object.keys(gates).map(g=>'<button data-g="'+g+'">'+symbol(g)+g+'</button>').join('')+'</div><button class="reset" id="reset">'+glyph('M3 4v6h6M3 10a9 9 0 1 1 1 7',17)+'Reset</button></div>'+
  '<div class="lab"><div class="board"><div class="row"><span class="live">Live circuit</span><div class="labActions"><button id="scopeToggle" aria-expanded="false" aria-controls="scope">'+glyph('M2 13h5V5h6v13h5v-5h4',17)+'Signals</button><button class="quiet" id="auto">'+glyph('M6 4 20 12 6 20Z',16)+'Auto cycle</button></div></div><div class="diagram" id="diagram"></div><div class="row readout"><span id="eq" class="eq mono" aria-live="polite"></span><a href="#verilog" id="edit">'+glyph('m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',18)+'View Verilog</a></div></div>'+
@@ -1685,8 +1697,98 @@ ${cpuExamples.map((ex,p)=>'       '+p+': begin '+assembleCPU(ex[2]).map((w,i)=>'
 endmodule
 `
 };
+// Inputs are synchronous samples. Edge numbers start at one after reset.
+function guardTrace(watch,bits){
+ let count=0,out=0;
+ return Array.from(bits,raw=>{
+  const high=Number(raw);
+  let note;
+  if(watch){
+   if(out)note='Fault latched. Only reset clears it.';
+   else if(high){
+    if(count===0){out=1;note='Early service on the first edge.'}
+    else{count=0;note='Heartbeat accepted. The next window starts now.'}
+   }else if(++count===4){out=2;note='Deadline missed on edge four.'}
+   else note='Waiting for a heartbeat. '+(4-count)+' clocks remain.';
+  }else if(high===out){
+   note=count?'Bounce rejected. The pending change was cancelled.':'Input agrees with the filtered level.';
+   count=0;
+  }else if(++count===3){
+   out=high;count=0;note='Three consecutive samples agree. Output changes to '+out+'.';
+  }else note=count+' of 3 opposite samples. Hold the previous output.';
+  return {high,count,out,note};
+ });
+}
+const guardRTL=[
+ {id:'stable_input',source:`// Feed synchronized samples only. Both rising and falling changes
+// require three consecutive samples opposite to the current level.
+module stable_input(input clk, rst, sample, output reg level);
+  reg [1:0] pending;
+  always @(posedge clk) begin
+    if (rst) begin level<=0; pending<=0; end
+    else if (sample==level) pending<=0;
+    else if (pending==2) begin level<=sample; pending<=0; end
+    else pending<=pending+1'b1;
+  end
+endmodule
+`},
+ {id:'window_watch',source:`// Service on edges 2, 3 or 4 after reset or the last accepted beat.
+// Fault 01 is early, 10 is late. Only synchronous reset clears a fault.
+module window_watch(input clk, rst, beat, output reg [1:0] fault);
+  reg [1:0] age;
+  always @(posedge clk) begin
+    if (rst) begin age<=0; fault<=0; end
+    else if (fault==0) begin
+      if (beat) begin
+        if (age==0) fault<=1;
+        else age<=0;
+      end else if (age==3) fault<=2;
+      else age<=age+1'b1;
+    end
+  end
+endmodule
+`}
+];
+function guardBench(watch){
+ return `\`timescale 1ns/1ps
+module tb;
+  reg clk=0, rst=1, sample=0;
+  wire ${watch?'[1:0] ':''}observed;
+  ${guardRTL[+watch].id} dut(clk,rst,sample,observed);
+  always #5 clk=~clk;
+  integer word, i, last_beat;
+  reg [2:0] recent;
+  reg [1:0] expected;
+  task step;
+    begin @(posedge clk); #1; end
+  endtask
+  initial begin
+    for(word=0;word<4096;word=word+1) begin
+      rst=1; step(); rst=0;
+      if(observed!==0) $fatal(1,"Reset failed");
+      expected=0; recent=0; last_beat=0;
+      for(i=1;i<=12;i=i+1) begin
+        sample=word[12-i];
+        ${watch?`if(expected==0) begin
+          if(sample) begin
+            if(i-last_beat<2) expected=1;
+            last_beat=i;
+          end else if(i-last_beat>=4) expected=2;
+        end`:`recent={recent[1:0],sample};
+        if(recent==7) expected=1;
+        if(recent==0) expected=0;`}
+        step();
+        if(observed!==expected) $fatal(1,"Trace %d edge %d",word,i);
+      end
+    end
+    $display("PASS ${guardRTL[+watch].id} 4096 traces");
+    $finish;
+  end
+endmodule
+`;
+}
 function library(){
- app.innerHTML=title('Project library','Open a walkthrough to trace the gates. Download the module and testbench to check every input in Icarus Verilog.')+'<h2 class="section">Clocked RTL projects</h2><div class="serialProjects">'+serialRTL.map(({name},i)=>'<a href="#'+(i?'spi':'uart')+'">'+name+' →<span>Step through '+(i?'clock edges':'a sensor frame')+' · Download RTL and tests</span></a>').join('')+'<a href="#fsm">Sequence detector →<span>Find overlapping markers · Download RTL and tests</span></a><a href="#arbiter">Round-robin arbiter →<span>Share a bus between four devices</span></a><a href="#pipeline">Elastic pipeline →<span>Trace stalls and backpressure</span></a><a href="#booth">Booth multiplier →<span>Scale a signed sensor reading</span></a><a href="#divider">Restoring divider →<span>Group samples into packets</span></a><a href="#alu">8-bit ALU →<span>Predict processor flags</span></a><a href="#cpu">Processor studio →<span>Program a CPU with three guided projects</span></a></div><h2>Combinational projects</h2><p id="storageNotice" role="status" class="error"></p><div class="grid">'+projects.map(project=>{
+ app.innerHTML=title('Project library','Open a walkthrough to trace the gates. Download the module and testbench to check every input in Icarus Verilog.')+'<h2 class="section">Clocked RTL projects</h2><div class="serialProjects">'+serialRTL.map(({name},i)=>'<a href="#'+(i?'spi':'uart')+'">'+name+' →<span>Step through '+(i?'clock edges':'a sensor frame')+' · Download RTL and tests</span></a>').join('')+'<a href="#fsm">Sequence detector →<span>Find overlapping markers · Download RTL and tests</span></a><a href="#arbiter">Round-robin arbiter →<span>Share a bus between four devices</span></a><a href="#pipeline">Elastic pipeline →<span>Trace stalls and backpressure</span></a><a href="#booth">Booth multiplier →<span>Scale a signed sensor reading</span></a><a href="#divider">Restoring divider →<span>Group samples into packets</span></a><a href="#alu">8-bit ALU →<span>Predict processor flags</span></a><a href="#cpu">Processor studio →<span>Program a CPU with three guided projects</span></a><a href="#watchdog">Windowed watchdog →<span>Diagnose early and late heartbeats</span></a><a href="#filter">Digital input filter →<span>Reject switch bounce</span></a></div><h2>Combinational projects</h2><p id="storageNotice" role="status" class="error"></p><div class="grid">'+projects.map(project=>{
   const [name,id,desc]=project;
   const {source,bench,rows,headers}=artifacts(project);
   const head=headers.map(h=>'<th scope="col">'+h+'</th>').join('');
@@ -2469,7 +2571,7 @@ function setupTutor(){
 }
 function setupSearch(){
  const modal=$('finder'),input=$('query'),results=$('matches');
- const entries=[['Processor studio · CPU assembly','cpu','Project'],['8-bit ALU · processor flags','alu','Project'],['Booth multiplier · signed arithmetic','booth','Project'],['Restoring divider · quotient and remainder','divider','Project'],['Round-robin bus arbitration · fairness','arbiter','Project'],['Elastic pipeline · valid ready backpressure','pipeline','Project'],['Sequence detector · FSM · 1011','fsm','Project'],['UART serial telemetry · 8N1','uart','Project'],['SPI display writer · mode 0','spi','Project'],['FIFO buffer · queue','fifo','Simulator'],['PWM waveform · duty cycle','pwm','Simulator'],['Logic gate simulator','lab','Simulator'],['D flip-flop timing lab','timing','Simulator'],['Verilog playground','verilog','Tool'],['Karnaugh map · K-map','kmap','Tool'],['8-bit adder · binary overflow','adder','Tool'],['My progress','progress','Dashboard'],['Project portfolio','portfolio','Dashboard'],
+ const entries=[['Windowed watchdog · heartbeat','watchdog','Project'],['Digital input filter · debounce','filter','Project'],['Processor studio · CPU assembly','cpu','Project'],['8-bit ALU · processor flags','alu','Project'],['Booth multiplier · signed arithmetic','booth','Project'],['Restoring divider · quotient and remainder','divider','Project'],['Round-robin bus arbitration · fairness','arbiter','Project'],['Elastic pipeline · valid ready backpressure','pipeline','Project'],['Sequence detector · FSM · 1011','fsm','Project'],['UART serial telemetry · 8N1','uart','Project'],['SPI display writer · mode 0','spi','Project'],['FIFO buffer · queue','fifo','Simulator'],['PWM waveform · duty cycle','pwm','Simulator'],['Logic gate simulator','lab','Simulator'],['D flip-flop timing lab','timing','Simulator'],['Verilog playground','verilog','Tool'],['Karnaugh map · K-map','kmap','Tool'],['8-bit adder · binary overflow','adder','Tool'],['My progress','progress','Dashboard'],['Project portfolio','portfolio','Dashboard'],
  ...(cloud?[['Account and sync','account','Sign in']]:[]),
  ...Object.keys(gates).map(name=>[name+' gate','lab/'+name,'Circuit']),
  ...lessons.map(([name],i)=>[name,'learn/'+i,'Lesson']),
@@ -2515,6 +2617,8 @@ const studioPages={
  timing:['Sequential logic','fuji','M12 2a10 10 0 1 1-.01 0M12 6v6l5 3'],
  kmap:['Boolean algebra','jaipur','M2 3h20v18H2ZM2 12h20M8 3v18M16 3v18'],
  booth:['Signed arithmetic','fuji','M5 5l14 14M19 5 5 19'],
+ watchdog:['System monitoring','fuji','M12 3v9l5 4M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0'],
+ filter:['Digital inputs','aurora','M1 17h6V6h10v11h6'],
  cpu:['Computer architecture','fuji','M4 4h16v16H4ZM9 9h6v6H9Z'],
  alu:['Processor design','aurora','M3 3l9 5 9-5v12l-9 6-9-6Z'],
  divider:['Integer arithmetic','aurora','M3 12h18M11 5h2v2h-2zm0 12h2v2h-2z'],
@@ -3174,6 +3278,68 @@ function cpuLab(){
  $('cpuLoad').onclick=loadProgram;$('cpuStep').onclick=()=>advance(1);$('cpuRun').onclick=()=>advance(4096);
  $('cpuBack').onclick=()=>{states.pop();draw()};$('cpuReset').onclick=reset;examples[0].click();
 }
+function guardLab(watch){
+ const {id,source}=guardRTL[+watch];
+ const cases=watch?[['Healthy','001001001001'],['Early service','001100100100'],['Missed beat','001000000100']]:
+ [['Switch bounce','010111010000'],['Short spike','001100000000'],['Clean press','001111110000']];
+ const guide=watch?[
+ 'Choose Healthy. A one-clock heartbeat arrives every third edge. Only edges 2 through 4 after reset or accepted service are legal.',
+ 'Try Early service. The beat at clock 3 starts a new window. Clock 4 is now too early. A stuck-high signal can trigger this fault.',
+ 'Try Missed beat. Clock 7 is the fourth edge after clock 3. No beat arrived, so the timeout latches.',
+ 'Tap input 7 to insert a beat and finish again. The service at clock 10 is now on time. Editing replays the trace from reset.'
+ ]:[
+ 'Start with Switch bounce. Input 2 rises for one clock. Input 3 falls again, cancelling the change.',
+ 'Advance to clock 6. Three high samples in a row have arrived, so the filtered output rises.',
+ 'At clock 11 the third consecutive low sample clears the output. Filtering delays both edges.',
+ 'Choose Short spike. Two high samples cannot pass. Tap input 5 to make a third high sample and watch the output pulse.'
+ ];
+ app.innerHTML=title(watch?'Windowed watchdog':'Digital input filter',watch?'Monitor controller heartbeats. Catch a runaway task and a stalled task with the same counter.':'Reject short glitches on a sampled control input. Compare the raw samples with the accepted switch level.')+
+ '<div class="pairLabs"><article class="panel bench guard"><div class="tabs">'+cases.map(([label],i)=>'<button data-trace="'+i+'">'+label+'</button>').join('')+'</div>'+
+ '<p>Tap a numbered sample to flip it. Read left to right, then continue on the next row.</p><div id="guardBits"></div>'+
+ '<div class="row"><b class="live" id="guardClock"></b><span id="guardLevel"></span></div>'+
+ '<svg id="guardWave" role="img" viewBox="0 0 390 154"></svg>'+
+ '<div class="tabs"><button id="guardPrev">Back</button><button id="guardNext" class="primary">Step</button><button id="guardEnd">Finish</button><button id="guardReset">Reset</button></div>'+
+ '<div class="flowRead" role="status"><b id="guardState"></b><p id="guardReason"></p></div><p>Blue shows the input. Green shows the '+(watch?'fault flag':'filtered output')+'. The highlighted column is the selected clock. Later clocks show a preview.</p></article>'+
+ '<div class="panel bench guide"><h2>'+(watch?'Diagnose a heartbeat':'Separate noise from a press')+'</h2><ol>'+guide.map(s=>'<li>'+s+'</li>').join('')+'</ol><a href="#'+(watch?'filter':'watchdog')+'">Try the '+(watch?'input filter':'watchdog')+' →</a></div></div>'+
+ '<section class="panel bench"><h2>Build and test the circuit</h2><ol><li>'+(watch?'Store elapsed clocks in two bits. Give an arriving beat priority on the deadline. Latch 01 for early service or 10 for timeout.':'Use a two-bit counter. Reset it whenever the sample matches the output. On the third opposite sample, change the output and clear the counter.')+'</li><li>Download both files and run the commands below with Icarus Verilog. The testbench applies every possible 12-clock input and checks each output after the rising edge.</li><li>Look for PASS '+id+' 4096 traces. Change a threshold in the module and rerun to see which trace fails first.</li></ol>'+
+ '<p>'+(watch?'This exercise models a fault indicator only. It uses the same clock as the monitored logic and cannot detect a stopped clock.':'This exercise assumes a synchronized input. Physical switch connections need a suitable synchronizer and sampling rate.')+'</p>'+
+ '<div class="tabs">'+download(id+'.v',source,'Module .v')+download(id+'_tb.sv',guardBench(watch),'Testbench .sv')+'</div><pre>iverilog -g2012 -s tb -o sim.vvp '+id+'.v '+id+'_tb.sv\nvvp sim.vvp</pre><details><summary>Inspect Verilog</summary><pre id="guardCode"></pre></details></section>';
+ $('guardCode').textContent=source;
+ let bits,pos,active;
+ const presets=app.querySelectorAll('[data-trace]');
+ const keys=Array.from({length:12},(_,i)=>{
+  const b=document.createElement('button');
+  b.onclick=()=>{bits[i]^=1;active=-1;pos=i+1;draw()};
+  $('guardBits').append(b);return b;
+ });
+ function draw(){
+  const rows=guardTrace(watch,bits),r=rows[pos-1];
+  presets.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
+  keys.forEach((b,i)=>{
+   b.innerHTML='<small>'+String(i+1).padStart(2,'0')+'</small>'+bits[i];
+   b.setAttribute('aria-label','Input '+(i+1));b.setAttribute('aria-pressed',String(!!bits[i]));
+   b.classList.toggle('selected',pos===i+1);
+  });
+  $('guardPrev').disabled=$('guardReset').disabled=!pos;
+  $('guardNext').disabled=$('guardEnd').disabled=pos===12;
+  const out=r?.out??0;
+  const level=watch?['Healthy','Early fault','Timeout'][out]:'Output '+out;
+  $('guardClock').textContent='Clock '+pos+' / 12';
+  $('guardLevel').textContent=level;
+  $('guardState').textContent=level+' · '+(watch?(out?'Latched':'Elapsed '+(r?.count??0)):'Pending '+(r?.count??0));
+  $('guardReason').textContent=r?r.note:'Reset complete. Step through the preview or select a sample.';
+  const svg=$('guardWave');
+  svg.setAttribute('aria-label','Input '+bits.join(' ')+' · '+(watch?'Fault ':'Output ')+rows.map(x=>Number(!!x.out)).join(' '));
+  svg.innerHTML=rows.map((v,i)=>'<rect x="'+(72+26*i)+'" y="0" width="26" height="154" fill="'+(pos===i+1?'#36506a':i%2?'#101d30':'#0c1524')+'"/><text x="'+(85+26*i)+'" y="20" text-anchor="middle">'+(i+1)+'</text>').join('')+
+   ['high','out'].map((k,j)=>{
+    const y=73+j*64;
+    return '<text x="4" y="'+(y-12)+'">'+(j?(watch?'Fault':'Out'):(watch?'Beat':'In'))+'</text><path d="M72 '+y+rows.map(v=>'V'+(y-(v[k]?37:0))+'h26').join('')+'" stroke="'+(j?'#70f3be':'#81ccff')+'" stroke-width="3" fill="none"/>';
+   }).join('');
+ }
+ presets.forEach((b,i)=>b.onclick=()=>{active=i;bits=Array.from(cases[i][1],Number);pos=0;draw()});
+ $('guardNext').onclick=()=>{pos++;draw()};$('guardPrev').onclick=()=>{pos--;draw()};
+ $('guardEnd').onclick=()=>{pos=12;draw()};$('guardReset').onclick=()=>{pos=0;draw()};presets[0].click();
+}
 function route(){
  stopSerial();stopSerial=()=>{};
  leaveAccount();leaveAccount=()=>{};app.classList.remove('accountPage','focused');
@@ -3181,7 +3347,7 @@ function route(){
  stopCycle();
  const [key,target]=(location.hash.slice(1)||'lab').split('/');
  if(key==='lab'&&Object.hasOwn(gates,target))gate=target;
- const pages={lab,cpu:cpuLab,alu:aluLab,booth:()=>arithmeticLab(false),divider:()=>arithmeticLab(true),arbiter:()=>flowLab(false),pipeline:()=>flowLab(true),fsm:markerLab,uart:()=>serialLab(false),spi:()=>serialLab(true),fifo,pwm,learn,verilog:playground,tools,projects:library,progress,portfolio,timing,kmap,adder:byteLab};
+ const pages={lab,watchdog:()=>guardLab(true),filter:()=>guardLab(false),cpu:cpuLab,alu:aluLab,booth:()=>arithmeticLab(false),divider:()=>arithmeticLab(true),arbiter:()=>flowLab(false),pipeline:()=>flowLab(true),fsm:markerLab,uart:()=>serialLab(false),spi:()=>serialLab(true),fifo,pwm,learn,verilog:playground,tools,projects:library,progress,portfolio,timing,kmap,adder:byteLab};
  if(cloud)pages.account=account;
  const pageKey=Object.hasOwn(pages,key)?key:'lab';
  pages[pageKey]();
