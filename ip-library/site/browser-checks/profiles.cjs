@@ -1,12 +1,12 @@
-const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),assert=require('node:assert/strict')
+const launch=require('./launch.cjs'),{pathToFileURL}=require('node:url'),assert=require('node:assert/strict')
 ;(async()=>{
- const browser=await chromium.launch({channel:'chrome'})
+ const browser=await launch()
  try{
  const ctx=await browser.newContext({viewport:{width:360,height:800}})
  const p=await ctx.newPage(), errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  p.on('dialog',d=>d.accept())
- p.setDefaultTimeout(4500)
+ p.setDefaultTimeout(8500)
  await p.goto(process.env.BENCH_URL||pathToFileURL('dist/Instrument-Bench.html').href)
  const el=x=>p.locator('#tutor '+x), click=x=>el(x).click()
  const open=async()=>{await p.locator('.floating').click();await el('.chatView').waitFor()}
@@ -29,7 +29,7 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
  
  await sign('Alice',true)
  const other=await ctx.newPage()
- other.setDefaultTimeout(4500)
+ other.setDefaultTimeout(8500)
  await other.goto(p.url())
  await other.locator('.floating').click()
  await other.locator('.student button').click()

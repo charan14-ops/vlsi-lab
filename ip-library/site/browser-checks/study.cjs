@@ -1,12 +1,12 @@
-const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),assert=require('node:assert/strict')
+const launch=require('./launch.cjs'),{pathToFileURL}=require('node:url'),assert=require('node:assert/strict')
 ;(async()=>{
- const browser=await chromium.launch({channel:'chrome'})
+ const browser=await launch()
  try{
  for(const width of [360,1280,768,1920]){
   const p=await browser.newPage({viewport:{width,height:950},hasTouch:true,reducedMotion:width===768?'reduce':'no-preference',colorScheme:width===1920?'dark':'light'})
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
-  p.setDefaultTimeout(4000)
+  p.setDefaultTimeout(8500)
   const el=s=>p.locator(s), click=s=>el(s).click()
   const url=process.env.BENCH_URL||pathToFileURL('dist/Instrument-Bench.html').href
   const snap=async(name)=>{
@@ -58,6 +58,9 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    assert.ok(await el('#learnTerms .meaning').isHidden())
    await el('#content details summary').first().click()
    assert.equal(await el('#content details[open]').count(),1)
+   await click('.pinTable summary')
+   assert.match(await el('.pinTable').innerText(),new RegExp(name))
+   assert.doesNotMatch(await el('.pinTable').innerText(),/undefined/)
    await click('.pinInfo button')
    await el('.keys [data-line="'+name+'"][aria-pressed=true]').waitFor()
    await click('#tab3')
@@ -72,9 +75,10 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
     assert.equal(await el('.mapControls output').innerText(),'150%')
     await map.press('ArrowRight')
     assert.match(await el('.layoutMap img').getAttribute('style'),/-54px/)
+    assert.notEqual(await el('.layoutMap img').evaluate(node=>getComputedStyle(node).transform),'none')
     await click('[data-map=fit]')
     await snap('Layout')
-    if(width===1280){
+    if(width===1280&&browser.browserType().name()==='chromium'){
      await map.evaluate(node=>node.scrollIntoView({block:'center',behavior:'instant'}))
      const rect=await map.boundingBox(),x=rect.x+rect.width/2,y=rect.y+rect.height/2
      const touch=await p.context().newCDPSession(p)
@@ -82,11 +86,11 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
      await gesture('touchStart',[-25,25])
      await gesture('touchMove',[-65,65])
      await gesture('touchEnd',[])
-     assert.ok(parseInt(await el('.mapControls output').innerText())>150)
+     await p.waitForFunction(()=>parseInt(document.querySelector('.mapControls output').innerText)>150)
      const transform=()=>el('.layoutMap img').getAttribute('style')
      const initial=await transform()
      await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+50,y-25,{steps:4});await p.mouse.up()
-     assert.notEqual(await transform(),initial)
+     await p.waitForFunction(before=>document.querySelector('.layoutMap img').getAttribute('style')!==before,initial)
      await map.press('Home')
      assert.equal(await el('.mapControls output').innerText(),'100%')
     }

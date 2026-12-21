@@ -1,6 +1,36 @@
-# Instrument Bench · Phase 5
+# Instrument Bench · Phase 6
 
-From this folder run `npm ci`, `npm test` and `npm run dev`. Use `npm run build` followed by `npm run preview` to test the split production build with relative URLs. Run `node offline.mjs` to generate a standalone dist/Instrument-Bench.html for review. No deployment is required.
+A static VLSI teaching site with nine verified designs. Use this folder inside the complete `ip-library` checkout. The build imports the adjacent `docs/blocks` and `waves` folders.
+
+[Release results and manual QA](QA.md) · [Deploy and roll back](DEPLOY.md) · [Add a block](ADD-BLOCK.md) · [Design tokens](tokens.css) · [RTL evidence](../AUDIT.md)
+
+## Run, build and package
+
+Use Node 24 with npm and Python 3.10 or newer. Run the following from `ip-library/site`. Use `python` on Windows where `python3` is unavailable.
+
+```sh
+npm ci
+npm test
+npm run dev
+```
+
+Stop the development server before testing the production version.
+
+```sh
+npm run build
+python3 release.py
+node offline.mjs
+npm run preview -- --host 127.0.0.1
+```
+
+Open the local URL npm prints. `dist/Instrument-Bench.html` is the single-file offline demo. The smaller initial download and Lighthouse targets apply to the split site in `dist/Instrument-Bench-deploy.zip`. Extract the ZIP at the root of a **separate GitHub Pages repository** or upload that ZIP to a **new Cloudflare Pages Direct Upload project**. See [deployment instructions](DEPLOY.md) before publishing. Keep the current live site unchanged.
+
+## Where to edit
+
+- `main.js` owns routes, dialog focus, the tour, search entry and deferred imports. `scope.js` uses the saved PWM simulation for the landing plot.
+- `strings.js` contains the catalog and UI copy. Feature-specific query suffixes let the bundler discard unused exports within each lazy chunk. Keep the suffix consistent for imports that share a feature. `tokens.css` defines the two color palettes and fonts.
+- `try.js`, `models.js`, `learn.js`, `signals.js`, `viewer.js` and `proof.js` provide the four tabs. Open the table disclosures for numeric alternatives to the visualizations.
+- `assistant.js`, `tutor.js`, `conversation.js`, `memory.js` and `history.js` handle local Q&A and student profiles. The optional browser model is independent of the static teaching material.
 
 ## Learn, Proof and discovery
 
@@ -59,8 +89,6 @@ IndexedDB stores one AES-GCM encrypted record per nickname using a passphrase-de
 
 Run `node --test` here to check conversation memory and waveform data. For the browser regression, build the standalone file above and use Chrome with `npm install --no-save --package-lock=false playwright-core` followed by `node browser-checks/profiles.cjs` in this folder. Set BENCH_URL to the local preview origin to test the hosted build. This check uses a fresh temporary browser context and synthetic names. For a manual isolation test create two profiles, switch between them, reload and try an incorrect passphrase. Verify deletion after reopening and confirm new chats start without previous questions.
 
-## Review checklist
+## Release review
 
-Check 360, 768, 1280 and 1920 px layouts. Filter with / or Ctrl/Cmd+K. Open a block with Enter and switch tabs with arrow keys. Check direct #/block/spi links, Back, Esc, light and dark colors, and reduced motion. Verify phone sheet scrolling and handle dismissal. Test physical devices, Safari, Firefox, screen readers and a model-enabled browser before release.
-
-Phase 5 ends with the preview. The release audit and deployment handoff remain separate.
+Use [the browser test instructions and manual checklist](QA.md) for the four widths, failure recovery, accessibility, real-device checks and performance results. Repeat after changing data, code or hosting. The static package is ready for staging. Production publishing, paid checkout and physical phone checks are separate decisions.

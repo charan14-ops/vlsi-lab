@@ -1,11 +1,11 @@
 export const t = {
  ask:'Ask Lab',brand:'VLSI Lab', nav:'Blocks', pack:'Get the pack', theme:'Switch color theme', title:'Explore digital design', accent:'one signal at a time.',
  pitch:'Try a block, trace its signals and check the results against real Verilog simulations.',
- browse:'Browse blocks', sample:'Explore PWM', library:'IP library', count:'09 blocks', search:'Find a block', clear:'Clear search',
+ browse:'Browse blocks', sample:'Explore PWM', library:'IP library', count:'blocks',skip:'Skip to blocks',diagramTable:'Show signals as a table',step:'Sample',slot:'Slot',data:'Data',pointer:'Pointer',bit:'Bit',tap:'Tap',register:'Register',resultTable:'Show model as a table',capture:'Show PWM capture as a table', search:'Find a block', clear:'Clear search',
  status:'RTL capture', scope:'PWM / Timer', time:'10 ns/div', traces:['Clock','PWM','Tick'], waveAlt:'Two PWM periods at half duty, with a tick after every four clock cycles.',
  tabs:['Try it','Learn','Signals','Proof'], next:'Next',prev:'Previous',close:'Close',tablist:'Block sections',
  footer:'VLSI Lab',source:'View source',demo:'Behavioural model in your browser. Proof shows the real RTL simulation.',
- progress:'In development',verified:'RTL verified', preview:'Design preview',loading:'Loading block…',err:'This section could not load.',retry:'Retry',
+ progress:'In development',verified:'RTL verified', preview:'Design preview',loading:'Loading block…',err:'The files for this section didn’t load. Check your connection and try again. If it persists, refresh the page.',retry:'Retry',
  noProof:'No verified results yet. Open PWM to inspect a completed run.',noResults:'No matching blocks. Try a signal such as clk or tx.',
  planned:'This block is on the build list. Explore PWM for a working example.',unknown:'Block unavailable',
  plannedTry:'Interactive controls are in development. Open Learn for the design outline.',
@@ -16,7 +16,9 @@ export const t = {
  model:'Duty cycle', reset:'Reset', more:'View the block files', all:'All blocks', help:'Open a block to explore its design.',
  corners:'DRC errors', lvs:'LVS', yes:'Pass',no:'Fail', raw:'View waveform data',port:'Port',role:'Description',summary:'Simulation results',table:'Show trace as a table'
 }
-export const catalog = [
+// Import each lazy feature with a distinct ?name so Rollup can discard unused copy
+// within that feature. Keep exports side-effect free and this catalog mapping pure.
+export const catalog = /* @__PURE__ */ [
  ['uart','UART','Serial transmit and receive','16-byte FIFOs','Parity options','Baud control','tx rx baud parity'],
  ['spi','SPI','Clocked serial transfers','4 clock modes','Master + slave','8-bit transfers','sclk mosi miso cs_n cpha cpol'],
  ['i2c','I²C','Two-wire device control','7-bit addresses','Clock stretching','ACK detection','scl sda i2c ack nack'],

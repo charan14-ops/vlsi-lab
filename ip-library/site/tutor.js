@@ -1,4 +1,5 @@
-import {t,tutorText as q,conversation} from './strings.js'
+import {t} from './strings.js'
+import {tutorText as q,conversation} from './strings.js?tutor'
 import {answer} from './assistant.js'
 import {lastTopic,respond,modelContext} from './memory.js'
 import {profile} from './history.js'

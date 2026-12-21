@@ -15,3 +15,13 @@ export function scope(){
  return '<svg class="scope" viewBox="0 0 450 190" role="img" aria-label="'+t.waveAlt+'">'+
  Array.from({length:10},(_,i)=>'<path class="gridline" d="M'+(60+40*i)+' 10v155"/><text x="'+(60+40*i)+'" text-anchor="middle" y="185">'+(10+i*10)+'</text>').join('')+paths+'<path class="scan" d="M60 10v156"/></svg>'
 }
+
+
+// One row per transition across the three lines, clipped to the same window as the SVG.
+export function captureTable(){
+ const times=new Set([10000])
+ for(const changes of lines)for(const [time] of changes)if(time>=10000&&time<106000)times.add(time)
+ const body=[...times].sort((a,b)=>a-b).map(time=>'<tr><th scope="row">'+time/1000+'</th>'+
+  lines.map(row=>'<td>'+row.findLast(([at])=>at<=time)[1]+'</td>').join('')+'</tr>').join('')
+ return '<table><thead><tr><th>ns</th>'+t.traces.map(label=>'<th>'+label+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table>'
+}

@@ -1,4 +1,6 @@
-import {catalog,t,study as s,lessonsById,internalNotes,waveText as w} from './strings.js'
+import {catalog,t,study as s} from './strings.js'
+import {lessonsById,internalNotes} from './strings.js?learn'
+import {waveText as w} from './strings.js?wave'
 import {selected,picks} from './traces.js'
 import {glossary} from './study.js'
 let advanced=false
@@ -19,6 +21,11 @@ export default function learn(root,b,data){
  <details><summary>${s.deep}</summary><p class="extra"></p><h4>${s.scope}</h4><p>${experiment}</p>
  ${data.parameters.map(p=>'<p><code>'+p.name+' = '+p.default+'</code> · '+p.meaning+'</p>').join('')}</details>
  <details><summary>${t.mistakes}</summary><ul>${data.commonMistakes.map(x=>'<li>'+x+'</li>').join('')}</ul></details>
+ <details class="pinTable"><summary>${t.diagramTable}</summary>
+ <table class="signalTable"><thead><tr><th>${t.port}</th><th>${t.role}</th></tr></thead><tbody>
+ ${pins.map(name=>{const p=port(name)
+  return '<tr><th scope="row">'+name+'</th><td>'+(p?p.direction+' ['+p.width+'] · '+p.description:stage+' · '+internalNotes[name])+'</td></tr>'
+ }).join('')}</tbody></table></details>
  <h3>${s.related}</h3><div class="links">${data.related.map(id=>'<a href="#/block/'+id+'">'+catalog.find(x=>x.id===id).title+' →</a>').join('')}</div>`
  const $=sel=>root.querySelector(sel)
  const levels=[...root.querySelectorAll('.level button')]

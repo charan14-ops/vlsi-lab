@@ -1,11 +1,12 @@
-import {t,demoText as d} from './strings.js'
+import {t} from './strings.js'
+import {demoText as d} from './strings.js?demo'
 import * as m from './models.js'
 import './demos.css'
 
 const pad=n=>m.bits(n,5).join('')
 const tag=(name,value,hot=false)=>`<span class="meter${hot?' hot':''}">${name} <b>${value}</b></span>`
 const markers=(bits,labels,at)=>'<div class="cells">'+bits.map((v,i)=>`<div class="${at===i?'lit':''}"><small>${labels[i]}</small><b>${v}</b></div>`).join('')+'</div>'
-function traces(rows,edges=[],cursor=-1){
+function drawTraces(rows,edges=[],cursor=-1){
  const n=rows[0][1].length
  const x=i=>i*400/n
  return '<div class="lines">'+rows.map(([label,values],j)=>{
@@ -33,6 +34,7 @@ export default function mount(root,b){
  root.innerHTML=`<div class="benchTop"><h3>${copy.name}</h3>${button('reset',d.reset)}</div>
  <div class="deck"><div class="picture"></div><div class="reading" role="status"></div></div>
  <div class="validation" role="alert"></div><div class="controls"></div>
+ <details class="values modelTable"><summary>${t.resultTable}</summary><div tabindex="0"></div></details>
  <p class="caption">${copy.caption||copy.hint||copy.tap}</p><p class="disclosure">${t.demo}</p>`
  const $=key=>root.querySelector('#lab-'+key)
  const controls=root.querySelector('.controls'),error=root.querySelector('.validation')
@@ -59,11 +61,28 @@ export default function mount(root,b){
    invalid(key,max===127?d.address:max===255?d.byte:d.word)
   return parseInt(raw,16)
  }
- function show(html,text){
+ const details=root.querySelector('.modelTable')
+ const container=details.querySelector('div')
+ let table
+ function renderTable(){
+  if(!details.open||!table)return
+  const [labels,rows]=table()
+  container.innerHTML='<table><thead><tr>'+labels.map(label=>'<th scope="col">'+label+'</th>').join('')+
+   '</tr></thead><tbody>'+rows.map(([key,...cells])=>'<tr><th scope="row">'+key+'</th>'+
+    cells.map(value=>'<td>'+value+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+ }
+ details.ontoggle=renderTable
+ function traces(rows,edges,cursor){
+  table=()=>[[t.step,...rows.map(([label])=>label)],rows[0][1].map((_,i)=>[i+1,...rows.map(([,bits])=>bits[i])])]
+  return drawTraces(rows,edges,cursor)
+ }
+ function show(html,text,makeTable){
+  if(makeTable)table=makeTable
+  renderTable()
   picture.innerHTML=html
   if(reading.textContent!==text)reading.textContent=text
  }
- const update=render({$,copy,show,run,number,invalid,stop,
+ const update=render({$,copy,show,traces,run,number,invalid,stop,
   layout:html=>controls.innerHTML=html,
   interval:(fn,ms)=>{stop();timer=setInterval(()=>root.isConnected?fn():stop(),ms)},
   action:key=>controls.querySelector('[data-act="'+key+'"]')})
@@ -83,7 +102,7 @@ export default function mount(root,b){
 }
 
 const demos={
- uart({$,copy:c,show,layout,run,stop,number,invalid}){
+ uart({$,traces,copy:c,show,layout,run,stop,number,invalid}){
   const rates=[9600,19200,57600,115200,1000000]
   layout(group(select('fmt',d.format,[c.char,d.hex]),input('data',d.data,'A',4))+
    group(select('baud',c.baud,rates),select('parity',c.parity,c.types))+group(button('send',c.send),toggle('flip',c.flip)))
@@ -106,7 +125,7 @@ const demos={
    else draw(-1)
   }
  },
- spi({$,copy:c,show,layout,run,stop}){
+ spi({$,traces,copy:c,show,layout,run,stop}){
   layout(group(toggle('cpol',c.cpol),toggle('cpha',c.cpha))+button('send',c.send))
   return key=>{
    stop()
@@ -118,7 +137,7 @@ const demos={
    if(key==='send')run(17,130,draw);else draw(-1)
   }
  },
- i2c({$,copy:c,show,layout,run,stop,number}){
+ i2c({$,traces,copy:c,show,layout,run,stop,number}){
   layout(group(input('addr',c.addr,'50',4),input('data',c.data,'A5',4))+
    group(select('dir',d.mode,[d.write,d.read]),toggle('nack',c.nack))+button('send',c.send))
   return key=>{
@@ -131,7 +150,7 @@ const demos={
    if(key==='send'||key==='nack')run(scl.length,70,draw);else draw(-1)
   }
  },
- pwm_timer({$,show,layout}){
+ pwm_timer({$,traces,show,layout}){
   layout(range('period',d.period,0,24,4)+range('duty',d.duty,0,24,2))
   return ()=>{
    const n=+$('period').value,duty=+$('duty').value,f=n?Math.min(n,duty)/n:0
@@ -163,7 +182,8 @@ const demos={
     <text x="150" y="158" fill="#ffce73">W ${pad(s.w)} · ${pad(m.gray(s.w))}</text>
     <text x="150" y="180" fill="#92caff">R ${pad(s.r)} · ${pad(m.gray(s.r))}</text></svg>`+
     tag(c.full,+s.full,s.full)+tag(c.empty,+s.empty,s.empty)+tag(c.out,s.out===null?'—':m.hex(s.out))+sync,
-    (blocked?c.blocked+' · ':'')+c.push+' '+m.hex(value)+' · '+count+' '+c.slots)
+    (blocked?c.blocked+' · ':'')+c.push+' '+m.hex(value)+' · '+count+' '+c.slots,
+    ()=>[[t.slot,t.data,t.pointer],s.mem.map((v,i)=>[i,v===null?'—':m.hex(v),[s.w%16===i?'W':'',s.r%16===i?'R':''].join(' ').trim()||'—'])])
   }
   return key=>{
    if(key==='auto'){
@@ -206,10 +226,11 @@ const demos={
    const known=Array.from(data).join()==='49,50,51,52,53,54,55,56,57'
    show(tag(c.final,m.hex(result,width/4))+tag(c.step,index+' / '+(steps.length-1))+
     '<div class="shift">'+cells+'</div>'+tag('Q',m.hex(state,width/4))+tag('IN',bit??'—')+tag('XOR',feedback??'—',feedback),
-    (known&&result===expected?c.match:c.reference)+' · '+m.hex(expected,width/4))
+    (known&&result===expected?c.match:c.reference)+' · '+m.hex(expected,width/4),
+    ()=>[[t.bit,'Q',t.tap],m.bits(state,width).map((v,i)=>[width-i-1,v,taps[i]])])
   }
  },
- debounce({$,copy:c,layout,show,run,stop,action}){
+ debounce({$,traces,copy:c,layout,show,run,stop,action}){
   layout(group(button('bounce',c.bounce),button('step',d.step))+range('stable',c.stable,1,16,8)+range('noise',c.noise,1,10,4))
   let release=true,index=-1
   return key=>{
@@ -254,7 +275,8 @@ const demos={
    const grid=bank.map((v,i)=>`<div class="${ra===i||rb===i?'src':''} ${wa===i?'dst':''}">R${i} ${ra===i?'A':''}${rb===i?'B':''}${wa===i?'W':''}<b>${m.hex(v,8).slice(2)}</b></div>`).join('')
    show(tag(c.result,m.hex(result,8))+'<div class="registers">'+grid+'</div>'+
     Object.values(flags).map((v,i)=>tag(c.flags[i],+v,v)).join(''),
-    key==='commit'?(wa?m.hex(saved,8)+' · '+c.stored+' R'+wa:c.fixed):'R'+ra+' · '+c.ops[op]+' · R'+rb)
+    key==='commit'?(wa?m.hex(saved,8)+' · '+c.stored+' R'+wa:c.fixed):'R'+ra+' · '+c.ops[op]+' · R'+rb,
+    ()=>[[t.register,t.data,'A / B / W'],Array.from(bank,(v,i)=>['R'+i,m.hex(v,8),[ra===i?'A':'',rb===i?'B':'',wa===i?'W':''].join(' ').trim()||'—'])])
   }
  },
  soc({$,copy:c,layout,show,run,number,stop}){
@@ -276,7 +298,8 @@ const demos={
     show(tag('PADDR',m.hex(addr))+tag(write?'PWDATA':'PRDATA',m.hex(write?data:phase.prdata,8))+
      '<div class="bus"><div><b>APB</b><b>'+c.stages[0]+'</b><b>'+c.stages[1]+'</b></div>'+
      ['psel','penable','pwrite','pready','pslverr'].map(signal).join('')+'</div>'+tag(c.gpio,m.hex(regs[16]??0))+tag('TX',regs.tx==null?'—':m.hex(regs.tx)),
-     !i?c.setup:phase.pslverr?c.error:!write?c.read+' '+m.hex(phase.prdata,8):!addr?c.queued+' '+m.hex(regs.tx):c.stored+' '+m.hex(regs[addr],8))
+     !i?c.setup:phase.pslverr?c.error:!write?c.read+' '+m.hex(phase.prdata,8):!addr?c.queued+' '+m.hex(regs.tx):c.stored+' '+m.hex(regs[addr],8),
+     ()=>[['APB',...c.stages],['psel','penable','pwrite','pready','pslverr'].map(key=>[key.toUpperCase(),...phases.map(p=>p[key])])])
    }
    if(key==='preset'||key==='send')run(2,850,draw);else draw(0)
   }

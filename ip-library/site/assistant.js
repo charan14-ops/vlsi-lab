@@ -1,4 +1,5 @@
-import {catalog,lessons,tutorText as t} from './strings.js'
+import {catalog} from './strings.js'
+import {lessons,tutorText as t} from './strings.js?tutor'
 const files=import.meta.glob('../docs/blocks/*.json',{eager:true,import:'default'})
 const records=catalog.map(b=>({...b,info:files['../docs/blocks/'+b.id+'.json'],report:files['../docs/blocks/'+b.id+'.report.json']}))
 const stop=new Set('a an and are at by can do does for from how i in is it me of on or please tell the this to what which why with you explain work use about'.split(' '))

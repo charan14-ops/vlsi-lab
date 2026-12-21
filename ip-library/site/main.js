@@ -1,6 +1,6 @@
 import {t,catalog,study as ui} from './strings.js'
 import './phase5.css'
-import {scope} from './scope.js'
+import {scope,captureTable} from './scope.js'
 const $=q=>document.querySelector(q)
 const root='https://github.com/charan14-ops/vlsi-lab/tree/ip-library/ip-library/'
 const icon=(d,size=24)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'
@@ -19,22 +19,28 @@ const mark=icon('M1 16h6V6h7v20h7V16h10',34)
 const arrow=icon('M8 24 24 8M9 8h15v15',20)
 const sun=icon('M16 10a6 6 0 1 0 .01 0M16 2v4m0 20v4M2 16h4m20 0h4M6 6l3 3m14 14 3 3M6 26l3-3M23 9l3-3')
 const moon=icon('M26 21A12 12 0 0 1 11 5a12 12 0 1 0 15 16')
-const verified=id=>['uart','spi','i2c','async_fifo','pwm_timer','crc','debounce','alu_rf','soc'].includes(id)
+const reports=import.meta.glob('../docs/blocks/*.report.json')
+const verified=id=>Boolean(reports['../docs/blocks/'+id+'.report.json'])
+const total=String(catalog.length).padStart(2,'0')
 const route=id=>'#/block/'+id
 const num=b=>String(b.index+1).padStart(2,'0')
-$('#app').innerHTML=`<header><nav><a class="brand" href="#/">${mark}${t.brand}</a>
+$('#app').innerHTML=`<a class="skip" href="#blocks">${t.skip}</a><header><nav><a class="brand" href="#/">${mark}${t.brand}</a>
 <a href="#blocks">${t.nav}</a><a href="#/pack">${t.pack}</a><button id="theme" aria-label="${t.theme}" title="${t.theme}"></button></nav></header>
 <main><section class="hero"><div><h1>${t.title}<br><span>${t.accent}</span></h1><p>${t.pitch}</p>
 <div class="actions"><a class="primary" href="#blocks">${t.browse} ↓</a><a href="${route('pwm_timer')}">${t.sample} ${arrow}</a></div></div>
-<a class="screen" href="${route('pwm_timer')}"><div class="readout"><strong><i></i>${t.status}</strong><span>${t.scope}</span><span>${t.time}</span></div>${scope()}</a></section>
-<section id="blocks"><div class="toolbar"><h2>${t.library}</h2><small>${t.count}</small><button id="tourStart">${ui.tour}</button><label>${icon('M13 4a9 9 0 1 0 .01 0M20 20l8 8',20)}<input type="search" placeholder="${ui.searchHint}" aria-label="${ui.searchHint}"><kbd>/</kbd></label></div>
+<div class="capture"><a class="screen" href="${route('pwm_timer')}"><div class="readout"><strong><i></i>${t.status}</strong><span>${t.scope}</span><span>${t.time}</span></div>${scope()}</a><details><summary>${t.capture}</summary><div tabindex="0"></div></details></div></section>
+<section id="blocks" tabindex="-1"><div class="toolbar"><h2>${t.library}</h2><small>${total} ${t.count}</small><button id="tourStart">${ui.tour}</button><label>${icon('M13 4a9 9 0 1 0 .01 0M20 20l8 8',20)}<input type="search" placeholder="${ui.searchHint}" aria-label="${ui.searchHint}"><kbd>/</kbd></label></div>
 <div id="tour" hidden></div><div id="searchInfo" role="status" hidden></div><div id="searchTerms" hidden></div>
 <div class="tiles">${catalog.map(b=>`<a class="tile" href="${route(b.id)}" data-id="${b.id}">
-<span class="head"><span class="symbol">${icon(symbols[b.index],31)}</span>${b.id==='pwm_timer'?'<svg class="micro" aria-hidden="true" viewBox="0 0 80 20"><path d="M0 17H12V3H28V17H44V3H60V17H76V3H80"/></svg>':''}<span class="num">${num(b)}</span>${arrow}</span>
+<span class="head"><span class="symbol">${icon(symbols[b.index]||symbols.at(-1),31)}</span>${b.id==='pwm_timer'?'<svg class="micro" aria-hidden="true" viewBox="0 0 80 20"><path d="M0 17H12V3H28V17H44V3H60V17H76V3H80"/></svg>':''}<span class="num">${num(b)}</span>${arrow}</span>
 <strong>${b.title}</strong><span class="desc">${b.summary}</span><span class="fact">${b.fact}${verified(b.id)?' · '+t.verified:''}</span>
 <span class="pinMatches"></span><span class="peek">${b.second} · ${b.third}</span></a>`).join('')}</div>
 <p id="empty" role="status" hidden><span>${t.noResults}</span> <button>${t.clear}</button></p></section>
 <footer>${t.footer}<button id="again">${ui.tour}</button><a href="${root}">${t.source} ↗</a></footer></main>`
+const capture=$('.capture details')
+capture.ontoggle=()=>{
+ if(capture.open&&!capture.querySelector('table'))capture.querySelector('div').innerHTML=captureTable()
+}
 let saved
 try{saved=localStorage.getItem('instrumentTheme')}catch{}
 const scheme=matchMedia('(prefers-color-scheme: dark)')
@@ -53,16 +59,26 @@ $('#theme').onclick=()=>{
 const search=$('input'),modal=$('#panel')
 const tiles=[...document.querySelectorAll('.tile')]
 const fixtures=import.meta.glob('./fixtures/*.json')
-const metadata=import.meta.glob('../docs/blocks/*.json')
-const load=id=>verified(id)?metadata['../docs/blocks/'+id+'.json']():fixtures['./fixtures/'+id+'.json']?.()
+const metadata=import.meta.glob(['../docs/blocks/*.json','!../docs/blocks/*.report.json'])
+const load=async id=>{
+ const get=metadata['../docs/blocks/'+id+'.json']||fixtures['./fixtures/'+id+'.json']
+ if(!get)throw Error(t.err)
+ return get()
+}
 const views=[()=>import('./try.js'),()=>import('./learn.js'),()=>import('./signals.js'),()=>import('./proof.js')]
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 tiles.forEach((tile,i)=>{
- const prefetch=()=>{load(catalog[i].id)?.catch(()=>{});views[0]().catch(()=>{})}
+ let frame
+ const prefetch=()=>{if(navigator.connection?.saveData)return;load(catalog[i].id)?.catch(()=>{});views[0]().catch(()=>{})}
  for(const evt of ['focus','pointerenter','touchstart'])tile.addEventListener(evt,prefetch,{passive:true})
  tile.onpointermove=e=>{
-  if(e.pointerType==='touch'||matchMedia('(prefers-reduced-motion: reduce)').matches)return
-  const r=tile.getBoundingClientRect()
-  requestAnimationFrame(()=>{tile.style.setProperty('--x',e.clientX-r.left+'px');tile.style.setProperty('--y',e.clientY-r.top+'px')})
+  if(e.pointerType==='touch'||reduce.matches)return
+  cancelAnimationFrame(frame)
+  frame=requestAnimationFrame(()=>{
+   const r=tile.getBoundingClientRect()
+   tile.style.setProperty('--x',e.clientX-r.left+'px')
+   tile.style.setProperty('--y',e.clientY-r.top+'px')
+  })
  }
 })
 let queryVersion=0,readyVersion=0,openWhenReady=-1
@@ -134,8 +150,8 @@ launch.setAttribute('aria-haspopup','dialog')
 launch.setAttribute('aria-label',t.ask)
 launch.innerHTML=icon('M4 5H28V23H15L8 29V23H4ZM8 14H12L14 10L18 18L20 14H24')+'<span>'+t.ask+'</span>'
 document.body.append(launch)
-async function ask(){
- const btn=document.activeElement
+async function ask(event){
+ const btn=event.currentTarget
  try{
   const {openTutor}=await import('./tutor.js')
   openTutor(catalog.find(b=>location.hash===route(b.id)))
@@ -150,7 +166,6 @@ function close(){
 modal.oncancel=e=>{e.preventDefault();close()}
 modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left)close()}
 function openPanel(hash,replace=false){
- if(!modal.open)previous=document.activeElement
  if(replace)history.replaceState(history.state,'',hash)
  else history.pushState({panel:true},'',hash)
  render()
@@ -168,7 +183,8 @@ async function activate(b,i){
  $('.viewer, .bench')?.cleanup?.()
  const body=$('#content')
  body.setAttribute('aria-labelledby','tab'+i)
- body.textContent=t.loading
+ body.setAttribute('aria-busy','true')
+ body.innerHTML='<div class="skeleton" role="status">'+t.loading+'</div>'
  try{
   const [view,data]=await Promise.all([views[i](),load(b.id)])
   if(stamp!==version)return
@@ -179,9 +195,9 @@ async function activate(b,i){
   if(stamp!==version)section.querySelector('.viewer')?.cleanup?.()
  }catch{
   if(stamp!==version)return
-  body.innerHTML='<p>'+t.err+'</p><button>'+t.retry+'</button>'
-  body.querySelector('button').onclick=()=>activate(b,i)
- }
+  body.innerHTML='<p role="alert">'+t.err+'</p><button>'+t.retry+'</button>'
+  body.querySelector('button').onclick=()=>{tabs[i].focus();activate(b,i)}
+ }finally{if(stamp===version)body.removeAttribute('aria-busy')}
 }
 function render(){
  $('.viewer, .bench')?.cleanup?.()
@@ -190,15 +206,21 @@ function render(){
  const pack=location.hash==='#/pack'
  ++version
  if(!b&&!pack){
-  if(modal.open){modal.close();previous?.focus({preventScroll:true})}
+  if(modal.open){
+   modal.close()
+   const trigger=previous?.isConnected?previous:search
+   if(trigger.closest('.tile')&&search.value)search.focus({preventScroll:true})
+   else trigger.focus({preventScroll:true})
+   previous=null
+  }
   if(location.hash.startsWith('#/block/')){$('#empty span').textContent=t.unknown;$('#empty').hidden=false;$('#blocks').scrollIntoView()}
   return
  }
- modal.innerHTML=`<div class="handle" aria-hidden="true"></div><div class="bar"><span>${b?num(b)+' / 09':t.brand}</span><button class="ask inline" type="button" aria-haspopup="dialog">${t.ask}</button><button id="close" aria-label="${t.close}">×</button></div>
+ modal.innerHTML=`<div class="handle" aria-hidden="true"></div><div class="bar"><span>${b?num(b)+' / '+total:t.brand}</span><button class="ask inline" type="button" aria-haspopup="dialog">${t.ask}</button><button id="close" aria-label="${t.close}">×</button></div>
  <h2 id="title">${b?.title||ui.pack}</h2>
  ${b?`<p>${b.summary}</p><div role="tablist" aria-label="${t.tablist}">${t.tabs.map((name,i)=>`<button role="tab" id="tab${i}" aria-controls="content">${name}</button>`).join('')}</div>
- <article id="content" role="tabpanel" tabindex="0"></article><div class="pager"><button id="prev">← ${t.prev}</button><button id="next">${t.next} →</button></div>`:
- `<article id="packContent">${t.loading}</article>`}`
+ <div class="panelBody" id="content" role="tabpanel" tabindex="0"></div><div class="pager"><button id="prev">← ${t.prev}</button><button id="next">${t.next} →</button></div>`:
+ `<article class="panelBody" id="packContent">${t.loading}</article>`}`
  modal.querySelector('.ask').onclick=ask
  if(!modal.open)modal.showModal()
  $('#close').onclick=close; $('#close').focus(); modal.scrollTop=0
@@ -208,7 +230,11 @@ function render(){
  grip.onpointerup=e=>{if(e.clientY-start>65)close()}
  if(!b){
   const node=$('#packContent')
-  import('./pack.js').then(m=>m.pack(node,root)).catch(()=>{node.textContent=t.err})
+  const showPack=()=>import('./pack.js').then(m=>m.pack(node,root)).catch(()=>{
+   node.innerHTML='<p role="alert">'+t.err+'</p><button>'+t.retry+'</button>'
+   node.querySelector('button').onclick=showPack
+  })
+  showPack()
   return
  }
  const tabs=[...modal.querySelectorAll('[role=tab]')]
@@ -219,7 +245,7 @@ function render(){
    if(k!==undefined){e.preventDefault();tabs[k].focus();activate(b,k)}
   }
  })
- for(const [id,n] of [['prev',-1],['next',1]])$('#'+id).onclick=()=>openPanel(route(catalog[(b.index+n+9)%9].id),true)
+ for(const [id,n] of [['prev',-1],['next',1]])$('#'+id).onclick=()=>openPanel(route(catalog[(b.index+n+catalog.length)%catalog.length].id),true)
  activate(b,0)
 }
 window.addEventListener('hashchange',render)

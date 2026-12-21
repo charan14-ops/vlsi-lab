@@ -1,4 +1,4 @@
-import {conversation as c} from './strings.js'
+import {conversation as c} from './strings.js?tutor'
 
 // Match whole social turns. Keep the original technical question for retrieval.
 export function converse(question,topic,previous,lookup){

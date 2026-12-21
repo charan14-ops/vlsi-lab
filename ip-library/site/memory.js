@@ -1,5 +1,6 @@
 import {converse} from './conversation.js'
-import {catalog,tutorText as q} from './strings.js'
+import {catalog} from './strings.js'
+import {tutorText as q} from './strings.js?tutor'
 export function lastTopic(chat){
  return catalog.find(b=>b.id===chat.topic)
 }

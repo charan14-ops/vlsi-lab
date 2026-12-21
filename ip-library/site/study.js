@@ -1,4 +1,4 @@
-import {definitions,lessonsById} from './strings.js'
+import {definitions,lessonsById} from './strings.js?learn'
 import {picks} from './traces.js'
 export function glossary(root,terms){
  const box=document.createElement('div'),note=document.createElement('div')

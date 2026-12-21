@@ -1,4 +1,5 @@
-import {t,waveText as w} from './strings.js'
+import {t} from './strings.js'
+import {waveText as w} from './strings.js?wave'
 import {prepare} from './traces.js'
 import {viewer} from './viewer.js'
 const sources=import.meta.glob('../waves/*.json')

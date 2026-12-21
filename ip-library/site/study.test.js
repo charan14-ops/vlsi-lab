@@ -29,7 +29,11 @@ for(const block of entries){
   assert.equal(r.fixture,false)
   assert.equal(r.id,block.id)
   assert.match(r.revision,/^[a-f0-9]{40}$/)
-  assert.equal(r.tests.filter(t=>t.status==='pass').length,r.summary.pass)
+  assert.ok(r.tests.length>0)
+  assert.ok(r.tests.every(t=>t.status==='pass'))
+  assert.equal(r.summary.pass,r.tests.length)
+  assert.equal(r.summary.fail,0)
+  for(const result of [r.lint,r.verilator,r.yosys.status])assert.equal(result,'pass')
   assert.equal(Object.values(r.yosys.byType).reduce((a,b)=>a+b),r.yosys.cells)
  })
 }

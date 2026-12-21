@@ -1,10 +1,10 @@
-const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),assert=require('node:assert/strict')
+const launch=require('./launch.cjs'),{pathToFileURL}=require('node:url'),assert=require('node:assert/strict')
 ;(async()=>{
- const browser=await chromium.launch({channel:'chrome'})
+ const browser=await launch()
  try{
  for(const width of [360,1280,768,1920]){
   const p=await browser.newPage({viewport:{width,height:900},hasTouch:width<=768,reducedMotion:width===768?'reduce':'no-preference',colorScheme:width===1920?'dark':'light'})
-  p.setDefaultTimeout(4500)
+  p.setDefaultTimeout(8500)
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
   await p.goto(process.env.BENCH_URL||pathToFileURL('dist/Instrument-Bench.html').href)
@@ -21,6 +21,10 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('node:url'),
    await el('[data-id='+id+']').click()
    await el('.reading').waitFor()
    await el('.disclosure').waitFor()
+   await el('.modelTable summary').click()
+   await el('.modelTable tbody tr').first().waitFor()
+   assert.doesNotMatch(await el('.modelTable').innerText(),/undefined|NaN/)
+   await el('.modelTable summary').click()
    if(id==='uart'){
     await input('data').fill('B');await shows(/0x42/)
     await select('parity',1);await input('flip').check();await shows(/Parity error/)

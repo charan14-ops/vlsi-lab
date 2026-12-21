@@ -17,7 +17,7 @@
 .paths>div{padding:5px;display:grid;gap:4px;text-align:center;overflow-wrap:anywhere}
 .paths>div:nth-child(3){background:var(--sub);border-color:var(--accent);padding:12px 5px}
 .paths b{font-size:13px}
-.paths button{padding:4px 2px;min-width:0;width:100%;font:13px var(--mono);overflow-wrap:anywhere}
+.paths button{padding:4px 2px;min-width:44px;width:100%;font:13px var(--mono);overflow-wrap:anywhere}
 .paths button[aria-pressed=true]{background:var(--accent);color:var(--on)}
 .paths button mark{margin:0;padding:0;background:none;color:inherit}
 .pinInfo,.meaning,#tour,.sampleBox{padding:14px 16px;border-radius:12px;background:var(--sub);color:var(--ink);margin:12px 0}

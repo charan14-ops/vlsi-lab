@@ -1,5 +1,6 @@
 import {selected,valueAt,upper,format} from './traces.js'
-import {t,waveText as w} from './strings.js'
+import {t} from './strings.js'
+import {waveText as w} from './strings.js?wave'
 
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x))
 const colors=['#7ae5ce','#fac57d','#a2c8ff','#f6b3ca']
