@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-I8jQF3+Nplhlrxjaoal26SXzCrg/CCZo75uifcgOk8c=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-m9kD0pHl3f6i6z4uuxW4O6vSCYYtWeTtZBAtv9mC9yk=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>VLSI Lab · Digital logic simulator</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2235%22%20height%3D%2235%22%20viewBox%3D%220%200%2036%2036%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2234%22%20height%3D%2234%22%20rx%3D%2210%22%20fill%3D%22%2362ead0%22%2F%3E%3Cpath%20stroke%3D%22%23092520%22%20stroke-width%3D%223%22%20d%3D%22M5%2021h7V11h7v14h6V15h6%22%2F%3E%3C%2Fsvg%3E">
 <meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
@@ -587,7 +587,31 @@ button:active,.btn:active{transform:scale(.98)}
  #certPaper{margin:0;padding:15mm 8mm;break-inside:avoid}
  #certPaper h2{font-size:26pt}
  #certStudent{font-size:21pt}
-}</style></head>
+}#pathPanel{margin:20px 0;padding:clamp(14px,2.5vw,30px)}
+#pathPanel .row{flex-wrap:wrap;gap:10px}
+.goalTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:19px 0}
+.goalTabs button,#unfinished{min-height:44px;padding:8px}
+#pathPanel button[aria-pressed=true]{background:#174742;border-color:#64eacc;color:#a9ffeb}
+.pathLayout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px}
+#pathMeter{display:flex;gap:5px;margin:16px 0}
+#pathMeter i{flex:1;height:9px;border-radius:8px;background:#33435a}
+#pathMeter .filled{background:#5dedc3}
+#pathMeter .next{background:#85bfff}
+.planStep{display:flex;justify-content:space-between;align-items:center;gap:7px;padding:9px;border-top:1px solid #39435b}
+.planStep.chosen{background:#142e43;border-radius:10px}
+.planStep a{display:grid;gap:4px;font-weight:600}
+.planStep label,.practiceLink label{display:flex;align-items:center;gap:6px;font-weight:500;margin:0;cursor:pointer;min-height:44px;width:auto}
+.planStep input,.practiceLink input{width:19px;height:19px;accent-color:#76f5ce;margin:0}
+.planStep span,.planStep label{font-size:.85rem;color:#9fe8d6}
+.planSide section{border:1px solid #345369;background:linear-gradient(125deg,#133b43,#111b30);padding:20px;border-radius:16px;margin-bottom:14px}
+.planSide #scoreCard{background:linear-gradient(140deg,#292544,#131c2b)}
+.planSide h3,.practiceLink h2{margin:10px 0}
+.planSide p{margin:12px 0}
+.planSide a:not(.btn),.practiceLink a{color:#8ef5df}
+.reviewLink{display:block;padding:10px 0}
+#profileScope,#planNote{color:#b1c3db;font-size:.87rem}
+#planNote{margin-top:18px}
+@media(max-width:760px){.pathLayout{grid-template-columns:minmax(0,1fr);gap:4px}.planSide{grid-row:1}.goalTabs{grid-template-columns:repeat(2,minmax(0,1fr))}.planStep{flex-wrap:wrap}.goalTabs button{font-size:.85rem;white-space:normal}.planSide section{padding:14px}}</style></head>
 <body><a class="skip" href="#app" id="skip">Skip to content</a>
 <header><div class="wrap"><a class="brand" href="#lab" aria-label="VLSI Lab home"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="currentColor"/><path stroke="#092520" stroke-width="3" d="M5 21h7V11h7v14h6V15h6"/></svg>VLSI Lab</a>
 <nav aria-label="Lab tools"><a href="#lab">Simulator</a><a href="#learn">Learn</a><a href="#verilog">Verilog</a><a href="#tools">Calculators</a><a href="#projects">Projects</a></nav>
@@ -857,7 +881,7 @@ function learn(){
   $('nextStudy').textContent=next===-1?'Try projects':done.size?'Resume lessons':'Start learning';
  };
 
- app.innerHTML=title('Learn digital logic','Answer a question to mark the lesson complete, then try its circuit.')+'<div class="studyPath"><b id="learnCount"></b><progress aria-label="Course progress" id="journey" max="'+lessons.length+'"></progress><a class="btn" id="nextStudy"></a></div><a class="btn" href="#assessment">Take the design assessment</a><p id="storageNotice" role="status" class="error"></p><div class="grid">'+lessons.map(([name,body,q,opts],i)=>'<article class="lessonCard" id="lesson-'+i+'"><small id="tag'+i+'">'+(done.has(i)?'Completed':'Lesson '+(i+1))+'</small><h2>'+name+'</h2><p>'+body+'</p><strong>'+q+'</strong><div class="tabs">'+opts.map((o,j)=>'<button data-quiz="'+i+','+j+'">'+o+'</button>').join('')+'</div><output id="answer'+i+'"></output><a href="#'+related[i]+'">Explore circuit</a></article>').join('')+'</div>';
+ app.innerHTML=title('Learn digital logic','Answer a question to mark the lesson complete, then try its circuit.')+'<div class="studyPath"><b id="learnCount"></b><progress aria-label="Course progress" id="journey" max="'+lessons.length+'"></progress><a class="btn" id="nextStudy"></a></div><div class="tabs"><a class="btn primary" href="#progress">Personalize my path</a><a class="btn" href="#assessment">Take the design assessment</a></div><p id="storageNotice" role="status" class="error"></p><div class="grid">'+lessons.map(([name,body,q,opts],i)=>'<article class="lessonCard" id="lesson-'+i+'"><small id="tag'+i+'">'+(done.has(i)?'Completed':'Lesson '+(i+1))+'</small><h2>'+name+'</h2><p>'+body+'</p><strong>'+q+'</strong><div class="tabs">'+opts.map((o,j)=>'<button data-quiz="'+i+','+j+'">'+o+'</button>').join('')+'</div><output id="answer'+i+'"></output><a href="#'+related[i]+'">Explore circuit</a></article>').join('')+'</div>';
  showProgress();
  document.querySelectorAll('[data-quiz]').forEach(el=>el.onclick=()=>{
   const [i,j]=el.dataset.quiz.split(',').map(Number),ok=lessons[i][4]===j;
@@ -893,6 +917,92 @@ function readBackup(raw){
     !data.lessons.every(validLesson)||!data.projects.every(validProject))throw Error('Unknown backup format');
  return data;
 }
+const planCache=new Map();
+function planKey(){return 'vlsi.path.v1.'+(examUser||'guest')}
+function readPlan(){
+ const key=planKey();
+ if(planCache.has(key))return planCache.get(key);
+ try{
+  const p=JSON.parse(localStorage.getItem(key));
+  if(p&&Number.isInteger(p.goal)&&studyTracks[p.goal]&&Array.isArray(p.practice)&&p.practice.every(x=>typeof x==='string'&&Object.hasOwn(practiceTasks,x)))return p;
+ }catch{}
+ return {goal:0,practice:[]};
+}
+function storePlan(p){
+ planCache.set(planKey(),p);
+ try{localStorage.setItem(planKey(),JSON.stringify(p));return true}catch{return false}
+}
+function stepTitle(x){return typeof x==='number'?lessons[x][0]:practiceTasks[x][0]}
+function pathLink(x){return typeof x==='number'?'#learn/'+x:'#'+x}
+function missedTopics(record){
+ if(!record?.finished)return [];
+ return examTasks(record.seed).filter((t,i)=>String(t[2])!==record.answers[i]).map(t=>t[4]);
+}
+function pathPanel(){
+ const panel=$('pathPanel'),plan=readPlan(),record=examRecord(),misses=missedTopics(record);
+ let hideDone=false,persistent=true;
+ panel.innerHTML='<div class="row"><h2>Your learning path</h2><span id="profileScope"></span></div>'+
+  '<div class="goalTabs" role="group" aria-label="Choose a learning goal">'+studyTracks.map(([label],i)=>'<button data-goal="'+i+'">'+label+'</button>').join('')+'</div>'+
+  '<div class="pathLayout"><div class="planMain"><p id="goalDesc"></p><div id="pathMeter"></div><div class="row"><b id="pathCount" role="status"></b><button id="unfinished" aria-pressed="false">Remaining only</button></div><div id="stepList"></div></div>'+
+  '<div class="planSide"><section id="suggestion"></section><section id="scoreCard"></section></div></div><p id="planNote"></p>';
+ $('profileScope').textContent=examUser?'Signed-in profile':'Guest profile';
+ function draw(){
+  const [name,desc,steps]=studyTracks[plan.goal];
+  const {pending,review,next,count}=pathSummary(plan.goal,done,plan.practice,misses);
+  panel.querySelectorAll('[data-goal]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===plan.goal)));
+  $('goalDesc').textContent=desc;
+  $('pathCount').textContent=count+' / '+steps.length+' steps · '+Math.round(count*100/steps.length)+'%';
+  $('pathMeter').innerHTML=steps.map(x=>'<i class="'+(!pending.includes(x)?'filled':x===next?'next':'')+'"></i>').join('');
+  $('suggestion').innerHTML=next===undefined?'<small>Path complete</small><h3>'+name+'</h3><a class="btn primary" href="#assessment">Test your skills</a>':
+   '<small>'+(review!==undefined?'Review after assessment':'Recommended next')+'</small><h3>'+stepTitle(next)+'</h3><p>'+(typeof next==='number'?'Answer the lesson question correctly to complete this step.':practiceTasks[next][1])+'</p><a class="btn primary" id="openStep" href="'+pathLink(next)+'">'+(typeof next==='number'?'Open lesson':'Open lab')+' →</a>';
+  if(next!==undefined){
+   const ask=document.createElement('button');
+   ask.id='pathTutor';ask.textContent='Ask for a hint';ask.style.margin='10px 0 0 8px';
+   ask.onclick=()=>{
+    const input=$('askText');
+    if(!input.disabled&&!input.value.trim()){
+     input.value='Help me practice '+stepTitle(next)+'. '+(typeof next==='string'?practiceTasks[next][1]+' ':'')+'Give me one hint and ask me to predict the result before showing the answer.';
+    }
+    $('askAI').click();
+   };
+   $('suggestion').append(ask);
+  }
+  $('stepList').innerHTML=steps.map((x,i)=>{
+   const complete=!pending.includes(x),lab=typeof x==='string';
+   if(hideDone&&complete)return '';
+   return '<div class="planStep'+(x===next?' chosen':'')+'"><a href="'+pathLink(x)+'"><small>'+(i+1)+' · '+(lab?'Lab':'Lesson')+'</small>'+stepTitle(x)+'</a>'+
+    (lab?'<label><input type="checkbox" data-practice="'+x+'" aria-label="Practiced '+stepTitle(x)+'" '+(complete?'checked':'')+'>Practiced</label>':'<span>'+(complete?'✓ Passed':'Quiz')+'</span>')+'</div>';
+  }).join('')||'<p>All steps complete. Choose another goal or revisit completed steps.</p>';
+  panel.querySelectorAll('[data-practice]').forEach(b=>b.onchange=()=>{
+   const key=b.dataset.practice;
+   plan.practice=b.checked?[...new Set([...plan.practice,key])]:plan.practice.filter(x=>x!==key);
+   persistent=storePlan(plan);draw();
+   (panel.querySelector('[data-practice="'+key+'"]')||$('unfinished')).focus({preventScroll:true});
+  });
+  $('planNote').textContent=persistent?'Goal and practice checks stay in this browser profile. Lesson and bookmark totals use browser progress. Mark a lab after completing its exercise.':'Storage unavailable. New path changes last until you close this page.';
+ }
+ $('scoreCard').innerHTML='<small>Design assessment</small><h3>'+(record?.finished?examGrade(examTasks(record.seed),record.answers)+'/10 latest':record?record.answers.filter(Boolean).length+'/10 answered':'Ready to start')+'</h3>'+
+  (record?.best?'<a href="#certificate">Best '+record.best.score+'/10 · Certificate →</a>':'<p>Score 8/10 to earn a certificate.</p>')+
+  '<p><a href="#assessment">'+(record?.finished?'Review answers':record?'Resume attempt':'Start assessment')+' →</a></p>'+
+  (misses.length?'<b>Practice missed topics</b>'+misses.map(k=>'<a class="reviewLink" href="#'+k+'">'+practiceTasks[k][0]+' →</a>').join(''):'');
+ panel.querySelectorAll('[data-goal]').forEach((b,i)=>b.onclick=()=>{plan.goal=i;persistent=storePlan(plan);draw()});
+ $('unfinished').onclick=()=>{hideDone=!hideDone;$('unfinished').setAttribute('aria-pressed',String(hideDone));draw()};
+ draw();
+}
+function addPracticeLink(key){
+ if(!Object.hasOwn(practiceTasks,key))return;
+ const section=document.createElement('section');
+ section.className='panel bench practiceLink noPrint';
+ section.innerHTML='<small>Learning path</small><h2>'+practiceTasks[key][1]+'</h2><label><input type="checkbox"> Mark as practiced</label><a href="#progress">View my path →</a><span role="status"></span>';
+ const box=section.querySelector('input');
+ box.checked=readPlan().practice.includes(key);
+ box.onchange=()=>{
+  const p=readPlan();
+  p.practice=box.checked?[...new Set([...p.practice,key])]:p.practice.filter(k=>k!==key);
+  section.querySelector('span').textContent=storePlan(p)?'Updated':'Saved for this visit only';
+ };
+ app.append(section);
+}
 function progress(){
  const next=lessons.findIndex((_,i)=>!done.has(i));
  const percent=Math.round(done.size/lessons.length*100);
@@ -900,7 +1010,7 @@ function progress(){
  app.innerHTML=title('My progress','Progress is saved in this browser. Sign in to merge lessons and projects between devices, or export a backup.')+
  '<p id="storageNotice" role="status" class="error">'+(saved?'':'Storage unavailable. Back up before leaving.')+'</p>'+
  (cloud?'<div class="tabs section"><a class="btn" href="#account">Account and sync</a></div>':'')+
- '<div class="tabs section"><a class="btn primary" href="#assessment">Design assessment</a><a class="btn" href="#certificate">Certificate</a></div><div class="dashboard"><article><small>Learning path</small><h2>'+done.size+' of '+lessons.length+' lessons completed</h2>'+
+ '<section class="panel" id="pathPanel"></section><div class="dashboard"><article><small>All lessons</small><h2>'+done.size+' of '+lessons.length+' lessons completed</h2>'+
  '<div class="row wide"><progress aria-label="Lessons completed" max="'+lessons.length+'" value="'+done.size+'"></progress><b>'+percent+'%</b></div>'+
  '<a class="btn primary" href="'+(next<0?'#projects':'#learn/'+next)+'">'+(next<0?'Practice with projects':'Continue · '+lessons[next][0])+'</a>'+
  '<div class="wide">'+lessons.map(([name],i)=>'<a class="row item" href="#learn/'+i+'"><span>'+name+'</span><small>'+(done.has(i)?'✓ Done':'Review')+'</small></a>').join('')+'</div></article>'+
@@ -910,6 +1020,7 @@ function progress(){
  '<article><small>Data</small><h2>Progress backup</h2><p>Import merges completed lessons and saved projects with your current progress.</p>'+
  download('vlsi-progress.json',backup(),'Export backup')+
  '<label>Import a backup<input id="restore" type="file" accept=".json,application/json"></label><output id="report"></output></article></div></div>';
+ pathPanel();
  $('restore').onchange=async event=>{
   const input=event.target,file=input.files[0];
   if(!file)return;
@@ -1810,6 +1921,39 @@ endmodule
 `;
 }
 // Each attempt is a reproducible set of ten problems. No student names are stored.
+// Numbers refer to existing lesson IDs. Strings are simulator routes.
+const studyTracks=[
+ ['Foundations','Build confidence with gates, Boolean logic and arithmetic.',[0,1,'lab',2,'kmap',3,'adder',7,'alu']],
+ ['Processor design','Follow a byte from the arithmetic unit into a running program.',[0,3,'adder',4,'alu',5,'booth','divider','cpu','pipeline']],
+ ['Interfaces','Move data between devices and diagnose transmission errors.',[5,'timing',6,'uart','spi',8,'fifo',10,'arbiter',11]],
+ ['Embedded control','Sample inputs, recognize patterns and monitor a controller.',[1,5,'timing','filter','fsm',9,'pwm','watchdog','cpu']]
+];
+const practiceTasks={
+ lab:['Gate simulator','Check all four XOR input pairs.'],
+ kmap:['Karnaugh map','Simplify the majority function.'],
+ adder:['8-bit adder','Compare carry and overflow for 127 + 1.'],
+ alu:['ALU flags','Predict NZCV for 255 + 1.'],
+ booth:['Booth multiplier','Trace −13 × 7 through eight shifts.'],
+ divider:['Restoring divider','Find the remainder for 173 ÷ 12.'],
+ cpu:['Processor studio','Run the countdown and explain the branch.'],
+ pipeline:['Elastic pipeline','Fill three stages and release the stalled output.'],
+ timing:['Flip-flop timing','Change D while the clock is high and observe Q.'],
+ uart:['UART telemetry','Flip D3 and inspect the received byte.'],
+ spi:['SPI transfer','Follow all eight sampling edges.'],
+ fifo:['FIFO buffer','Fill the queue and wrap the write pointer.'],
+ arbiter:['Round-robin bus','Compare four grants with one requester disabled.'],
+ filter:['Digital input filter','Turn a two-clock spike into a valid transition.'],
+ fsm:['Sequence detector','Compare overlapping and non-overlapping matches.'],
+ pwm:['PWM control','Double the period while keeping duty fixed.'],
+ watchdog:['Watchdog','Repair the missing heartbeat at clock 7.']
+};
+function pathSummary(index,completed,practice,misses){
+ const steps=studyTracks[index][2];
+ const passed=x=>typeof x==='number'?completed.has(x):practice.includes(x);
+ const pending=steps.filter(x=>!passed(x));
+ const review=pending.find(x=>misses.includes(x));
+ return {pending,review,next:review??pending[0],count:steps.length-pending.length};
+}
 function examTasks(seed){
  const a=[120,248,37,167][seed%4]+(seed>>4)%8,b=8+(seed>>3)%8,n=100+seed%140,d=3+seed%11;
  const {n:negative,z,c,v}=aluStep(0,a,b);
@@ -2623,7 +2767,7 @@ function setupTutor(){
 }
 function setupSearch(){
  const modal=$('finder'),input=$('query'),results=$('matches');
- const entries=[['Design assessment · quiz','assessment','Learn'],['Completion certificate','certificate','Learn'],['Windowed watchdog · heartbeat','watchdog','Project'],['Digital input filter · debounce','filter','Project'],['Processor studio · CPU assembly','cpu','Project'],['8-bit ALU · processor flags','alu','Project'],['Booth multiplier · signed arithmetic','booth','Project'],['Restoring divider · quotient and remainder','divider','Project'],['Round-robin bus arbitration · fairness','arbiter','Project'],['Elastic pipeline · valid ready backpressure','pipeline','Project'],['Sequence detector · FSM · 1011','fsm','Project'],['UART serial telemetry · 8N1','uart','Project'],['SPI display writer · mode 0','spi','Project'],['FIFO buffer · queue','fifo','Simulator'],['PWM waveform · duty cycle','pwm','Simulator'],['Logic gate simulator','lab','Simulator'],['D flip-flop timing lab','timing','Simulator'],['Verilog playground','verilog','Tool'],['Karnaugh map · K-map','kmap','Tool'],['8-bit adder · binary overflow','adder','Tool'],['My progress','progress','Dashboard'],['Project portfolio','portfolio','Dashboard'],
+ const entries=[['Personalized learning paths','progress','Dashboard'],['Design assessment · quiz','assessment','Learn'],['Completion certificate','certificate','Learn'],['Windowed watchdog · heartbeat','watchdog','Project'],['Digital input filter · debounce','filter','Project'],['Processor studio · CPU assembly','cpu','Project'],['8-bit ALU · processor flags','alu','Project'],['Booth multiplier · signed arithmetic','booth','Project'],['Restoring divider · quotient and remainder','divider','Project'],['Round-robin bus arbitration · fairness','arbiter','Project'],['Elastic pipeline · valid ready backpressure','pipeline','Project'],['Sequence detector · FSM · 1011','fsm','Project'],['UART serial telemetry · 8N1','uart','Project'],['SPI display writer · mode 0','spi','Project'],['FIFO buffer · queue','fifo','Simulator'],['PWM waveform · duty cycle','pwm','Simulator'],['Logic gate simulator','lab','Simulator'],['D flip-flop timing lab','timing','Simulator'],['Verilog playground','verilog','Tool'],['Karnaugh map · K-map','kmap','Tool'],['8-bit adder · binary overflow','adder','Tool'],['My progress','progress','Dashboard'],['Project portfolio','portfolio','Dashboard'],
  ...(cloud?[['Account and sync','account','Sign in']]:[]),
  ...Object.keys(gates).map(name=>[name+' gate','lab/'+name,'Circuit']),
  ...lessons.map(([name],i)=>[name,'learn/'+i,'Lesson']),
@@ -3532,7 +3676,7 @@ function route(){
  if(cloud)pages.account=account;
  const pageKey=Object.hasOwn(pages,key)?key:'lab';
  pages[pageKey]();
- decorateStudio(pageKey);studioActions(pageKey);
+ decorateStudio(pageKey);studioActions(pageKey);addPracticeLink(pageKey);
  document.title=app.querySelector('h1').textContent+' · VLSI Lab';
  document.querySelectorAll('header a').forEach(link=>{
   const current=link.hash==='#'+key;
@@ -3557,7 +3701,9 @@ document.addEventListener('lab-session',e=>{
  const id=e.detail||'';
  if(examUser===id)return;
  examUser=id;
- if(['assessment','certificate'].includes(app.dataset.page))route();
+ if(['assessment','certificate','progress'].includes(app.dataset.page))route();
+ const check=app.querySelector('.practiceLink input');
+ if(check)check.checked=readPlan().practice.includes(app.dataset.page);
 });
 setupTutor();setupSearch();window.addEventListener('hashchange',route);route();
 if(cloud&&remember)connectAccount().then(async db=>{

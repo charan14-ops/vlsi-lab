@@ -12,6 +12,12 @@ Filter lessons by completion and projects by saved status. On the calculators pa
 - [PWM waveform](https://charan14-ops.github.io/vlsi-lab/#pwm) uses a 1 MHz counter. Compare the high time and repetition frequency at 25% and 75% duty. The LED is an illustration of average drive.
 - The DMA bus arbiter and serial parity receiver are simplified combinational building blocks. Try simultaneous requests and two flipped bits in the walkthroughs.
 
+## Personal learning paths
+
+Choose Foundations, Processor design, Interfaces or Embedded control on [My progress](https://charan14-ops.github.io/vlsi-lab/#progress). The dashboard combines passed lesson quizzes with self-reported practice. The next recommendation prioritizes unfinished labs linked to missed questions on the latest completed attempt, then follows the selected path in order. Starting another assessment replaces the previous review.
+
+Ask for a hint opens the tutor with a suggested question. It preserves an existing draft and waits for you to send it. Use Remaining only to hide completed steps. Practice checks are shared by overlapping paths. Goal and practice selections are stored separately by signed-in profile or guest in this browser. They are outside cloud sync and JSON backups. Lesson and bookmark totals still use the browser-wide learning data. Guest selections are shared on this device.
+
 ## Assessments and certificates
 
 Open [Design assessment](https://charan14-ops.github.io/vlsi-lab/#assessment) for ten tasks spanning arithmetic, digital timing, communication and processor execution. Each is worth one point. Submit all ten to see worked answers. Eight correct answers earn a self-assessed practice certificate. Retry with new values to improve the best passing score. The certificate date is the first time that best score was reached.

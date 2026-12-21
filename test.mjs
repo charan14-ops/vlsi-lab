@@ -230,3 +230,16 @@ for(let seed=0;seed<65536;seed+=37){
  if(state.out!==tasks[7][2])throw Error('CPU question');
 }
 console.log('PASS assessment variants and CPU agreement');`,{console});
+
+runInNewContext(dashboard+`
+for(const [i,[name,description,steps]] of studyTracks.entries()){
+ const labs=steps.filter(x=>typeof x==='string');
+ if(new Set(steps).size!==steps.length||labs.some(x=>!practiceTasks[x]))throw Error(name);
+ const complete=new Set(steps.filter(x=>typeof x==='number'));
+ if(pathSummary(i,complete,labs,[]).next!==undefined)throw Error('Completion');
+ const last=labs.at(-1);
+ if(pathSummary(i,new Set(),[],[last]).next!==last)throw Error('Review priority');
+ if(pathSummary(i,new Set(),[last],[last]).next!==steps[0])throw Error('Practice flag');
+}
+if(examTasks(17).some(t=>!practiceTasks[t[4]]))throw Error('Missing review lab');
+console.log('PASS learning paths, completion and assessment priority');`,{console});
