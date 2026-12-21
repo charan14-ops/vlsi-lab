@@ -1,10 +1,11 @@
+import {storageKey} from './storage.js'
 // Each local profile has one encrypted history. Serialize saves per session,
 // then compare revisions in the same read-write transaction across tabs.
 const bytes=new TextEncoder()
 const random=n=>crypto.getRandomValues(new Uint8Array(n))
 function database(){
  return new Promise((resolve,reject)=>{
-  const request=indexedDB.open('instrument-bench.chats.v1',1)
+  const request=indexedDB.open(storageKey('instrument-bench.chats.v1'),1)
   request.onupgradeneeded=()=>request.result.createObjectStore('profiles')
   request.onerror=()=>reject(request.error)
   request.onsuccess=()=>resolve(request.result)

@@ -124,7 +124,10 @@ h1{font-size:clamp(29px,8.7vw,42px)}
 .skip{position:fixed;top:8px;left:8px;z-index:5;transform:translateY(-150%);padding:0 14px;background:var(--surface)}
 .skip:focus{transform:none}
 .skeleton{color:var(--muted)}
-.skeleton::after{content:'';display:block;height:130px;margin-top:12px;border-radius:12px;background:linear-gradient(var(--sub) 62%,transparent 62% 72%,var(--bg) 72% 82%,transparent 82% 90%,var(--bg) 90%)}
+/* Solid fills avoid compiling a multi-stop gradient during a cold tab switch. */
+.skeleton::after{content:'';display:block;height:81px;margin-top:12px;border-radius:12px;background:var(--sub)}
+#theme svg:first-child,[data-theme=dark] #theme svg:last-child{display:none}
+[data-theme=dark] #theme svg:first-child{display:block}
 .signalTable{table-layout:fixed;overflow-wrap:anywhere}
 .signalTable :is(th,td){font-size:14px}
 .capture{position:relative;min-width:0}

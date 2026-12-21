@@ -7,9 +7,20 @@ const launch=require('./launch.cjs'),assert=require('node:assert/strict')
  try{
  const settle=Number(process.env.SETTLE_MS||0)
  console.log('Settle time',settle,'ms before theme and first tab')
+ const mobile=process.env.MOBILE_4G==='1'
+ const action=mobile?'tap':'click'
  const durations=[]
- for(const width of [360,768,1280,1920]){
-  const p=await browser.newPage({viewport:{width,height:900}})
+ for(const width of mobile?[360,768]:[360,768,1280,1920]){
+  const p=await browser.newPage(mobile?{
+   viewport:{width,height:width===360?800:1024},isMobile:true,hasTouch:true,deviceScaleFactor:2
+  }:{viewport:{width,height:900}})
+  if(mobile){
+   const cdp=await p.context().newCDPSession(p)
+   await cdp.send('Emulation.setCPUThrottlingRate',{rate:4})
+   await cdp.send('Network.enable')
+   await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:1600*1024/8,uploadThroughput:750*1024/8,connectionType:'cellular4g'})
+   console.log('4x CPU slowdown, 150 ms added latency, 1.6 Mbps download')
+  }
   await p.goto(process.env.BENCH_URL)
   await p.waitForSelector('.tile')
   if(settle)await p.waitForTimeout(settle)
@@ -26,13 +37,13 @@ const launch=require('./launch.cjs'),assert=require('node:assert/strict')
     }
    }).observe({type:'event',durationThreshold:16})
   })
-  for(let n=0;n<2;n++)await p.locator('#theme').click({position:{x:6,y:22}})
-  await p.locator('[data-id=pwm_timer]').click()
+  for(let n=0;n<2;n++)await p.locator('#theme')[action]({position:{x:6,y:22}})
+  await p.locator('[data-id=pwm_timer]')[action]()
   await p.waitForSelector('#lab-period')
   if(settle)await p.waitForTimeout(settle)
   for(let n=0;n<3;n++){
    for(const [i,ready] of [[1,'.paths'],[2,'.plot'],[3,'.score'],[0,'#lab-period']]){
-    await p.locator('#tab'+i).click()
+    await p.locator('#tab'+i)[action]()
     await p.waitForSelector(ready)
     assert.equal(await p.locator('#tab'+i).getAttribute('aria-selected'),'true')
     await p.waitForTimeout(150)

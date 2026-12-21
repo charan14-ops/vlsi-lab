@@ -1,3 +1,4 @@
+import {storageKey} from './storage.js'
 import {t,catalog,study as ui} from './strings.js'
 import './phase5.css'
 import {scope,captureTable} from './scope.js'
@@ -25,7 +26,7 @@ const total=String(catalog.length).padStart(2,'0')
 const route=id=>'#/block/'+id
 const num=b=>String(b.index+1).padStart(2,'0')
 $('#app').innerHTML=`<a class="skip" href="#blocks">${t.skip}</a><header><nav><a class="brand" href="#/">${mark}${t.brand}</a>
-<a href="#blocks">${t.nav}</a><a href="#/pack">${t.pack}</a><button id="theme" aria-label="${t.theme}" title="${t.theme}"></button></nav></header>
+<a href="#blocks">${t.nav}</a><a href="#/pack">${t.pack}</a><button id="theme" aria-label="${t.theme}" title="${t.theme}">${sun}${moon}</button></nav></header>
 <main><section class="hero"><div><h1>${t.title}<br><span>${t.accent}</span></h1><p>${t.pitch}</p>
 <div class="actions"><a class="primary" href="#blocks">${t.browse} ↓</a><a href="${route('pwm_timer')}">${t.sample} ${arrow}</a></div></div>
 <div class="capture"><a class="screen" href="${route('pwm_timer')}"><div class="readout"><strong><i></i>${t.status}</strong><span>${t.scope}</span><span>${t.time}</span></div>${scope()}</a><details><summary>${t.capture}</summary><div tabindex="0"></div></details></div></section>
@@ -42,18 +43,17 @@ capture.ontoggle=()=>{
  if(capture.open&&!capture.querySelector('table'))capture.querySelector('div').innerHTML=captureTable()
 }
 let saved
-try{saved=localStorage.getItem('instrumentTheme')}catch{}
+try{saved=localStorage.getItem(storageKey('instrumentTheme'))}catch{}
 const scheme=matchMedia('(prefers-color-scheme: dark)')
 function paint(){
  const dark=(saved|| (scheme.matches?'dark':'light'))==='dark'
  document.documentElement.dataset.theme=dark?'dark':'light'
- $('#theme').innerHTML=dark?sun:moon
 }
 paint()
 scheme.onchange=paint
 $('#theme').onclick=()=>{
  saved=document.documentElement.dataset.theme==='dark'?'light':'dark'
- try{localStorage.setItem('instrumentTheme',saved)}catch{}
+ try{localStorage.setItem(storageKey('instrumentTheme'),saved)}catch{}
  paint()
 }
 const search=$('input'),modal=$('#panel')
@@ -119,10 +119,10 @@ document.addEventListener('keydown',e=>{
  else if(!modal.open&&!$('#tour').hidden){e.preventDefault();finishTour()}
 },true)
 const tour=$('#tour'),start=$('#tourStart')
-try{start.hidden=localStorage.getItem('benchTour')==='done'}catch{}
+try{start.hidden=localStorage.getItem(storageKey('benchTour'))==='done'}catch{}
 function finishTour(){
  tour.hidden=true;start.hidden=true
- try{localStorage.setItem('benchTour','done')}catch{}
+ try{localStorage.setItem(storageKey('benchTour'),'done')}catch{}
  search.focus({preventScroll:true})
 }
 function tourStep(i){
@@ -216,14 +216,19 @@ function render(){
   if(location.hash.startsWith('#/block/')){$('#empty span').textContent=t.unknown;$('#empty').hidden=false;$('#blocks').scrollIntoView()}
   return
  }
- modal.innerHTML=`<div class="handle" aria-hidden="true"></div><div class="bar"><span>${b?num(b)+' / '+total:t.brand}</span><button class="ask inline" type="button" aria-haspopup="dialog">${t.ask}</button><button id="close" aria-label="${t.close}">×</button></div>
+ modal.innerHTML=`<div class="handle" aria-hidden="true"></div><div class="bar"><span>${b?num(b)+' / '+total:t.brand}</span><button class="ask inline" type="button" aria-haspopup="dialog">${t.ask}</button><button id="close" autofocus aria-label="${t.close}">×</button></div>
  <h2 id="title">${b?.title||ui.pack}</h2>
  ${b?`<p>${b.summary}</p><div role="tablist" aria-label="${t.tablist}">${t.tabs.map((name,i)=>`<button role="tab" id="tab${i}" aria-controls="content">${name}</button>`).join('')}</div>
  <div class="panelBody" id="content" role="tabpanel" tabindex="0"></div><div class="pager"><button id="prev">← ${t.prev}</button><button id="next">${t.next} →</button></div>`:
  `<article class="panelBody" id="packContent">${t.loading}</article>`}`
  modal.querySelector('.ask').onclick=ask
+ // Prepare the loading state and tab semantics before the browser lays out
+ // the dialog to focus its close button.
+ if(b)activate(b,0)
  if(!modal.open)modal.showModal()
- $('#close').onclick=close; $('#close').focus(); modal.scrollTop=0
+ else modal.scrollTop=0
+ $('#close').onclick=close
+ if(document.activeElement!==$('#close'))$('#close').focus({preventScroll:true})
  const grip=$('.handle')
  let start
  grip.onpointerdown=e=>{grip.setPointerCapture(e.pointerId);start=e.clientY}
@@ -246,7 +251,6 @@ function render(){
   }
  })
  for(const [id,n] of [['prev',-1],['next',1]])$('#'+id).onclick=()=>openPanel(route(catalog[(b.index+n+catalog.length)%catalog.length].id),true)
- activate(b,0)
 }
 window.addEventListener('hashchange',render)
 render()

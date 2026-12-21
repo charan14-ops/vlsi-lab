@@ -1,4 +1,6 @@
-# Instrument Bench · Phase 6
+# Instrument Bench
+
+[Production](https://charan14-ops.github.io/instrument-bench/) · [Staging](https://charan14-ops.github.io/vlsi-lab-staging/)
 
 A static VLSI teaching site with nine verified designs. Use this folder inside the complete `ip-library` checkout. The build imports the adjacent `docs/blocks` and `waves` folders.
 
@@ -38,7 +40,7 @@ Open the local URL npm prints. `dist/Instrument-Bench.html` is the single-file o
 - Use / or Ctrl/Cmd+K to focus search. Try pslverr, Gray code, I²C or SPI slave_mosi. Search loads the metadata on demand. Enter opens the first match and Escape clears the query. Hover, focus or tap a glossary term for an inline definition. Tap again or press Escape to dismiss.
 - In Learn, choose Beginner or Advanced. Select a diagram signal and choose View in Signals. Trace selections also carry back into Learn. Deep dive and Common mistakes start collapsed. The level applies to all blocks until reload.
 - In Proof, expand the named checks, cells or tools. Each source link points to the measured revision. For PWM, drag or pinch the layout, use Ctrl/Cmd plus the wheel or use the labeled buttons. Keyboard controls include arrows, +, − and Home. The preview uses selected layers. Use the linked GDS for geometry.
-- Open #/pack for the free PWM exercise. Only public sample content is included. The price placeholder and disabled buy control read from study.offer in strings.js. Contact points to the repository owner’s GitHub profile. Set a confirmed price, trusted HTTPS payment URL and preferred contact before enabling purchases. Keep the teaching ZIP outside this site.
+- Open #/pack for the free PWM exercise. Only public sample content is included. The pack hides the placeholder price and keeps checkout disabled until study.offer in strings.js has a price and payment link. Contact points to the repository owner’s GitHub profile. Set a confirmed price, trusted HTTPS payment URL and preferred contact before enabling purchases. Keep the teaching ZIP outside this site.
 
 After installing the optional browser test dependency described below, run `node browser-checks/study.cjs` for the four-width Phase 5 regression. Use BENCH_URL to check a locally served production build. The tests exercise touch dismissal, keyboard navigation, diagram-to-trace selection, layout controls, report counts, search, the tour and the sample.
 

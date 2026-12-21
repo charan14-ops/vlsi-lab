@@ -1,8 +1,12 @@
 # Release checks · 21 December 2026
 
-**Staging candidate.** The static site passed functional, size, layout and Lighthouse targets. Cold-start click latency needs device verification. No public deployment or payment test was performed.
+**Phase 6 historical baseline.** The static site passed functional, size, layout and Lighthouse targets. Cold-start click latency needs device verification. No public deployment or payment test was performed.
 
-## Results from the packaged site
+## Recheck cold interactions on production
+
+Run `browser-checks/interaction.cjs` in Chrome with `BENCH_URL=https://charan14-ops.github.io/instrument-bench/` and `MOBILE_4G=1` for mobile touch at 360 and 768 CSS pixels. Leave `SETTLE_MS` unset. The test observes the first theme and tab changes with 4× CPU slowdown, 150 ms of latency and 1.6 Mbps download. Run without concurrent builds. This measures click feedback separately from the time to download a lesson. Leave `MOBILE_4G` unset for the four desktop viewport checks.
+
+## Results from the original packaged site
 
 A local gzip server served the extracted ZIP at `/bench/` to exercise project-relative paths. The release archive contains 45 files, 378,981 bytes. A second build from a fresh source export after `npm ci` reproduced its SHA-256.
 

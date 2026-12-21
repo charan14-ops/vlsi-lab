@@ -6,7 +6,7 @@
 .meter b{color:var(--mint);font-size:16px}
 .meter.hot b,.hot,.tap{color:var(--gold)}
 .reading{margin-top:10px;padding-top:10px;border-top:1px solid #32505d;color:#b9d7e5;min-height:30px}
-.lines{padding:8px 0;background:repeating-linear-gradient(90deg,transparent 0 23px,#d8ffff0b 23px 24px)}
+.lines{padding:8px 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M23.5 0v24' stroke='%23d8ffff' stroke-opacity='.043'/%3E%3C/svg%3E")}
 .lines>div{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center}
 .lines svg{width:100%;height:42px;overflow:visible}
 .cells,.fields{display:flex;gap:4px}
@@ -20,8 +20,10 @@
 .bench label{margin:0;display:block;color:var(--muted);font-weight:600;font-size:14px}
 .bench input:not([type=checkbox]),.bench select{width:100%;display:block;min-height:46px;font:16px var(--mono);color:var(--ink);min-width:0}
 .bench input:not([type=checkbox],[type=range]),.bench select{padding:8px;border-radius:9px;border:1px solid var(--line);background:var(--bg);margin-top:4px}
-.bench input[type=range]{margin:0;cursor:pointer;appearance:none;background:linear-gradient(var(--line),var(--line)) center/100% 6px no-repeat}
-.bench input[type=range]::-webkit-slider-thumb{appearance:none;width:28px;height:28px;background:var(--accent);border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--accent)}
+.bench input[type=range]{margin:0;cursor:pointer;appearance:none;background:transparent}
+.bench input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--line)}
+.bench input[type=range]::-moz-range-track{height:6px;background:var(--line)}
+.bench input[type=range]::-webkit-slider-thumb{appearance:none;margin-top:-11px;width:28px;height:28px;background:var(--accent);border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--accent)}
 .bench input[type=range]::-moz-range-thumb{width:26px;height:26px;background:var(--accent);border-radius:50%}
 .bench output{color:var(--accent);font:600 16px var(--mono)}
 .bench .switch{display:flex;gap:9px;align-items:center;min-height:46px;cursor:pointer;color:var(--ink)}
