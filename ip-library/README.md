@@ -1,6 +1,6 @@
 # VLSI Lab • IP library
 
-[Engineering contracts](PLAN.md) · [Approved Instrument Bench design](SITE.md)
+[Evidence audit](AUDIT.md) · [Engineering contracts](PLAN.md) · [Approved Instrument Bench design](SITE.md)
 
 ## Run verification
 
