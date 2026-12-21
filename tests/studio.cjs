@@ -85,7 +85,7 @@ for(const key of ['uart','spi']){
  await click('#runTick');
  await go('projects');
  await page.waitForTimeout(650);
- assert.equal(await page.locator('.serialProjects a').count(),8);
+ assert.equal(await page.locator('.serialProjects a').count(),9);
 }
 console.log('PASS mobile zoom, error inspection, keyboard stepping, serial steps, fault injection, project links and playback cleanup');
 await click('.serialProjects a[href="#fsm"]');
@@ -177,9 +177,33 @@ assert.ok(await page.locator('#aluClock').isDisabled());
 await click('#aluReset');
 assert.equal(await page.locator('#flowLog li').count(),0);
 console.log('PASS ALU predictions, register hold, validation and reset');
+await go('cpu');
+for(let i=0;i<3;i++)await click('#cpuStep');
+assert.match(await page.locator('#cpuRegs').innerText(),/37/);
+await click('#cpuBack');
+assert.match(await page.locator('#cpuNext').innerText(),/37/);
+await click('#cpuRun');
+assert.equal(await page.locator('#cpuPort').innerText(),'Output port · 42');
+await click('[data-program="1"]');
+await click('#cpuRun');
+assert.match(await page.locator('#cpuPort').innerText(),/13$/);
+await click('[data-program="2"]');
+await click('#cpuRun');
+assert.match(await page.locator('#cpuLog').innerText(),/4 → 3 → 2 → 1 → 0/);
+await page.locator('#cpuSource').fill('JNZ R0, 4');
+await click('#cpuLoad');
+assert.match(await page.locator('#cpuError').innerText(),/outside/);
+await page.locator('#cpuSource').fill('LDI R1, 255\nADDI R1, 1\nOUT R1\nHALT');
+await click('#cpuLoad');await click('#cpuRun');
+assert.match(await page.locator('#cpuLog').innerText(),/· 0$/);
+assert.equal(await page.locator('a[download]').count(),3);
+await page.locator('#cpuSource').fill('JZ R0, 0');
+await click('#cpuLoad');await click('#cpuRun');
+assert.match(await page.locator('#cpuNote').innerText(),/4,096/);
+console.log('PASS CPU stepping, programs, assembly, loop guard and exports');
 for(const width of [1366,390,320,768,1024]){
  await page.setViewportSize({width,height:930});
- for(const key of ['lab','learn','projects','progress','portfolio','timing','verilog','kmap','adder','tools','fifo','pwm','uart','spi','fsm','pipeline','arbiter','booth','divider','alu']){
+ for(const key of ['lab','learn','projects','progress','portfolio','timing','verilog','kmap','adder','tools','fifo','pwm','uart','spi','fsm','pipeline','arbiter','booth','divider','alu','cpu']){
  await page.goto('https://lab.invalid/#'+key);
  await page.locator('main[data-page="'+key+'"] .studioHero').waitFor();
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);

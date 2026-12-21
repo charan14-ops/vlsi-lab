@@ -180,3 +180,23 @@ for(let a=0;a<256;a++)for(let b=0;b<256;b++){
  }
 }
 console.log('PASS 524288 ALU results and flags');`,{console});
+
+runInNewContext(dashboard+`
+cpuExamples.forEach((example,i)=>{
+ const rom=assembleCPU(example[2]);
+ for(let n=0;n<256;n++){
+  let s=cpuStart(),writes=[];
+  while(!s.halt&&s.clock<2400){
+   if(s.phase===2&&(s.ir>>12)===7)writes.push(s.regs[(s.ir>>10)&3]);
+   s=cpuTick(s,rom,n);
+  }
+  const expected=i===0?[(n+5)%256]:i===1?[n%16]:Array.from({length:n+1},(_,j)=>n-j);
+  if(!s.halt||s.clock!==(i===2?15+9*n:12)||String(writes)!==String(expected)||String(s.log)!==String(expected.slice(-16)))throw Error('Program '+i+' input '+n);
+ }
+});
+for(const bad of ['','IN R4','JNZ R0, 1','LDI R0, 256','OUT R2, 4','HALT R0','NOP']){
+ let rejected=false;
+ try{assembleCPU(bad)}catch{rejected=true}
+ if(!rejected)throw Error('Invalid assembly accepted');
+}
+console.log('PASS 768 CPU runs and invalid assembly checks');`,{console});

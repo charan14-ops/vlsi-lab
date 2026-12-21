@@ -14,6 +14,10 @@ Filter lessons by completion and projects by saved status. On the calculators pa
 
 ## Clocked RTL projects
 
+[Processor studio](https://charan14-ops.github.io/vlsi-lab/#cpu) is a custom teaching architecture with a 16-word ROM, four byte registers and three rising edges per instruction. Start with the calibration, LED mask and countdown examples. Clock advances one phase. Back reverses one phase. Run stops at HALT or 4,096 clocks. Editing a byte or program requires Load changes. Download program.hex before switching examples to keep your work.
+
+Save lab_cpu.v and lab_cpu_tb.sv beside program.hex. Compile with `iverilog -g2012 -s tb -o cpu.vvp lab_cpu.v lab_cpu_tb.sv`. Run `vvp cpu.vvp` to verify the bundled programs for all 256 inputs or `vvp cpu.vvp +custom +input=37` to run the exported ROM. The processor expects external combinational instruction memory. Timing is modeled in clock edges without physical board delays.
+
 The [8-bit ALU](https://charan14-ops.github.io/vlsi-lab/#alu) registers its output and four flags on a clock edge. Compare 127 + 1 with 255 + 1 to separate signed overflow from unsigned carry. Inputs are unsigned byte encodings, so enter 255 to represent signed −1. For subtraction, carry means no borrow. Logic operations clear C and V. Shifts move one bit into carry. The testbench checks eight instructions across every byte pair.
 
 - [Booth multiplier](https://charan14-ops.github.io/vlsi-lab/#booth) scales a signed byte by a signed gain. Start with −13 × 7. Follow the low bit and previous bit to see when the circuit adds, subtracts or shifts. A nine-bit accumulator handles the −128 boundary. The 16-bit product is −91 for the default example.
@@ -89,7 +93,7 @@ The browser playground evaluates one assignment to y using bits a and b, constan
 
 Open index.html directly or run `python -m http.server 8000 --bind 127.0.0.1` and visit http://127.0.0.1:8000/. No build step is required.
 
-Run `node test.mjs` to check the gates, timing transitions, parser, calculators, circuit models and data validation. The [verification workflow](.github/workflows/verify.yml) runs these checks and simulates all seventeen downloadable modules with Icarus. Its production job tests the public Pages URL at four viewport widths. Pages publishes independently, so check the deployment revision before interpreting production results.
+Run `node test.mjs` to check the gates, timing transitions, parser, calculators, circuit models and data validation. The [verification workflow](.github/workflows/verify.yml) runs these checks and simulates all eighteen downloadable modules with Icarus. Its production job tests the public Pages URL at four viewport widths. Pages publishes independently, so check the deployment revision before interpreting production results.
 
 ## Supabase rollout
 

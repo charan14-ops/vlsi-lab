@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kAsKf1a0i9nyV2BwxdVmV3ka9BIvnEH1jSyiHedi6U4=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PyYI4envKsDSU2aMWo1jHtEdWjYTVxQpxLbUW9eBLFA=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>VLSI Lab · Digital logic simulator</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2235%22%20height%3D%2235%22%20viewBox%3D%220%200%2036%2036%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2234%22%20height%3D%2234%22%20rx%3D%2210%22%20fill%3D%22%2362ead0%22%2F%3E%3Cpath%20stroke%3D%22%23092520%22%20stroke-width%3D%223%22%20d%3D%22M5%2021h7V11h7v14h6V15h6%22%2F%3E%3C%2Fsvg%3E">
 <meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
@@ -548,7 +548,15 @@ button:active,.btn:active{transform:scale(.98)}
 .mathLab td,.mathLab th{padding:7px 3px}
 @media(max-width:620px){.mathLab .tabs button{padding:8px 6px;font-size:.84rem}.regBits{gap:2px}}
 .dataBits.aluFlags{grid-template-columns:repeat(4,minmax(0,1fr))}.aluFlags button{font-size:.93rem}.mathInputs label span{display:block;font:500 .86rem Consolas,monospace;margin-top:6px}#aluReg .regBits{margin:12px 0}#aluOps{margin-bottom:18px}
-</style></head>
+.cpuRoute{display:flex;gap:5px;margin-top:15px}
+.cpuRoute span{flex:1;text-align:center;padding:10px 1px;border-radius:8px;background:#0c1525;color:#b5c6db;font-size:.92rem}
+.cpuRoute .next,#cpuROM .current,#cpuExamples [aria-pressed=true]{background:#154942;color:#96ffdd;box-shadow:inset 0 0 0 1px #53d8bd}
+#cpuROM div{padding:7px 10px;font:600 .96rem Consolas,monospace;white-space:pre-wrap;border-radius:6px;overflow-wrap:anywhere}
+#cpuSource{width:100%;display:block;font:16px/1.5 Consolas,monospace;background:#0a1424;border:1px solid #445776;border-radius:10px;padding:12px;color:#aaf5df}
+.cpu .tabs,#cpuExamples{gap:6px;flex-wrap:wrap}
+.cpu button,#cpuExamples button{min-height:44px}
+#cpuError{color:#ffcb90}
+@media(max-width:620px){.cpu .tabs button{padding:8px;font-size:.85rem}.cpu .row{flex-wrap:wrap}.cpuRoute span{font-size:.8rem}}</style></head>
 <body><a class="skip" href="#app" id="skip">Skip to content</a>
 <header><div class="wrap"><a class="brand" href="#lab" aria-label="VLSI Lab home"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="currentColor"/><path stroke="#092520" stroke-width="3" d="M5 21h7V11h7v14h6V15h6"/></svg>VLSI Lab</a>
 <nav aria-label="Lab tools"><a href="#lab">Simulator</a><a href="#learn">Learn</a><a href="#verilog">Verilog</a><a href="#tools">Calculators</a><a href="#projects">Projects</a></nav>
@@ -699,11 +707,12 @@ const illustrations=[
  '<path d="M4 20h24v44H4zm42 0h24v44H46zm42 0h24v44H88zM28 42h18m24 0h18" stroke-width="3"/>',
  '<path d="M25 10l66 64M91 10 25 74M10 42h96" stroke-width="3"/>',
  '<path d="M10 42h96" stroke-width="4"/><circle cx="58" cy="17" r="8"/><circle cx="58" cy="67" r="8"/>',
- '<path d="M16 8l42 18L100 8v43L58 76 16 51ZM58 76v8M27 0v13m64-13v13" stroke-width="3"/>'
+ '<path d="M16 8l42 18L100 8v43L58 76 16 51ZM58 76v8M27 0v13m64-13v13" stroke-width="3"/>',
+ '<path d="M25 10h66v64H25zM39 24h38v36H39zM5 26h20M5 42h20M5 58h20M91 26h20M91 42h20M91 58h20" stroke-width="3"/>'
 ];
 function lab(){
  samples=[];
- const cards=[['learn','Digital logic','12 interactive lessons','Learn digital logic'],['timing','Timing lab','Explore clock edges','D flip-flop timing lab'],['verilog','Verilog playground','Test an expression','Open Verilog playground'],['kmap','Karnaugh map','Simplify Boolean logic','Karnaugh map'],['adder','8-bit adder','Compare carry and overflow','8-bit adder'],['tools','Electronics tools','Calculate voltage and timing','Electronics tools'],['fifo','FIFO buffer','Queue sensor samples','FIFO buffer'],['pwm','PWM waveform','Tune an LED driver','PWM waveform'],['uart','UART telemetry','Frame a sensor byte','UART telemetry'],['spi','SPI display','Drive a serial bus','SPI display'],['fsm','Sequence detector','Spot overlapping markers','Sequence detector'],['arbiter','Round-robin arbiter','Share a bus fairly','Round-robin arbiter'],['pipeline','Elastic pipeline','Trace backpressure','Elastic pipeline'],['booth','Booth multiplier','Multiply signed bytes','Booth multiplier'],['divider','Restoring divider','Divide unsigned bytes','Restoring divider'],['alu','8-bit ALU','Predict processor flags','8-bit ALU']];
+ const cards=[['learn','Digital logic','12 interactive lessons','Learn digital logic'],['timing','Timing lab','Explore clock edges','D flip-flop timing lab'],['verilog','Verilog playground','Test an expression','Open Verilog playground'],['kmap','Karnaugh map','Simplify Boolean logic','Karnaugh map'],['adder','8-bit adder','Compare carry and overflow','8-bit adder'],['tools','Electronics tools','Calculate voltage and timing','Electronics tools'],['fifo','FIFO buffer','Queue sensor samples','FIFO buffer'],['pwm','PWM waveform','Tune an LED driver','PWM waveform'],['uart','UART telemetry','Frame a sensor byte','UART telemetry'],['spi','SPI display','Drive a serial bus','SPI display'],['fsm','Sequence detector','Spot overlapping markers','Sequence detector'],['arbiter','Round-robin arbiter','Share a bus fairly','Round-robin arbiter'],['pipeline','Elastic pipeline','Trace backpressure','Elastic pipeline'],['booth','Booth multiplier','Multiply signed bytes','Booth multiplier'],['divider','Restoring divider','Divide unsigned bytes','Restoring divider'],['alu','8-bit ALU','Predict processor flags','8-bit ALU'],['cpu','Processor studio','Execute assembly','Processor studio']];
  app.innerHTML='<div class="row intro"><div>'+title('Logic gate simulator','Switch the inputs or select a truth-table row to see the circuit respond.')+'</div><button id="practice" class="primary">'+glyph('M8 3h8v6a4 4 0 0 1-8 0ZM8 5H3q0 7 6 7m7-7h5q0 7-6 7m-3 2v5m-5 2h10')+'Practice mode</button></div>'+
  '<div id="challenge" hidden></div><section class="panel simulator" aria-label="Interactive circuit"><div class="bar"><div class="gateList">'+Object.keys(gates).map(g=>'<button data-g="'+g+'">'+symbol(g)+g+'</button>').join('')+'</div><button class="reset" id="reset">'+glyph('M3 4v6h6M3 10a9 9 0 1 1 1 7',17)+'Reset</button></div>'+
  '<div class="lab"><div class="board"><div class="row"><span class="live">Live circuit</span><div class="labActions"><button id="scopeToggle" aria-expanded="false" aria-controls="scope">'+glyph('M2 13h5V5h6v13h5v-5h4',17)+'Signals</button><button class="quiet" id="auto">'+glyph('M6 4 20 12 6 20Z',16)+'Auto cycle</button></div></div><div class="diagram" id="diagram"></div><div class="row readout"><span id="eq" class="eq mono" aria-live="polite"></span><a href="#verilog" id="edit">'+glyph('m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',18)+'View Verilog</a></div></div>'+
@@ -1537,8 +1546,147 @@ module tb;
 endmodule
 `
 };
+// Teaching ISA: op[15:12], register[11:10], reserved[9:8], operand[7:0].
+const cpuOps=['HALT','IN','LDI','ADDI','ANDI','DEC','JNZ','OUT','JZ'];
+const cpuExamples=[
+ ['Sensor calibration',37,'IN R0\nADDI R0, 5\nOUT R0\nHALT',
+ ['Load a raw sensor byte into R0. After three clocks R0 should hold 37.','Add a calibration offset of 5 and send 42 to the output port.','Try 253. The eight-bit result wraps to 2. Change the offset to 1 and run again.']],
+ ['LED panel',173,'IN R1\nANDI R1, 15\nOUT R1\nHALT',
+ ['Read the switch bank into R1. Input 173 has the bit pattern 10101101.','Mask with 15 (00001111) to keep only the four low bits. OUT writes 13 to the LEDs.','Change the mask to 240 and run again. Only the upper four bits survive.']],
+ ['Countdown display',4,'IN R2\nJZ R2, 5\nOUT R2\nDEC R2\nJNZ R2, 2\nLDI R3, 0\nOUT R3\nHALT',
+ ['Read the starting count into R2. JZ skips the loop for zero.','Watch addresses 2–4 write the count, decrement it and branch while R2 is nonzero.','Run to HALT. The output log should read 4, 3, 2, 1, 0. Try input 0 to verify the guard. This example models values, not display timing.']]
+];
+function assembleCPU(source){
+ const lines=source.trim().toUpperCase().split(/\r?\n/);
+ if(lines.length>16)throw Error('Use at most 16 instructions.');
+ return lines.map((line,i)=>{
+  const m=/^([A-Z]+)(?:\s+R([0-3])(?:\s*,\s*(\d{1,3}))?)?$/.exec(line.trim());
+  const op=m?cpuOps.indexOf(m[1]):-1;
+  const addr=op===6||op===8,operand=addr||[2,3,4].includes(op);
+  if(op<0||(op!==0)!==(m[2]!==undefined)||operand!==(m[3]!==undefined)||Number(m[3])>255)
+   throw Error('Address '+i+' needs a valid instruction. Check the instruction guide.');
+  if(addr&&Number(m[3])>=lines.length)throw Error('Branch at '+i+' points outside the program.');
+  return op<<12|Number(m[2]||0)<<10|Number(m[3]||0);
+ });
+}
+function cpuStart(){
+ return {pc:0,ir:0,phase:0,clock:0,regs:[0,0,0,0],out:0,halt:false,log:[],note:'The program counter points to address 0. Press Clock to fetch its instruction.'};
+}
+function cpuTick(s,rom,input){
+ if(s.halt)return s;
+ const t={...s,clock:s.clock+1,phase:(s.phase+1)%3};
+ if(s.phase===0){
+  t.ir=rom[s.pc]??0;t.note='Fetch · ROM['+s.pc+'] copied into the instruction register.';return t;
+ }
+ const op=s.ir>>12,r=(s.ir>>10)&3,k=s.ir&255,v=s.regs[r];
+ if(s.phase===1){
+  t.note='Decode · '+cpuOps[op]+' · '+['Stop the processor.','Sample input '+input+' into R'+r+'.','Load '+k+' into R'+r+'.','Add '+k+' to '+v+'.','Keep the bits of '+v+' selected by mask '+k+'.','Subtract one from '+v+'.','Jump to '+k+' if R'+r+' is nonzero.','Send '+v+' to the output.','Jump to '+k+' if R'+r+' is zero.'][op];return t;
+ }
+ t.pc=(s.pc+1)&15;
+ if(!op){t.pc=s.pc;t.halt=true;t.note='HALT · Execution stopped at address '+s.pc+'.'}
+ else if(op===6||op===8){
+  const take=op===6?v!==0:v===0;
+  if(take)t.pc=k;
+  t.note=(take?'Branch taken':'Branch skipped')+' · R'+r+' = '+v+'. Next address '+t.pc+'.';
+ }else if(op===7){
+  t.out=v;t.log=[...s.log.slice(-15),v];t.note='Execute · OUT copied R'+r+' to the port. Output = '+v+'.';
+ }else{
+  const raw=[0,input,k,v+k,v&k,v-1][op];
+  t.regs=s.regs.slice();t.regs[r]=raw&255;
+  t.note='Execute · R'+r+' ← '+t.regs[r]+(raw!==t.regs[r]?' (wrapped to eight bits)':'')+'. Next address '+t.pc+'.';
+ }
+ return t;
+}
+const cpuRTL={
+ source:`// Single-issue teaching core. Connect instruction to combinational ROM[pc].
+// One fetch, decode and execute clock per instruction. Unused ROM words are 0.
+module lab_cpu(input clk,rst,input [15:0] instruction,input [7:0] switches,
+ output reg [3:0] pc,output reg [7:0] port_out,output reg wrote,halted);
+ reg [7:0] regs [0:3];
+ reg [15:0] ir;
+ reg [1:0] phase,rd;
+ reg [3:0] op;
+ reg [7:0] arg;
+ integer i;
+ always @(posedge clk) begin
+   wrote <= 0;
+   if(rst) begin
+     pc<=0; phase<=0; halted<=0; port_out<=0; ir<=0;
+     for(i=0;i<4;i=i+1) regs[i]<=0;
+   end else if(!halted) case(phase)
+     0: begin ir<=instruction; phase<=1; end
+     1: begin op<=ir[15:12]; rd<=ir[11:10]; arg<=ir[7:0]; phase<=2; end
+     2: begin
+       phase<=0; pc<=pc+1'b1;
+       case(op)
+         1: regs[rd]<=switches;
+         2: regs[rd]<=arg;
+         3: regs[rd]<=regs[rd]+arg;
+         4: regs[rd]<=regs[rd]&arg;
+         5: regs[rd]<=regs[rd]-1'b1;
+         6: if(regs[rd]!=0) pc<=arg[3:0];
+         7: begin port_out<=regs[rd]; wrote<=1; end
+         8: if(regs[rd]==0) pc<=arg[3:0];
+         default: begin halted<=1; pc<=pc; end
+       endcase
+     end
+   endcase
+ end
+endmodule
+`,
+ bench:`\`timescale 1ns/1ps
+module tb;
+ reg clk=0,rst=1;
+ reg [7:0] sw;
+ reg [15:0] rom [0:15];
+ wire [3:0] pc;
+ wire [7:0] value;
+ wire wrote,halted;
+ lab_cpu dut(clk,rst,rom[pc],sw,pc,value,wrote,halted);
+ always #5 clk=~clk;
+ integer p,n,i,cycles,writes,expected;
+ task step;
+   begin @(posedge clk); #1; end
+ endtask
+ initial begin
+   // Optional ROM mode for student programs.
+   if ($test$plusargs("custom")) begin
+     $readmemh("program.hex",rom);
+     if (!$value$plusargs("input=%d",n)) n=0;
+     sw=n; step(); rst=0;
+     for(cycles=0;cycles<4096 && !halted;cycles=cycles+1) begin
+       step(); if(wrote) $display("OUT %0d",value);
+     end
+     if(!halted) $fatal(1,"Clock limit reached");
+     $finish;
+   end
+   for(p=0;p<3;p=p+1) begin
+     for(i=0;i<16;i=i+1) rom[i]=0;
+     case(p)
+${cpuExamples.map((ex,p)=>'       '+p+': begin '+assembleCPU(ex[2]).map((w,i)=>'rom['+i+"]=16'h"+w.toString(16)+';').join(' ')+' end').join('\n')}
+     endcase
+     for(n=0;n<256;n=n+1) begin
+       rst=1; sw=n; step(); rst=0; writes=0; cycles=0;
+       while(!halted && cycles<2400) begin
+         step(); cycles=cycles+1;
+         if(wrote) begin
+           expected=(p==0)?((n+5)%256):(p==1)?(n&15):n-writes;
+           if(value!==expected[7:0] || cycles%3!=0) $fatal(1,"Wrong output");
+           writes=writes+1;
+         end
+       end
+       if(halted!==1 || writes!=((p==2)?n+1:1) ||
+          cycles!=((p==2)?15+9*n:12)) $fatal(1,"Program timing");
+     end
+   end
+   $display("PASS lab_cpu 768 programs");
+   $finish;
+ end
+endmodule
+`
+};
 function library(){
- app.innerHTML=title('Project library','Open a walkthrough to trace the gates. Download the module and testbench to check every input in Icarus Verilog.')+'<h2 class="section">Clocked RTL projects</h2><div class="serialProjects">'+serialRTL.map(({name},i)=>'<a href="#'+(i?'spi':'uart')+'">'+name+' →<span>Step through '+(i?'clock edges':'a sensor frame')+' · Download RTL and tests</span></a>').join('')+'<a href="#fsm">Sequence detector →<span>Find overlapping markers · Download RTL and tests</span></a><a href="#arbiter">Round-robin arbiter →<span>Share a bus between four devices</span></a><a href="#pipeline">Elastic pipeline →<span>Trace stalls and backpressure</span></a><a href="#booth">Booth multiplier →<span>Scale a signed sensor reading</span></a><a href="#divider">Restoring divider →<span>Group samples into packets</span></a><a href="#alu">8-bit ALU →<span>Predict processor flags</span></a></div><h2>Combinational projects</h2><p id="storageNotice" role="status" class="error"></p><div class="grid">'+projects.map(project=>{
+ app.innerHTML=title('Project library','Open a walkthrough to trace the gates. Download the module and testbench to check every input in Icarus Verilog.')+'<h2 class="section">Clocked RTL projects</h2><div class="serialProjects">'+serialRTL.map(({name},i)=>'<a href="#'+(i?'spi':'uart')+'">'+name+' →<span>Step through '+(i?'clock edges':'a sensor frame')+' · Download RTL and tests</span></a>').join('')+'<a href="#fsm">Sequence detector →<span>Find overlapping markers · Download RTL and tests</span></a><a href="#arbiter">Round-robin arbiter →<span>Share a bus between four devices</span></a><a href="#pipeline">Elastic pipeline →<span>Trace stalls and backpressure</span></a><a href="#booth">Booth multiplier →<span>Scale a signed sensor reading</span></a><a href="#divider">Restoring divider →<span>Group samples into packets</span></a><a href="#alu">8-bit ALU →<span>Predict processor flags</span></a><a href="#cpu">Processor studio →<span>Program a CPU with three guided projects</span></a></div><h2>Combinational projects</h2><p id="storageNotice" role="status" class="error"></p><div class="grid">'+projects.map(project=>{
   const [name,id,desc]=project;
   const {source,bench,rows,headers}=artifacts(project);
   const head=headers.map(h=>'<th scope="col">'+h+'</th>').join('');
@@ -2321,7 +2469,7 @@ function setupTutor(){
 }
 function setupSearch(){
  const modal=$('finder'),input=$('query'),results=$('matches');
- const entries=[['8-bit ALU · processor flags','alu','Project'],['Booth multiplier · signed arithmetic','booth','Project'],['Restoring divider · quotient and remainder','divider','Project'],['Round-robin bus arbitration · fairness','arbiter','Project'],['Elastic pipeline · valid ready backpressure','pipeline','Project'],['Sequence detector · FSM · 1011','fsm','Project'],['UART serial telemetry · 8N1','uart','Project'],['SPI display writer · mode 0','spi','Project'],['FIFO buffer · queue','fifo','Simulator'],['PWM waveform · duty cycle','pwm','Simulator'],['Logic gate simulator','lab','Simulator'],['D flip-flop timing lab','timing','Simulator'],['Verilog playground','verilog','Tool'],['Karnaugh map · K-map','kmap','Tool'],['8-bit adder · binary overflow','adder','Tool'],['My progress','progress','Dashboard'],['Project portfolio','portfolio','Dashboard'],
+ const entries=[['Processor studio · CPU assembly','cpu','Project'],['8-bit ALU · processor flags','alu','Project'],['Booth multiplier · signed arithmetic','booth','Project'],['Restoring divider · quotient and remainder','divider','Project'],['Round-robin bus arbitration · fairness','arbiter','Project'],['Elastic pipeline · valid ready backpressure','pipeline','Project'],['Sequence detector · FSM · 1011','fsm','Project'],['UART serial telemetry · 8N1','uart','Project'],['SPI display writer · mode 0','spi','Project'],['FIFO buffer · queue','fifo','Simulator'],['PWM waveform · duty cycle','pwm','Simulator'],['Logic gate simulator','lab','Simulator'],['D flip-flop timing lab','timing','Simulator'],['Verilog playground','verilog','Tool'],['Karnaugh map · K-map','kmap','Tool'],['8-bit adder · binary overflow','adder','Tool'],['My progress','progress','Dashboard'],['Project portfolio','portfolio','Dashboard'],
  ...(cloud?[['Account and sync','account','Sign in']]:[]),
  ...Object.keys(gates).map(name=>[name+' gate','lab/'+name,'Circuit']),
  ...lessons.map(([name],i)=>[name,'learn/'+i,'Lesson']),
@@ -2367,6 +2515,7 @@ const studioPages={
  timing:['Sequential logic','fuji','M12 2a10 10 0 1 1-.01 0M12 6v6l5 3'],
  kmap:['Boolean algebra','jaipur','M2 3h20v18H2ZM2 12h20M8 3v18M16 3v18'],
  booth:['Signed arithmetic','fuji','M5 5l14 14M19 5 5 19'],
+ cpu:['Computer architecture','fuji','M4 4h16v16H4ZM9 9h6v6H9Z'],
  alu:['Processor design','aurora','M3 3l9 5 9-5v12l-9 6-9-6Z'],
  divider:['Integer arithmetic','aurora','M3 12h18M11 5h2v2h-2zm0 12h2v2h-2z'],
  arbiter:['Shared resources','fuji','M3 6h6v12H3m18-6H9m7-5 5 5-5 5'],
@@ -2951,6 +3100,80 @@ function aluLab(){
  $('aluReset').onclick=()=>{clock=0;$('flowLog').replaceChildren();sample(0,127);register(0,'0100')};
  $('aluReset').click();
 }
+function cpuLab(){
+ app.innerHTML=title('Processor studio','Run a program on a teaching CPU with four 8-bit registers and 16 instruction addresses.')+
+ '<div class="tabs" id="cpuExamples">'+cpuExamples.map(([name],i)=>'<button data-program="'+i+'">'+name+'</button>').join('')+'</div>'+
+ '<div class="pairLabs"><article class="panel bench cpu"><div class="row"><b class="live" id="cpuClock"></b><span id="cpuNext"></span></div>'+
+ '<div class="cpuRoute"><span>Fetch</span><span>Decode</span><span>Execute</span></div><div class="stateRail" id="cpuRegs"></div>'+
+ '<div class="flowRead" role="status"><strong id="cpuIR"></strong><p id="cpuNote"></p></div>'+
+ '<div class="tabs"><button id="cpuBack">Back</button><button class="primary" id="cpuStep">Clock</button><button id="cpuRun">Run</button><button id="cpuReset">Reset</button></div>'+
+ '<h3 class="section" id="cpuPort"></h3><div class="regBits" id="cpuLED"></div><p id="cpuLog"></p><h3 class="section">Program memory</h3><div id="cpuROM"></div></article>'+
+ '<div class="panel bench guide cpu"><h2 id="cpuName"></h2><ol id="cpuGuide"></ol><label>Input byte<input type="number" min="0" max="255" required id="cpuInput"></label>'+
+ '<label>Assembly<textarea spellcheck="false" id="cpuSource" rows="8"></textarea></label><button id="cpuLoad">Load changes</button><p id="cpuError" role="alert"></p><div id="cpuSave"></div><p>Choosing an example replaces edits. Reset restarts the loaded program.</p></div></div>'+
+ '<section class="panel bench"><h2>Instruction guide</h2><p>Addresses start at 0. Each instruction takes three clocks. Fetch reads the word at the program counter (PC). Decode splits it into opcode, register and operand. Execute updates the registers, output or PC.</p>'+
+ '<p>Use one instruction per line. Choose R0 through R3 and decimal constants from 0 to 255. Arithmetic wraps at 256. Branch targets are absolute instruction addresses. Empty memory holds HALT. Address 15 wraps to 0.</p>'+
+ '<pre>HALT          Stop execution\nIN R0         Read input byte\nLDI R1, 8     Load constant 8\nADDI R1, 5    Add 5 to R1\nANDI R1, 15   Mask upper bits\nDEC R1        Subtract 1\nJNZ R1, 2     Jump if nonzero\nOUT R1        Write to port\nJZ R1, 5      Jump if zero</pre>'+
+ '<p>Each 16-bit word uses bits 15–12 for the opcode (0–8 in the order above), 11–10 for the register, 9–8 for reserved zeros and 7–0 for the operand.</p>'+
+ '<h2>Verify in Icarus Verilog</h2><p>Save both files and the loaded program.hex in one folder. The first run checks all three examples. The second runs your ROM. Replace 37 with your input byte.</p><div class="tabs">'+download('lab_cpu.v',cpuRTL.source,'CPU module')+download('lab_cpu_tb.sv',cpuRTL.bench,'Testbench')+'</div><pre>iverilog -g2012 -s tb -o cpu.vvp lab_cpu.v lab_cpu_tb.sv\nvvp cpu.vvp\nvvp cpu.vvp +custom +input=37</pre><details><summary>Inspect Verilog</summary><pre id="cpuCode"></pre></details></section>';
+ $('cpuCode').textContent=cpuRTL.source;
+ const source=$('cpuSource'),input=$('cpuInput'),examples=app.querySelectorAll('[data-program]');
+ const hex=w=>w.toString(16).toUpperCase().padStart(4,'0');
+ let rom,byte,states,dirty=false;
+ function draw(){
+  const s=states.at(-1);
+  $('cpuClock').textContent='Clock '+s.clock+' · PC '+s.pc;
+  $('cpuNext').textContent=s.halt?'Halted':'Input '+byte;
+  app.querySelectorAll('.cpuRoute span').forEach((el,i)=>el.classList.toggle('next',!s.halt&&s.phase===i));
+  $('cpuRegs').innerHTML=s.regs.map((v,i)=>'<div>R'+i+'<strong>'+v+'</strong></div>').join('');
+  $('cpuIR').textContent='IR 0x'+hex(s.ir)+' · '+(s.halt?'Halted':'Next '+['fetch','decode','execute'][s.phase]);
+  $('cpuNote').textContent=s.note;
+  $('cpuPort').textContent='Output port · '+s.out;
+  $('cpuLED').innerHTML=Array.from(s.out.toString(2).padStart(8,'0'),b=>'<span class="bit'+b+'">'+b+'</span>').join('');
+  $('cpuLog').textContent='Last 16 writes · '+(s.log.join(' → ')||'None');
+  Array.from($('cpuROM').children).forEach((el,i)=>el.classList.toggle('current',i===s.pc));
+  $('cpuStep').disabled=$('cpuRun').disabled=dirty||s.halt;
+  $('cpuBack').disabled=dirty||states.length===1;
+ }
+ function reset(){states=[cpuStart()];draw()}
+ function loadProgram(){
+  try{
+   if(!input.validity.valid)throw Error('Enter an integer from 0 to 255.');
+   rom=assembleCPU(source.value);byte=+input.value;
+   const lines=source.value.trim().split(/\r?\n/);
+   $('cpuROM').replaceChildren();
+   rom.forEach((w,i)=>{
+    const row=document.createElement('div');
+    row.textContent=String(i).padStart(2,'0')+'  '+hex(w)+'  '+lines[i].trim().toUpperCase().replace(/\s+/g,' ');
+    $('cpuROM').append(row);
+   });
+   if(rom.length<16&&rom.at(-1)!==0){
+    const row=document.createElement('div');row.textContent=rom.length+'  0000  HALT (empty)';$('cpuROM').append(row);
+   }
+   $('cpuSave').innerHTML=download('program.hex',Array.from({length:16},(_,i)=>hex(rom[i]??0)).join('\n')+'\n','Save program.hex');
+   dirty=false;$('cpuError').textContent='';reset();
+  }catch(e){$('cpuError').textContent=e.message}
+ }
+ function advance(limit){
+  while(limit--&&!states.at(-1).halt){
+   if(states.length===4097)break;
+   states.push(cpuTick(states.at(-1),rom,byte));
+  }
+  draw();
+  if(states.length===4097&&!states.at(-1).halt){
+   $('cpuNote').textContent='Paused after 4,096 clocks. Check branch targets or reset.';
+   $('cpuStep').disabled=$('cpuRun').disabled=true;
+  }
+ }
+ examples.forEach((button,i)=>button.onclick=()=>{
+  const [name,n,code,steps]=cpuExamples[i];
+  examples.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  $('cpuName').textContent=name;$('cpuGuide').innerHTML=steps.map(t=>'<li>'+t+'</li>').join('');
+  source.value=code;input.value=n;loadProgram();
+ });
+ input.oninput=source.oninput=()=>{dirty=true;$('cpuError').textContent='Load changes to run the edited program.';$('cpuSave').replaceChildren();draw()};
+ $('cpuLoad').onclick=loadProgram;$('cpuStep').onclick=()=>advance(1);$('cpuRun').onclick=()=>advance(4096);
+ $('cpuBack').onclick=()=>{states.pop();draw()};$('cpuReset').onclick=reset;examples[0].click();
+}
 function route(){
  stopSerial();stopSerial=()=>{};
  leaveAccount();leaveAccount=()=>{};app.classList.remove('accountPage','focused');
@@ -2958,7 +3181,7 @@ function route(){
  stopCycle();
  const [key,target]=(location.hash.slice(1)||'lab').split('/');
  if(key==='lab'&&Object.hasOwn(gates,target))gate=target;
- const pages={lab,alu:aluLab,booth:()=>arithmeticLab(false),divider:()=>arithmeticLab(true),arbiter:()=>flowLab(false),pipeline:()=>flowLab(true),fsm:markerLab,uart:()=>serialLab(false),spi:()=>serialLab(true),fifo,pwm,learn,verilog:playground,tools,projects:library,progress,portfolio,timing,kmap,adder:byteLab};
+ const pages={lab,cpu:cpuLab,alu:aluLab,booth:()=>arithmeticLab(false),divider:()=>arithmeticLab(true),arbiter:()=>flowLab(false),pipeline:()=>flowLab(true),fsm:markerLab,uart:()=>serialLab(false),spi:()=>serialLab(true),fifo,pwm,learn,verilog:playground,tools,projects:library,progress,portfolio,timing,kmap,adder:byteLab};
  if(cloud)pages.account=account;
  const pageKey=Object.hasOwn(pages,key)?key:'lab';
  pages[pageKey]();

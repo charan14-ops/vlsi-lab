@@ -25,14 +25,21 @@ jobs:
           const {execFileSync} = require('node:child_process');
           const html = fs.readFileSync('index.html','utf8');
           const code = html.slice(html.indexOf('const projects='), html.indexOf('function library()'));
-          const designs = vm.runInNewContext(code+'\nprojects.map(artifacts).concat(aluRTL,detectorRTL,arbRTL,pipeRTL,arithmeticRTL.map((d,i)=>({...d,bench:arithmeticBench(!!i)})),serialRTL.map((d,i)=>({...d,bench:serialBench(!!i)})))', {}, {timeout:1000});
-          if (designs.length < 17) throw Error('Missing designs');
+          const designs = vm.runInNewContext(code+'\nprojects.map(artifacts).concat(cpuRTL,aluRTL,detectorRTL,arbRTL,pipeRTL,arithmeticRTL.map((d,i)=>({...d,bench:arithmeticBench(!!i)})),serialRTL.map((d,i)=>({...d,bench:serialBench(!!i)})))', {}, {timeout:1000});
+          if (designs.length < 18) throw Error('Missing designs');
           for (const {source,bench} of designs) {
             fs.writeFileSync('design.v',source);
             fs.writeFileSync('bench.sv',bench);
             execFileSync('iverilog',['-g2012','-s','tb','-o','simulation','design.v','bench.sv'],{stdio:'inherit'});
             const result=execFileSync('vvp',['simulation'],{encoding:'utf8',timeout:30000});
             console.log(result);
+            if (source.includes('module lab_cpu(')) {
+              const words=vm.runInNewContext(code+"\nassembleCPU('LDI R0, 254\\nADDI R0, 5\\nOUT R0\\nHALT')",{}, {timeout:1000});
+              fs.writeFileSync('program.hex',Array.from({length:16},(_,i)=>(words[i]||0).toString(16).padStart(4,'0')).join('\n')+'\n');
+              const custom=execFileSync('vvp',['simulation','+custom','+input=37'],{encoding:'utf8',timeout:5000});
+              if(!/^OUT 3$/m.test(custom))throw Error('CPU ROM mismatch');
+              console.log('PASS custom CPU ROM');
+            }
             if (!result.includes('PASS ')) throw Error('Missing pass marker');
           }
           NODE
@@ -83,14 +90,14 @@ jobs:
                 await local.setViewportSize({width,height:850});
                 await local.getByRole('link',{name:'Simulator',exact:true}).click();
                 await local.getByRole('link',{name:'Karnaugh map',exact:true}).click();
-                await local.getByText('Y = C′',{exact:true}).waitFor();
+                await local.getByText('Y = Câ€²',{exact:true}).waitFor();
                 await press('Majority');
                 await local.getByText('AB',{exact:true}).click();
                 assert.equal(await local.locator('.grouped').count(),2);
                 await press('Clear');
                 await local.getByText('Y = 0',{exact:true}).waitFor();
                 await local.locator('[data-cell="0"]').click();
-                await local.getByText('Y = A′B′C′',{exact:true}).waitFor();
+                await local.getByText('Y = Aâ€²Bâ€²Câ€²',{exact:true}).waitFor();
                 await press('Undo');
                 await local.getByText('Y = 0',{exact:true}).waitFor();
                 assert.ok(await local.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -98,7 +105,7 @@ jobs:
                 await local.getByRole('link',{name:'8-bit adder',exact:true}).click();
                 await local.getByText('Signed overflow = 1',{exact:true}).waitFor();
                 const trace=local.locator('#traceInfo');
-                assert.match(await trace.innerText(),/Bit 0 · Sum 0 · Carry out 1/);
+                assert.match(await trace.innerText(),/Bit 0 Â· Sum 0 Â· Carry out 1/);
                 await press('Inspect bit 7');
                 assert.match(await trace.innerText(),/1 XOR 0 = 1/);
                 await press('255 + 1');
@@ -131,9 +138,9 @@ jobs:
                 await page.getByRole('button',{name:'Input B'}).click();
                 await page.getByText('Y = A XOR B = 0',{exact:true}).waitFor();
                 await page.getByRole('link',{name:'D flip-flop timing lab'}).click();
-                await page.getByText('Toggle D · 0').click();
+                await page.getByText('Toggle D Â· 0').click();
                 await page.getByText('Raise clock').click();
-                await page.getByText('Toggle D · 1').click();
+                await page.getByText('Toggle D Â· 1').click();
                 await page.getByText('Q held its value. D = 0, CLK = 1, Q = 1.').waitFor();
                 await page.getByText('Lower clock').click();
                 await page.getByText('Raise clock').click();
@@ -182,7 +189,7 @@ jobs:
                     await page.getByText('Saved projects (2)').waitFor();
                     const backup=await page.getByText('Export backup').getAttribute('href');
                     assert.deepEqual(JSON.parse(decodeURIComponent(backup.split(',')[1])).lessons,[0,1]);
-                    await page.getByText('Continue · Universal gates').click();
+                    await page.getByText('Continue Â· Universal gates').click();
                     await page.locator('#lesson-2').waitFor();
                     await page.getByRole('link',{name:'My progress',exact:true}).click();
                     await page.getByRole('link',{name:/Half adder/}).click();
@@ -190,7 +197,7 @@ jobs:
                     await page.getByRole('link',{name:'Project portfolio',exact:true}).click();
                     await page.getByText('Print or save PDF').waitFor();
                     await page.getByLabel('Display name').fill('Example learner');
-                    const note=page.getByLabel('My observations · Half adder');
+                    const note=page.getByLabel('My observations Â· Half adder');
                     await note.fill('A = B = 1 gives sum 0 and carry 1.');
                     await page.reload();
                     assert.equal(await note.inputValue(),'A = B = 1 gives sum 0 and carry 1.');
