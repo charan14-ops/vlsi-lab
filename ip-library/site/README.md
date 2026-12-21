@@ -1,6 +1,16 @@
-# Instrument Bench · Phase 4
+# Instrument Bench · Phase 5
 
 From this folder run `npm ci`, `npm test` and `npm run dev`. Use `npm run build` followed by `npm run preview` to test the split production build with relative URLs. Run `node offline.mjs` to generate a standalone dist/Instrument-Bench.html for review. No deployment is required.
+
+## Learn, Proof and discovery
+
+- Use the Quick tour button by the search field on first visit. Skip or Finish hides that invitation in this browser. Replay the three steps from the footer. There is no overlay or focus trap.
+- Use / or Ctrl/Cmd+K to focus search. Try pslverr, Gray code, I²C or SPI slave_mosi. Search loads the metadata on demand. Enter opens the first match and Escape clears the query. Hover, focus or tap a glossary term for an inline definition. Tap again or press Escape to dismiss.
+- In Learn, choose Beginner or Advanced. Select a diagram signal and choose View in Signals. Trace selections also carry back into Learn. Deep dive and Common mistakes start collapsed. The level applies to all blocks until reload.
+- In Proof, expand the named checks, cells or tools. Each source link points to the measured revision. For PWM, drag or pinch the layout, use Ctrl/Cmd plus the wheel or use the labeled buttons. Keyboard controls include arrows, +, − and Home. The preview uses selected layers. Use the linked GDS for geometry.
+- Open #/pack for the free PWM exercise. Only public sample content is included. The price placeholder and disabled buy control read from study.offer in strings.js. Contact points to the repository owner’s GitHub profile. Set a confirmed price, trusted HTTPS payment URL and preferred contact before enabling purchases. Keep the teaching ZIP outside this site.
+
+After installing the optional browser test dependency described below, run `node browser-checks/study.cjs` for the four-width Phase 5 regression. Use BENCH_URL to check a locally served production build. The tests exercise touch dismissal, keyboard navigation, diagram-to-trace selection, layout controls, report counts, search, the tour and the sample.
 
 ## Try it
 
@@ -53,4 +63,4 @@ Run `node --test` here to check conversation memory and waveform data. For the b
 
 Check 360, 768, 1280 and 1920 px layouts. Filter with / or Ctrl/Cmd+K. Open a block with Enter and switch tabs with arrow keys. Check direct #/block/spi links, Back, Esc, light and dark colors, and reduced motion. Verify phone sheet scrolling and handle dismissal. Test physical devices, Safari, Firefox, screen readers and a model-enabled browser before release.
 
-Phase 4 ends with the nine demos. The detailed learning content, search, pack, tour and release audit remain separate reviews.
+Phase 5 ends with the preview. The release audit and deployment handoff remain separate.

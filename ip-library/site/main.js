@@ -1,4 +1,5 @@
-import {t,catalog} from './strings.js'
+import {t,catalog,study as ui} from './strings.js'
+import './phase5.css'
 import {scope} from './scope.js'
 const $=q=>document.querySelector(q)
 const root='https://github.com/charan14-ops/vlsi-lab/tree/ip-library/ip-library/'
@@ -26,13 +27,14 @@ $('#app').innerHTML=`<header><nav><a class="brand" href="#/">${mark}${t.brand}</
 <main><section class="hero"><div><h1>${t.title}<br><span>${t.accent}</span></h1><p>${t.pitch}</p>
 <div class="actions"><a class="primary" href="#blocks">${t.browse} ↓</a><a href="${route('pwm_timer')}">${t.sample} ${arrow}</a></div></div>
 <a class="screen" href="${route('pwm_timer')}"><div class="readout"><strong><i></i>${t.status}</strong><span>${t.scope}</span><span>${t.time}</span></div>${scope()}</a></section>
-<section id="blocks"><div class="toolbar"><h2>${t.library}</h2><small>${t.count}</small><label>${icon('M13 4a9 9 0 1 0 .01 0M20 20l8 8',20)}<input type="search" placeholder="${t.search}" aria-label="${t.search}"><kbd>/</kbd></label></div>
+<section id="blocks"><div class="toolbar"><h2>${t.library}</h2><small>${t.count}</small><button id="tourStart">${ui.tour}</button><label>${icon('M13 4a9 9 0 1 0 .01 0M20 20l8 8',20)}<input type="search" placeholder="${ui.searchHint}" aria-label="${ui.searchHint}"><kbd>/</kbd></label></div>
+<div id="tour" hidden></div><div id="searchInfo" role="status" hidden></div><div id="searchTerms" hidden></div>
 <div class="tiles">${catalog.map(b=>`<a class="tile" href="${route(b.id)}" data-id="${b.id}">
 <span class="head"><span class="symbol">${icon(symbols[b.index],31)}</span>${b.id==='pwm_timer'?'<svg class="micro" aria-hidden="true" viewBox="0 0 80 20"><path d="M0 17H12V3H28V17H44V3H60V17H76V3H80"/></svg>':''}<span class="num">${num(b)}</span>${arrow}</span>
 <strong>${b.title}</strong><span class="desc">${b.summary}</span><span class="fact">${b.fact}${verified(b.id)?' · '+t.verified:''}</span>
-<span class="peek">${b.second} · ${b.third}</span></a>`).join('')}</div>
+<span class="pinMatches"></span><span class="peek">${b.second} · ${b.third}</span></a>`).join('')}</div>
 <p id="empty" role="status" hidden><span>${t.noResults}</span> <button>${t.clear}</button></p></section>
-<footer>${t.footer}<a href="${root}">${t.source} ↗</a></footer></main>`
+<footer>${t.footer}<button id="again">${ui.tour}</button><a href="${root}">${t.source} ↗</a></footer></main>`
 let saved
 try{saved=localStorage.getItem('instrumentTheme')}catch{}
 const scheme=matchMedia('(prefers-color-scheme: dark)')
@@ -63,12 +65,62 @@ tiles.forEach((tile,i)=>{
   requestAnimationFrame(()=>{tile.style.setProperty('--x',e.clientX-r.left+'px');tile.style.setProperty('--y',e.clientY-r.top+'px')})
  }
 })
-search.oninput=()=>{
- const q=search.value.trim().toLowerCase()
- tiles.forEach((el,i)=>el.hidden=!Object.values(catalog[i]).join(' ').toLowerCase().includes(q))
+let queryVersion=0,readyVersion=0,openWhenReady=-1
+search.oninput=async()=>{
+ const seq=++queryVersion,query=search.value.trim()
+ $('#searchTerms').hidden=true
  $('#empty span').textContent=t.noResults
- $('#empty').hidden=tiles.some(el=>!el.hidden)
+ if(!query){
+  tiles.forEach(tile=>{tile.hidden=false;tile.querySelector('.pinMatches').textContent=''})
+  $('#searchInfo').hidden=$('#empty').hidden=true
+  return
+ }
+ $('#searchInfo').hidden=false
+ $('#searchInfo').textContent=ui.searchBusy
+ try{
+  const mod=await import('./discover.js')
+  const matches=await mod.results(query,load)
+  if(seq===queryVersion){
+   mod.display(matches,tiles);readyVersion=seq
+   if(openWhenReady===seq&&document.activeElement===search)tiles.find(el=>!el.hidden)?.click()
+  }
+ }catch{if(seq===queryVersion)$('#searchInfo').textContent=t.err}
 }
+search.onkeydown=e=>{
+ if(e.key==='Escape'){e.preventDefault();search.value='';search.oninput()}
+ if(e.key==='Enter'&&search.value.trim()){
+  if(readyVersion===queryVersion)tiles.find(el=>!el.hidden)?.click()
+  else openWhenReady=queryVersion
+ }
+}
+function dismissDefinition(){
+ const terms=modal.open?modal.querySelector('.vocab'):$('#searchTerms:not([hidden]) .vocab')
+ return terms?.parentElement.dismiss?.()
+}
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||$('#tutor[open]'))return
+ if(dismissDefinition()){e.preventDefault();e.stopPropagation()}
+ else if(!modal.open&&!$('#tour').hidden){e.preventDefault();finishTour()}
+},true)
+const tour=$('#tour'),start=$('#tourStart')
+try{start.hidden=localStorage.getItem('benchTour')==='done'}catch{}
+function finishTour(){
+ tour.hidden=true;start.hidden=true
+ try{localStorage.setItem('benchTour','done')}catch{}
+ search.focus({preventScroll:true})
+}
+function tourStep(i){
+ const [title,text]=ui.tourSteps[i]
+ tour.hidden=false
+ tour.innerHTML=`<div role="status"><small>0${i+1} / 03</small><strong>${title}</strong><p>${text}</p></div>
+ <div class="links"><button id="skip">${ui.skip}</button>${i?'<button id="tourBack">'+ui.back+'</button>':''}
+ <button id="tourNext">${i===2?ui.done:t.next+' →'}</button></div>`
+ $('#skip').onclick=finishTour
+ if(i)$('#tourBack').onclick=()=>tourStep(i-1)
+ $('#tourNext').onclick=()=>i===2?finishTour():tourStep(i+1)
+ $('#tourNext').focus({preventScroll:true});tour.scrollIntoView({block:'nearest'})
+}
+start.onclick=$('#again').onclick=()=>tourStep(0)
 $('#empty button').onclick=()=>{search.value='';search.oninput();search.focus()}
 document.addEventListener('keydown',e=>{
  if(!document.querySelector('#tutor[open]')&&!modal.open&&((e.key==='/'&&e.target!==search)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'))){
@@ -143,10 +195,10 @@ function render(){
   return
  }
  modal.innerHTML=`<div class="handle" aria-hidden="true"></div><div class="bar"><span>${b?num(b)+' / 09':t.brand}</span><button class="ask inline" type="button" aria-haspopup="dialog">${t.ask}</button><button id="close" aria-label="${t.close}">×</button></div>
- <h2 id="title">${b?.title||t.packTitle}</h2>
+ <h2 id="title">${b?.title||ui.pack}</h2>
  ${b?`<p>${b.summary}</p><div role="tablist" aria-label="${t.tablist}">${t.tabs.map((name,i)=>`<button role="tab" id="tab${i}" aria-controls="content">${name}</button>`).join('')}</div>
  <article id="content" role="tabpanel" tabindex="0"></article><div class="pager"><button id="prev">← ${t.prev}</button><button id="next">${t.next} →</button></div>`:
- `<p>${t.packInfo}</p><details><summary>${t.included}</summary><p>${t.contents}</p></details><a class="primary" href="${root}labs/pwm_timer.md">${t.sampleLink} ↗</a>`}`
+ `<article id="packContent">${t.loading}</article>`}`
  modal.querySelector('.ask').onclick=ask
  if(!modal.open)modal.showModal()
  $('#close').onclick=close; $('#close').focus(); modal.scrollTop=0
@@ -154,7 +206,11 @@ function render(){
  let start
  grip.onpointerdown=e=>{grip.setPointerCapture(e.pointerId);start=e.clientY}
  grip.onpointerup=e=>{if(e.clientY-start>65)close()}
- if(!b)return
+ if(!b){
+  const node=$('#packContent')
+  import('./pack.js').then(m=>m.pack(node,root)).catch(()=>{node.textContent=t.err})
+  return
+ }
  const tabs=[...modal.querySelectorAll('[role=tab]')]
  tabs.forEach((tab,i)=>{
   tab.onclick=()=>activate(b,i)

@@ -134,3 +134,68 @@ export const demoText={
  alu_rf:{name:'Register file',a:'Left · hex',b:'Right · hex',op:'Operation',ops:['ADD','SUB','AND','OR','XOR','SHL','SHR','SLT · signed'],result:'Result',left:'Read A',right:'Read B',dest:'Write result to',commit:'Write result',caption:'Edit the selected source registers in hex. A write stores the current result and refreshes both reads. R0 stays zero.',flags:['Zero','Negative','Carry','Overflow'],fixed:'R0 ignores writes',stored:'Stored in'},
  soc:{name:'APB transaction',target:'Register',direction:'Direction',value:'Write value · hex',preset:'Write 0x41 to UART',send:'Run transfer',stages:['Setup','Access'],targets:['UART data','UART status','GPIO output','GPIO input','Period','Duty','Enable','IRQ pending','Unmapped'],caption:'One setup cycle, then one access. This bus model assumes TX ready, RX empty and GPIO input 0x3C. Timer registers store values here. Use Signals for measured bus activity.',error:'Bus error · no change',setup:'Hold address and data',done:'Transfer complete',queued:'UART accepted',read:'Read value',gpio:'GPIO output',stored:'Register value'}
 }
+
+
+export const study={
+ beginner:'Beginner',advanced:'Advanced',level:'Explanation level',deep:'Deep dive',related:'Explore next',words:'Key terms',choose:'Choose a signal to see its role.',inTrace:'View in Signals',path:'Signal path',stage:'Inside the block',scope:'What to check',details:'Design notes',width:'bits',searchHint:'Blocks, signals, terms',matches:'matching blocks',searchBusy:'Looking up signals…',
+ passed:'Passed',failed:'Failed',missing:'Not run',lint:'Verilator lint',sim:'Icarus simulation',cross:'Verilator simulation',results:'Named checks',types:'Cell breakdown',tools:'Tools and revision',cells:'Generic cells',per:'checks per simulator',area:'Instance area',die:'Die area',clock:'Clock period',corners:'Timing and physical checks',flow:'OpenLane',image:'Layout preview',plus:'Zoom in',minus:'Zoom out',fit:'Fit',pan:'Drag or pinch inside the preview. Use the arrow keys to pan and + or − to zoom.',gds:'GDS file',revision:'Source revision',source:'RTL source',report:'Report JSON',layoutAlt:'Routed PWM timer on SKY130A',open:'Open full image',proofNote:'Cell counts come from generic Yosys synthesis. Physical area is measured after layout.',note:'Selected routing layers of the PWM macro. The physical run used a default supply model and no long-wire threshold. See the audit for limitations.',audit:'Read the audit',left:'Pan left',right:'Pan right',up:'Pan up',down:'Pan down',
+ tour:'Quick tour',skip:'Skip',done:'Finish',back:'Back',tourSteps:[
+ ['Choose a block','Try PWM for a first experiment. Each tile opens a working demo. Search by name or signal with / or Ctrl/Cmd + K.'],
+ ['Follow a signal','In Learn, pick a signal and choose View in Signals. Use the arrows to move between clock edges or type a time such as 35 ns.'],
+ ['Check the evidence','Proof lists individual RTL checks and synthesis results. Open PWM to explore its routed SKY130A layout.']
+ ],
+ pack:'VLSI lab pack',pitch:'Work through ten experiments, from your first pulse measurement to a routed SKY130A layout.',contents:'What’s included',items:['Ten guided experiments with answer keys and viva practice','RTL exercises for eight blocks and an APB-style subsystem','PWM layout inspection and timing exercises','Twenty interview questions with worked answers','Two-day workshop plan and assessment rubric'],sample:'Free sample · PWM and timer',sampleIntro:'Predict the output before opening the simulation.',exercise:'A clock ticks every 10 ns. Set period to 4 and duty to 2. How long does the output stay high, and what frequency do you expect?',answer:'Check your prediction',solution:'Two high cycles take 20 ns. A full period takes 40 ns, so the output repeats at 25 MHz.',trySample:'Try PWM',readSample:'Full sample lab',price:'Pack price',buy:'Buy via UPI / Razorpay',contact:'Contact on GitHub',pending:'Checkout is unavailable in this preview.',offer:{price:'[PRICE]',payment:null,contact:'https://github.com/charan14-ops'},
+}
+export const lessonsById={
+ uart:['Serial frame','A byte travels one bit at a time. A low start bit tells the receiver when to begin. A high stop bit closes the frame.','The transmitter and receiver use separate 16-entry queues. A synchronized falling level starts a half-bit check. The receiver then samples at bit centers using a rounded clock divisor.','Send 0x41. Its first data bit is 1. The two 1s occur at D0 and D6. Compare the stop sample with frame_error.','Baud|Parity|FIFO|Handshake|Synchronizer'],
+ spi:['Shift registers','One device supplies the clock. Each side sends and receives one bit on every cycle while select is low.','CPOL sets the idle level. CPHA selects the first or second edge. The oversampled slave needs at least four system clocks per half period and a stable selection interval.','In mode 0, read MOSI and MISO on each rising edge. Expect A5 and 3C respectively. In mode 3 the sampling edge stays rising but the idle level changes.','CPOL|CPHA|MOSI|MISO|Synchronizer'],
+ i2c:['Bus controller','Two wires carry a clock and shared data. A controller sends an address, then listens for the selected device to acknowledge.','The controller pulls a line low or releases it. It waits for observed SCL to rise. This single-controller design handles one byte per request and has no timeout or repeated START.','Address 0x50 with a write bit becomes 0xA0. At clock nine the controller releases SDA. Check why the shared line still reads low.','Open drain|ACK|NACK|Clock stretching'],
+ async_fifo:['Dual-clock queue','One clock stores words. Another clock retrieves them in the same order. Each side learns about the other side with a short delay.','Each side converts its pointer to Gray code and samples the remote pointer twice. A local register computes full or empty from the synchronized value. Physical routing skew still needs constraints.','Push once, then advance both clocks three times without popping. The first two edges move the pointer through the synchronizer. The third updates empty.','CDC|Gray code|Metastability|Synchronizer|FIFO'],
+ pwm_timer:['Counter + compare','The counter repeats a pattern. The output stays high while the count is below the chosen duty value.','Period and duty are buffered until rollover. Period zero finishes the current period and produces a final tick. Clearing enable stops at the next rising edge.','Try period 4 with duty 2. Count two high cycles. The recorded simulation uses a 10 ns clock. The physical run targets a 20 ns clock.','Duty cycle|Rollover|Setup|Hold'],
+ crc:['XOR feedback','Each byte updates a running check value. A receiver can calculate the same value to detect accidental changes.','CCITT-FALSE shifts most significant bit first with polynomial 0x1021. ISO-HDLC shifts least significant bit first with reflected polynomial 0xEDB88320 and inverts the final state.','Type the nine digits 123456789. Expect 0x29B1 or 0xCBF43926. A clear on the same edge as valid discards the byte.','CRC|XOR|Polynomial'],
+ debounce:['Filter','A button can bounce between high and low. The circuit waits for a steady level before reporting a press.','Two synchronizer stages precede the filter. A sample matching the old level clears the counter. Only an accepted low-to-high transition creates a one-clock rise pulse.','With STABLE set to eight, compare the seven-sample burst with the longer press. Count from the synchronized transition to rise.','CDC|Metastability|Synchronizer'],
+ alu_rf:['Register file + ALU','Two register numbers select the operands. The chosen operation produces a value and flags that describe it.','Writes commit on a rising edge. Reads are combinational. R0 stays zero. Subtraction sets carry for no borrow. Shift counts use the low five bits at width 32.','Compare 0x7FFFFFFF + 1 with 0xFFFFFFFF + 1. The first overflows a signed word. The second wraps to zero with carry.','Carry|Overflow|Opcode|Register'],
+ soc:['Address decoder','One set of wires controls several devices. An address chooses the UART, GPIO pins or timer.','Setup arms one access. The selected peripheral changes only on an accepted, error-free transfer. A pending timer interrupt survives disable and a new tick takes priority over a simultaneous clear.','Write 0x41 to offset 00 and 0xA5 to offset 10. A read from the empty UART reports an error without consuming a byte.','APB|GPIO|IRQ|Handshake']
+}
+export const definitions={
+ 'CDC':'Clock domain crossing. A signal moves between circuits that use different clocks.',
+ 'Metastability':'A flip-flop sampling a changing input can take extra time to settle to a valid level.',
+ 'Synchronizer':'A chain of registers gives a sampled input time to settle before other logic uses it.',
+ 'Gray code':'Adjacent counts change one bit. This reduces ambiguity when a pointer crosses clocks.',
+ 'FIFO':'First in, first out. The oldest stored word leaves first.',
+ 'Handshake':'Both sides agree on a transfer at a clock edge. For ready and valid, both must be high.',
+ 'Baud':'Symbols sent per second. Each UART symbol in this lab carries one bit.',
+ 'Parity':'An extra bit makes the count of 1s even or odd. It detects an odd number of bit flips.',
+ 'CPOL':'Clock polarity sets whether the SPI clock rests low or high.',
+ 'CPHA':'Clock phase selects the first or second clock edge for sampling.',
+ 'MOSI':'SPI data going from the master to the slave.',
+ 'MISO':'SPI data returning from the slave to the master.',
+ 'Open drain':'A driver can pull a wire low or release it. A pull-up brings the released wire high.',
+ 'ACK':'Acknowledgment. An I²C receiver holds SDA low during the ninth clock.',
+ 'NACK':'SDA stays high on the ninth clock. This can reject a transfer or end a read.',
+ 'Clock stretching':'A target holds SCL low to delay the next clock edge.',
+ 'Duty cycle':'The fraction of a period for which a signal is high.',
+ 'Rollover':'The counter returns to zero at the period boundary.',
+ 'Setup':'Minimum time data must be stable before the sampling clock edge.',
+ 'Hold':'Minimum time data must remain stable after the sampling clock edge.',
+ 'Slack':'The timing margin left after a requirement is checked. A negative value marks a violation.',
+ 'DRC':'Design rule checking tests layout geometry against manufacturing rules.',
+ 'LVS':'Layout versus schematic compares extracted connections with the reference circuit.',
+ 'GDS':'The layout file containing the shapes and hierarchy of a physical design.',
+ 'RTL':'Register-transfer level describes clocked storage and the logic between registers.',
+ 'Lint':'Static checks for suspicious code, such as a signal with an unexpected width.',
+ 'Synthesis':'Converts the hardware description into a network of logic cells.',
+ 'CRC':'A cyclic redundancy check combines message bits to detect accidental changes.',
+ 'XOR':'Exclusive OR produces 1 when its two input bits differ.',
+ 'Polynomial':'The CRC polynomial selects the positions that receive feedback.',
+ 'Carry':'An extra bit from unsigned addition. In this ALU, subtraction carry means no borrow.',
+ 'Overflow':'A signed arithmetic result falls outside the range of the word.',
+ 'Opcode':'The number that selects an ALU operation.',
+ 'Register':'A group of bits stored together at a clock edge.',
+ 'APB':'Advanced Peripheral Bus. This lab uses a simplified setup cycle followed by an access cycle.',
+ 'GPIO':'General-purpose input and output pins controlled through registers.',
+ 'IRQ':'Interrupt request. Here a timer event stays pending until software acknowledges it.'
+}
+export const internalNotes={
+ count:'Position in the active PWM period.',wg:'Registered Gray write pointer.',rg:'Registered Gray read pointer.',slot:'Position in the I²C address or data transfer.',crc16:'Output of the 16-bit instance.',crc32:'Output of the 32-bit instance.'
+}
