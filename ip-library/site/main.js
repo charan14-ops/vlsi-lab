@@ -149,7 +149,7 @@ launch.className='ask floating'
 launch.setAttribute('aria-haspopup','dialog')
 launch.setAttribute('aria-label',t.ask)
 launch.innerHTML=icon('M4 5H28V23H15L8 29V23H4ZM8 14H12L14 10L18 18L20 14H24')+'<span>'+t.ask+'</span>'
-document.body.append(launch)
+$('nav').append(launch)
 async function ask(event){
  const btn=event.currentTarget
  try{

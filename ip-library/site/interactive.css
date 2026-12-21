@@ -66,8 +66,6 @@
 .diagram mark{background:var(--accent);color:var(--on);padding:4px;border-radius:4px}
 footer{padding-bottom:64px}
 @media(max-width:580px){
- .floating{right:12px;bottom:max(14px,env(safe-area-inset-bottom));padding:0 12px}
- .floating span{display:none}
  .board{padding:10px 8px}
  .keys{width:80px}
  .keys button,.keys code{font-size:11px}

@@ -15,6 +15,14 @@ const launch=require('./launch.cjs'),{pathToFileURL}=require('node:url'),assert=
    await el('#panel').screenshot({path:process.env.SHOTS+name+width+'.png'})
   }
   await p.goto(url)
+  if(width<=768){
+   const tour=el('#tourStart')
+   await tour.evaluate(node=>node.scrollIntoView({block:'end',behavior:'instant'}))
+   assert.ok(await tour.evaluate(node=>{
+    const a=node.getBoundingClientRect(),b=document.querySelector('.floating').getBoundingClientRect()
+    return a.right<=b.left||a.left>=b.right||a.top>=b.bottom||a.bottom<=b.top
+   }),'Quick tour must stay clear of Ask Lab')
+  }
   await click('#tourStart');await click('#tourNext');await click('#tourBack');await click('#skip')
   await p.reload()
   await el('.tile').first().waitFor()
@@ -68,6 +76,9 @@ const launch=require('./launch.cjs'),{pathToFileURL}=require('node:url'),assert=
    assert.equal(await el('.checks li').count(),n)
    assert.equal(await el('.score strong').first().innerText(),n+' / '+n)
    if(id==='pwm_timer'){
+    // A hosted layout can still be in flight after the text and controls appear.
+    await p.waitForFunction(()=>document.querySelector('.layoutMap img')?.complete,null,{timeout:20000})
+    await el('.layoutMap img').evaluate(img=>img.decode())
     await snap('Proof')
     const map=el('.layoutMap')
     await map.scrollIntoViewIfNeeded()
