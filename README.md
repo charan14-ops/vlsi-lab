@@ -12,6 +12,12 @@ Filter lessons by completion and projects by saved status. On the calculators pa
 - [PWM waveform](https://charan14-ops.github.io/vlsi-lab/#pwm) uses a 1 MHz counter. Compare the high time and repetition frequency at 25% and 75% duty. The LED is an illustration of average drive.
 - The DMA bus arbiter and serial parity receiver are simplified combinational building blocks. Try simultaneous requests and two flipped bits in the walkthroughs.
 
+## Assessments and certificates
+
+Open [Design assessment](https://charan14-ops.github.io/vlsi-lab/#assessment) for ten tasks spanning arithmetic, digital timing, communication and processor execution. Each is worth one point. Submit all ten to see worked answers. Eight correct answers earn a self-assessed practice certificate. Retry with new values to improve the best passing score. The certificate date is the first time that best score was reached.
+
+Attempts and best scores are browser-local and separate for each signed-in profile and the shared guest profile. They are outside progress sync and backup. Clearing browser storage removes them. Enter a name at print time and use Print or Save as PDF. The app does not retain this name. This is a local practice record with no external identity check, accreditation or tamper resistance.
+
 ## Clocked RTL projects
 
 - [Windowed watchdog](https://charan14-ops.github.io/vlsi-lab/#watchdog) accepts heartbeats on rising edges 2 through 4 after reset or service. A first-edge beat faults early. Missing the fourth edge faults late. Reset clears both. The monitor requires a running clock.

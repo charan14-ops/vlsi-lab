@@ -218,9 +218,44 @@ assert.equal(await level.innerText(),'Output 0');
 await click('#guardReset');
 assert.ok(await page.locator('#guardPrev').isDisabled());
 console.log('PASS watchdog deadline, fault repair, switch bounce and replay');
+await go('certificate');
+assert.equal(await page.locator('#certPaper').count(),0);
+await go('assessment');await click('#beginExam');
+await click('#taskOptions button');
+await click('#taskOptions button:nth-child(4)');
+await click('#taskNext');
+await page.reload();
+await page.locator('#taskInput').waitFor();
+assert.match(await page.locator('#examBody h2').innerText(),/Serial fault/);
+for(const points of [7,8]){
+ await go('assessment');
+ await page.evaluate(n=>{
+  const answers=['1001','65','2','6','2','-6','1','8','5',''];
+  for(let j=n-1;j<9;j++)answers[j]='99';
+  localStorage.setItem('vlsi.assessment.1.guest',JSON.stringify({seed:0,index:9,answers,finished:false}));
+ },points);
+ await page.reload();
+ await click('#taskOptions button:last-child');
+ await click('#taskNext');
+ assert.match(await page.locator('#examBody h2').innerText(),new RegExp('^'+points+' / 10'));
+ await go('certificate');
+ assert.equal(await page.locator('#certPaper').count(),points===8?1:0);
+}
+await page.locator('#certName').fill('Example Student '.repeat(4).trim());
+await page.emulateMedia({media:'print'});
+assert.ok(!(await page.locator('#certForm').isVisible()));
+const certificatePDF=await page.pdf({format:'A4'});
+assert.equal((certificatePDF.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,1);
+await page.emulateMedia({media:'screen'});
+await page.reload();
+assert.equal(await page.locator('#certName').inputValue(),'');
+await go('assessment');await click('#retryExam');
+await go('certificate');
+assert.equal(await page.locator('#certPaper').count(),1);
+console.log('PASS assessment resume, threshold, one-page PDF, name privacy and retry');
 for(const width of [1366,390,320,768,1024]){
  await page.setViewportSize({width,height:930});
- for(const key of ['lab','learn','projects','progress','portfolio','timing','verilog','kmap','adder','tools','fifo','pwm','uart','spi','fsm','pipeline','arbiter','booth','divider','alu','cpu','watchdog','filter']){
+ for(const key of ['lab','learn','projects','progress','portfolio','timing','verilog','kmap','adder','tools','fifo','pwm','uart','spi','fsm','pipeline','arbiter','booth','divider','alu','cpu','watchdog','filter','assessment','certificate']){
  await page.goto('https://lab.invalid/#'+key);
  await page.locator('main[data-page="'+key+'"] .studioHero').waitFor();
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);

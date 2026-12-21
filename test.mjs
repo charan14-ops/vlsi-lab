@@ -218,3 +218,15 @@ for(let n=0;n<4096;n++){
  }
 }
 console.log('PASS 98304 watchdog and filter clock checks');`,{console});
+
+runInNewContext(dashboard+`
+for(let seed=0;seed<65536;seed+=37){
+ const tasks=examTasks(seed),answers=tasks.map(t=>String(t[2]));
+ if(tasks.length!==10||examGrade(tasks,answers)!==10)throw Error('Assessment score');
+ if(tasks[3][2]!==((tasks[3][6].indexOf('111')<0)?0:tasks[3][6].indexOf('111')+3))throw Error('Filter');
+ if(tasks[9][2]!==['Timeout','Early fault','Healthy'][seed%3])throw Error('Watchdog');
+ const cpu=assembleCPU(tasks[7][6]);let state=cpuStart();
+ for(let i=0;i<12;i++)state=cpuTick(state,cpu,0);
+ if(state.out!==tasks[7][2])throw Error('CPU question');
+}
+console.log('PASS assessment variants and CPU agreement');`,{console});
