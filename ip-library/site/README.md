@@ -93,4 +93,4 @@ Run `node --test` here to check conversation memory and waveform data. For the b
 
 ## Release review
 
-Use [the browser test instructions and manual checklist](QA.md) for the four widths, failure recovery, accessibility, real-device checks and performance results. Repeat after changing data, code or hosting. The static package is ready for staging. Production publishing, paid checkout and physical phone checks are separate decisions.
+Use [the browser test instructions and manual checklist](QA.md) for the four widths, failure recovery, accessibility, real-device checks and performance results. Repeat after changing data, code or hosting. The [production deployment](https://github.com/charan14-ops/instrument-bench/actions/runs/50863237089) is live. Checkout remains disabled. See the [production results](../AUDIT.md) for cold-start timings and the outstanding physical phone checks.

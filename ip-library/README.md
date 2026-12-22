@@ -1,6 +1,6 @@
 # VLSI Lab • IP library
 
-[Evidence audit](AUDIT.md) · [Engineering contracts](PLAN.md) · [Approved Instrument Bench design](SITE.md)
+[Open Instrument Bench](https://charan14-ops.github.io/instrument-bench/) · [Release evidence](AUDIT.md) · [Engineering contracts](PLAN.md) · [Approved Instrument Bench design](SITE.md)
 
 ## Run verification
 
@@ -27,13 +27,17 @@ On native Windows use GNU Make, Git, Python and an activated OSS CAD Suite. Set 
 
 In Actions open the regression job, then download the rtl artifact from the run summary within 14 days. Extract the ZIP to see the logs, window.vcd, stat.json, wave JSON and report JSON. Failed stages stop that block, retain diagnostic logs and withhold its success report. Review uncommitted local edits before relying on a local revision. Use CI artifacts for published evidence.
 
+### Working from an extracted source ZIP
+
+For an archive without Git history, extract a disposable copy, enter `ip-library` and run `make unit lint wave synth`. The wave target runs the self-checking simulations and writes VCDs. To examine the supplied evidence, [audit the matching Actions ZIP](AUDIT.md) **before** regenerating waves. Use a Git checkout for `make report` or `make verify` because report creation reads the commit ID. Reports generated locally replace the checked-in evidence in that copy.
+
 ### Adding a block
 
 Copy the [PWM/timer](blocks/pwm_timer/) layout. The folder name must match the top module. Put synthesizable .sv sources in rtl/ and a tb top in tb/. Include ../../tools/block.mk in the Makefile. Adapt synth.ys, write build/stat.json and have the testbench honor +wave, write build/window.vcd and emit the [required check markers](PLAN.md). All direct subdirectories of blocks/ enter the regression automatically.
 
 ## Verified blocks
 
-The [nine-design regression](https://github.com/charan14-ops/vlsi-lab/actions/runs/50585277611) passed 450 named checks per simulator. Each block links to its own measured report. The SoC reuses the UART and PWM sources. All nine designs have interactive browser demos.
+The [nine-design regression](https://github.com/charan14-ops/vlsi-lab/actions/runs/50862961015) passed 450 named checks per simulator. Each block links to its own measured report. The SoC reuses the UART and PWM sources. All nine designs have interactive browser demos.
 
 | Design | Checks per simulator | Exercise |
 |---|---:|---|
@@ -49,9 +53,9 @@ The [nine-design regression](https://github.com/charan14-ops/vlsi-lab/actions/ru
 
 To review the captured signals, follow the [Instrument Bench instructions](site/README.md). The standalone preview works offline.
 
-## December 19–25, 2026 • seven-day stretch plan
+## December 19–25, 2026 • original schedule
 
-The target is December 25 IST. This schedule depends on daily execution, website reviews and device access. Keep unfinished items visible through release.
+The lab went live on December 21 in a separate [Pages repository](https://github.com/charan14-ops/instrument-bench). The [release audit](AUDIT.md) records the checks and remaining device tests. The schedule below shows the original targets.
 
 | Date | Engineering | Website and teaching |
 |---|---|---|
