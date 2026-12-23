@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hYSGOJMCrSoYxWL8i5+WRcZ7TbaI/MDIvGnGxM65n3M=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-svR9wNz4bW71AaOO/qDfVyOz//DhLfUakUA1LtP0nx4=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>VLSI Lab · Digital logic simulator</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2235%22%20height%3D%2235%22%20viewBox%3D%220%200%2036%2036%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2234%22%20height%3D%2234%22%20rx%3D%2210%22%20fill%3D%22%2362ead0%22%2F%3E%3Cpath%20stroke%3D%22%23092520%22%20stroke-width%3D%223%22%20d%3D%22M5%2021h7V11h7v14h6V15h6%22%2F%3E%3C%2Fsvg%3E">
 <meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
@@ -623,6 +623,33 @@ button:active,.btn:active{transform:scale(.98)}
 .coachHint[open] summary:before{content:'−'}
 .coachNotice:empty{display:none}
 @media(max-width:540px){.labBrowse>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.labBrowse button{padding:6px;font-size:.86rem;white-space:normal}.labBrowse button:last-child{grid-column:1/-1}}
+.heroActions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:18px}
+.heroText .heroActions #practice,.heroActions button{margin:0;min-height:46px}
+#browseLabs{background:#0c182bc9;border-color:#7994b2;color:#e0f1ff;gap:9px}
+#browseLabs:hover{border-color:#7aeed0;background:#1a3444}
+#activitiesTitle{scroll-margin-top:18px}
+#returnSimulator{display:block;margin:22px auto;min-height:44px}
+#activitiesTitle:focus{outline:none}
+#pathStrip{display:flex;align-items:center;gap:19px;padding:20px 24px;margin:16px 0 20px;background:linear-gradient(105deg,#112f37,#172039 72%,#27233e);border:1px solid #335368;border-radius:18px}
+.pathDial{display:grid;place-items:center;flex:none;width:76px;height:76px;border-radius:50%;background:conic-gradient(#68f1cb var(--arc),#345061 0)}
+.pathDial b{display:grid;place-items:center;width:64px;height:64px;background:#112333;border-radius:50%;font:600 1.13rem Consolas,monospace;color:#8bfadd}
+.stripGoal{flex:1;min-width:0}
+.stripGoal h3{font-size:clamp(1rem,2vw,1.28rem);margin:4px 0}
+.stripGoal a{color:#aad5ef;font-size:.9rem;text-decoration:underline;text-underline-offset:4px}
+#resumeStep{min-height:46px}
+.labReturn{display:inline-flex;align-items:center;min-height:44px;color:#a5eadc;margin-top:9px}
+@media(max-width:650px){
+ #pathStrip{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:16px}
+ #resumeStep{grid-column:1/-1;justify-content:center}
+ .pathDial{height:58px;width:58px}.pathDial b{width:49px;height:49px;font-size:.95rem}
+ .heroActions{gap:7px;margin-top:14px}
+ .heroText .heroActions #practice,#browseLabs{padding:8px 10px;font-size:.875rem}
+ .heroActions button svg{display:none}
+ .heroActions button{flex:1;justify-content:center}
+ .stripGoal small{font-size:.72rem;letter-spacing:.04em}
+}
+@media(max-width:365px){.heroText .heroActions #practice,#browseLabs{padding:8px 4px;font-size:.79rem}}
+@media print{.heroActions,.labReturn,#pathStrip{display:none!important}}
 </style></head>
 <body><a class="skip" href="#app" id="skip">Skip to content</a>
 <header><div class="wrap"><a class="brand" href="#lab" aria-label="VLSI Lab home"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="currentColor"/><path stroke="#092520" stroke-width="3" d="M5 21h7V11h7v14h6V15h6"/></svg>VLSI Lab</a>
@@ -780,6 +807,26 @@ const illustrations=[
  '<path d="M3 62h16V22h8v40h16V22h46v40h24" stroke-width="3"/>',
  '<path d="M20 8h76v68H20ZM34 42l15 15 34-34" stroke-width="4"/>'
 ];
+// Category choice lasts for this tab. Never persist student names or scores here.
+let browseCategory=0;
+function updatePathStrip(){
+ const strip=$('pathStrip');
+ if(!strip)return;
+ const plan=readPlan(),[title,,steps]=studyTracks[plan.goal];
+ const {count,next,review}=pathSummary(plan.goal,done,plan.practice,missedTopics(examRecord()));
+ const percent=Math.round(100*count/steps.length);
+ strip.innerHTML='<div class="pathDial" aria-hidden="true"><b>'+percent+'%</b></div>'+
+  '<div class="stripGoal"><small>'+title+' · '+count+' of '+steps.length+' steps</small>'+
+  '<h3>'+(next===undefined?'Path complete':(review!==undefined?'Review · ':'Next · ')+stepTitle(next))+'</h3>'+
+  '<a href="#progress">Change learning path</a></div>'+
+  '<a class="btn primary" id="resumeStep" href="'+(next===undefined?'#assessment':pathLink(next))+'">'+(next===undefined?'Take assessment':typeof next==='number'?'Open lesson':'Open lab')+' →</a>';
+ strip.querySelector('.pathDial').style.setProperty('--arc',percent*3.6+'deg');
+}
+function jumpToActivities(){
+ const title=$('activitiesTitle');
+ title.focus({preventScroll:true});
+ title.scrollIntoView({block:'start'});
+}
 function lab(){
  samples=[];
  const cards=[['learn','Digital logic','12 interactive lessons','Learn digital logic'],['timing','Timing lab','Explore clock edges','D flip-flop timing lab'],['verilog','Verilog playground','Test an expression','Open Verilog playground'],['kmap','Karnaugh map','Simplify Boolean logic','Karnaugh map'],['adder','8-bit adder','Compare carry and overflow','8-bit adder'],['tools','Electronics tools','Calculate voltage and timing','Electronics tools'],['fifo','FIFO buffer','Queue sensor samples','FIFO buffer'],['pwm','PWM waveform','Tune an LED driver','PWM waveform'],['uart','UART telemetry','Frame a sensor byte','UART telemetry'],['spi','SPI display','Drive a serial bus','SPI display'],['fsm','Sequence detector','Spot overlapping markers','Sequence detector'],['arbiter','Round-robin arbiter','Share a bus fairly','Round-robin arbiter'],['pipeline','Elastic pipeline','Trace backpressure','Elastic pipeline'],['booth','Booth multiplier','Multiply signed bytes','Booth multiplier'],['divider','Restoring divider','Divide unsigned bytes','Restoring divider'],['alu','8-bit ALU','Predict processor flags','8-bit ALU'],['cpu','Processor studio','Execute assembly','Processor studio'],['watchdog','Windowed watchdog','Check heartbeat timing','Windowed watchdog'],['filter','Digital input filter','Reject switch bounce','Digital input filter'],['assessment','Design assessment','Earn a certificate','Design assessment']];
@@ -787,7 +834,7 @@ function lab(){
  '<div id="challenge" hidden></div><section class="panel simulator" aria-label="Interactive circuit"><div class="bar"><div class="gateList">'+Object.keys(gates).map(g=>'<button data-g="'+g+'">'+symbol(g)+g+'</button>').join('')+'</div><button class="reset" id="reset">'+glyph('M3 4v6h6M3 10a9 9 0 1 1 1 7',17)+'Reset</button></div>'+
  '<div class="lab"><div class="board"><div class="row"><span class="live">Live circuit</span><div class="labActions"><button id="scopeToggle" aria-expanded="false" aria-controls="scope">'+glyph('M2 13h5V5h6v13h5v-5h4',17)+'Signals</button><button class="quiet" id="auto">'+glyph('M6 4 20 12 6 20Z',16)+'Auto cycle</button></div></div><div class="diagram" id="diagram"></div><div class="row readout"><span id="eq" class="eq mono" aria-live="polite"></span><a href="#verilog" id="edit">'+glyph('m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',18)+'View Verilog</a></div></div>'+
  '<div class="truth"><h2>'+glyph('M3 4h18v16H3ZM3 9h18m-12 0v11m6-11v11M3 14h18',19)+'Truth table</h2><div id="truth"></div></div></div><div id="scope" class="scope" hidden><div class="row"><b id="signalCount"></b><button id="clearScope">Clear trace</button></div><div id="signalChart"></div><p>Each column shows a new input state. High means 1 and low means 0. Switch gates to start a new trace.</p></div></section>'+
- '<div class="section row"><h2>Explore the lab</h2><a href="#projects">All projects</a></div><div class="destinations">'+cards.map(([url,name,desc,label],i)=>'<a class="card" aria-label="'+label+'" href="#'+url+'"><div><h3>'+name+'</h3><p>'+desc+'</p></div><svg viewBox="0 0 116 84" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">'+illustrations[i]+'</svg></a>').join('')+'</div>';
+ '<div class="section row"><h2 id="activitiesTitle" tabindex="-1">Explore the lab</h2><a href="#projects">All projects</a></div><section id="pathStrip" aria-label="Your next step"></section><div class="destinations">'+cards.map(([url,name,desc,label],i)=>'<a class="card" aria-label="'+label+'" href="#'+url+'"><div><h3>'+name+'</h3><p>'+desc+'</p></div><svg viewBox="0 0 116 84" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">'+illustrations[i]+'</svg></a>').join('')+'</div>';
  const groups=[['All',null],['Start here',['learn','tools','assessment','verilog']],['Logic & arithmetic',['adder','kmap','alu','booth','divider']],['Processors',['timing','cpu','fsm','pipeline','arbiter']],['Interfaces & control',['uart','spi','fifo','watchdog','filter','pwm']]];
  const grid=app.querySelector('.destinations');
  const filters=document.createElement('div');
@@ -796,6 +843,7 @@ function lab(){
  grid.before(filters);
  const categories=filters.querySelectorAll('button');
  function showCategory(index){
+  browseCategory=index;
   const keys=groups[index][1];
   let visible=0;
   Array.from(grid.children).forEach(card=>{
@@ -806,7 +854,16 @@ function lab(){
   filters.querySelector('span').textContent=visible+' of '+cards.length+' activities';
  }
  categories.forEach((button,i)=>button.onclick=()=>showCategory(i));
- showCategory(0);
+ showCategory(location.hash==='#lab/browse'?browseCategory:0);
+ const toTop=document.createElement('button');
+ toTop.id='returnSimulator';
+ toTop.textContent='↑ Back to simulator';
+ toTop.onclick=()=>{
+  const heading=app.querySelector('h1');
+  heading.tabIndex=-1;heading.focus({preventScroll:true});window.scrollTo(0,0);
+ };
+ grid.after(toTop);
+ updatePathStrip();
  document.querySelectorAll('[data-g]').forEach(el=>el.onclick=()=>{stopCycle();gate=el.dataset.g;draw()});
  $('reset').onclick=()=>{stopCycle();samples=[];a=b=0;draw()};
  $('scopeToggle').onclick=()=>{
@@ -1031,6 +1088,7 @@ function addPracticeLink(key){
   const p=readPlan();
   p.practice=box.checked?[...new Set([...p.practice,key])]:p.practice.filter(k=>k!==key);
   section.querySelector('span').textContent=storePlan(p)?'Updated':'Saved for this visit only';
+  updatePathStrip();
  };
  app.append(section);
 }
@@ -2953,7 +3011,16 @@ function decorateStudio(key){
   '<button class="focusBtn" type="button" aria-label="Focus mode">'+glyph('M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5',16)+'<span>Focus</span></button>';
  const content=hero.querySelector('.heroText');
  content.append(h,desc);
- if(intro){content.append($('practice'));intro.remove()}
+ if(intro){
+  const actions=document.createElement('div');
+  actions.className='heroActions';
+  actions.innerHTML='<button id="browseLabs" aria-controls="activitiesTitle">Browse labs '+glyph('M12 4v16m-6-6 6 6 6-6',17)+'</button>';
+  actions.prepend($('practice'));content.append(actions);intro.remove();
+  actions.querySelector('#browseLabs').onclick=jumpToActivities;
+ }else if(key!=='account'&&key!=='certificate'){
+  const back=document.createElement('a');back.className='labReturn';back.href='#lab/browse';
+  back.textContent='← Browse labs';content.append(back);
+ }
  app.prepend(hero);
  app.dataset.page=key;app.dataset.scene=scene;
  if(key==='progress'){
@@ -3771,7 +3838,8 @@ function route(){
  if(focus){
   focus.tabIndex=-1;focus.focus({preventScroll:true});focus.scrollIntoView({block:'center'});
   if(key==='projects')focus.querySelector('details').open=true;
- }else window.scrollTo(0,0);
+ }else if(key==='lab'&&target==='browse')jumpToActivities();
+ else window.scrollTo(0,0);
 }
 try{
  const stored=JSON.parse(localStorage.getItem('vlsi.bookmarks')||'[]');
@@ -3783,6 +3851,7 @@ document.addEventListener('lab-session',e=>{
  const id=e.detail||'';
  if(examUser===id)return;
  examUser=id;
+ updatePathStrip();
  if(['assessment','certificate','progress'].includes(app.dataset.page))route();
  const check=app.querySelector('.practiceLink input');
  if(check)check.checked=readPlan().practice.includes(app.dataset.page);

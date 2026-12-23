@@ -14,6 +14,8 @@ Filter lessons by completion and projects by saved status. On the calculators pa
 
 ## Explore and practice
 
+Use **Browse labs** beside Practice mode to jump to the activity list. The next-step panel follows the goal and review priorities on My progress. The return link on an activity restores the last selected category during this visit. Choosing Simulator in the header starts with all activities.
+
 Use the category buttons under **Explore the lab** to narrow the homepage to arithmetic, processor, interface or introductory work. Choose **All** to restore every activity.
 
 Open **Ask AI** on a simulator. In a new conversation, **Show a local hint** reveals a worked hint without a network request. **Quiz me on this topic** prepares an editable question for the signed-in tutor. Nothing is submitted until you send it. Suggestions preserve existing drafts and do not include your code, scores, input values or profile. When moving to another simulator with a conversation already open, choose **New chat** to see the new topic. Lab notes also cover clocked projects.
