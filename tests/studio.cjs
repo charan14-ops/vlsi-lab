@@ -10,6 +10,17 @@ page.setDefaultTimeout(7000);
 await page.goto('https://lab.invalid/');
 const click=s=>page.locator(s).first().click();
 const go=key=>page.goto('https://lab.invalid/#'+key);
+const destinations=page.locator('.destinations .card:visible');
+const total=await destinations.count(),seen=new Set();
+for(const group of [1,2,3,4]){
+ await click('[data-category="'+group+'"]');
+ for(const href of await destinations.evaluateAll(nodes=>nodes.map(n=>n.hash))){
+  assert.ok(!seen.has(href));seen.add(href);
+ }
+}
+assert.equal(seen.size,total);
+await click('[data-category="0"]');
+assert.equal(await destinations.count(),total);
 await click('#scopeToggle');
 await page.getByRole('button',{name:'Input B'}).click();
 assert.match(await page.locator('#signalCount').textContent(),/2 of 12/);

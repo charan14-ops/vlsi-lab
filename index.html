@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-m9kD0pHl3f6i6z4uuxW4O6vSCYYtWeTtZBAtv9mC9yk=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hYSGOJMCrSoYxWL8i5+WRcZ7TbaI/MDIvGnGxM65n3M=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>VLSI Lab · Digital logic simulator</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2235%22%20height%3D%2235%22%20viewBox%3D%220%200%2036%2036%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2234%22%20height%3D%2234%22%20rx%3D%2210%22%20fill%3D%22%2362ead0%22%2F%3E%3Cpath%20stroke%3D%22%23092520%22%20stroke-width%3D%223%22%20d%3D%22M5%2021h7V11h7v14h6V15h6%22%2F%3E%3C%2Fsvg%3E">
 <meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
@@ -611,7 +611,19 @@ button:active,.btn:active{transform:scale(.98)}
 .reviewLink{display:block;padding:10px 0}
 #profileScope,#planNote{color:#b1c3db;font-size:.87rem}
 #planNote{margin-top:18px}
-@media(max-width:760px){.pathLayout{grid-template-columns:minmax(0,1fr);gap:4px}.planSide{grid-row:1}.goalTabs{grid-template-columns:repeat(2,minmax(0,1fr))}.planStep{flex-wrap:wrap}.goalTabs button{font-size:.85rem;white-space:normal}.planSide section{padding:14px}}</style></head>
+@media(max-width:760px){.pathLayout{grid-template-columns:minmax(0,1fr);gap:4px}.planSide{grid-row:1}.goalTabs{grid-template-columns:repeat(2,minmax(0,1fr))}.planStep{flex-wrap:wrap}.goalTabs button{font-size:.85rem;white-space:normal}.planSide section{padding:14px}}.labBrowse{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.labBrowse>div{display:flex;flex-wrap:wrap;gap:7px}
+.labBrowse button,.coachHint summary,.coachChoices button{min-height:44px}
+.labBrowse button[aria-pressed=true]{color:#92ffe0;background:#12413d;border-color:#64dbbb}
+.labBrowse span{color:#bad0e5;font-size:.9rem}
+.destinations .card[hidden]{display:none!important}
+.coachHint{background:#122f37;border:1px solid #34665f;border-radius:12px;padding:0 12px;margin-top:12px}
+.coachHint summary{display:flex;align-items:center;cursor:pointer;color:#8af3d8}
+.coachHint summary:before{content:'+';margin-right:8px}
+.coachHint[open] summary:before{content:'−'}
+.coachNotice:empty{display:none}
+@media(max-width:540px){.labBrowse>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.labBrowse button{padding:6px;font-size:.86rem;white-space:normal}.labBrowse button:last-child{grid-column:1/-1}}
+</style></head>
 <body><a class="skip" href="#app" id="skip">Skip to content</a>
 <header><div class="wrap"><a class="brand" href="#lab" aria-label="VLSI Lab home"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="10" fill="currentColor"/><path stroke="#092520" stroke-width="3" d="M5 21h7V11h7v14h6V15h6"/></svg>VLSI Lab</a>
 <nav aria-label="Lab tools"><a href="#lab">Simulator</a><a href="#learn">Learn</a><a href="#verilog">Verilog</a><a href="#tools">Calculators</a><a href="#projects">Projects</a></nav>
@@ -776,6 +788,25 @@ function lab(){
  '<div class="lab"><div class="board"><div class="row"><span class="live">Live circuit</span><div class="labActions"><button id="scopeToggle" aria-expanded="false" aria-controls="scope">'+glyph('M2 13h5V5h6v13h5v-5h4',17)+'Signals</button><button class="quiet" id="auto">'+glyph('M6 4 20 12 6 20Z',16)+'Auto cycle</button></div></div><div class="diagram" id="diagram"></div><div class="row readout"><span id="eq" class="eq mono" aria-live="polite"></span><a href="#verilog" id="edit">'+glyph('m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',18)+'View Verilog</a></div></div>'+
  '<div class="truth"><h2>'+glyph('M3 4h18v16H3ZM3 9h18m-12 0v11m6-11v11M3 14h18',19)+'Truth table</h2><div id="truth"></div></div></div><div id="scope" class="scope" hidden><div class="row"><b id="signalCount"></b><button id="clearScope">Clear trace</button></div><div id="signalChart"></div><p>Each column shows a new input state. High means 1 and low means 0. Switch gates to start a new trace.</p></div></section>'+
  '<div class="section row"><h2>Explore the lab</h2><a href="#projects">All projects</a></div><div class="destinations">'+cards.map(([url,name,desc,label],i)=>'<a class="card" aria-label="'+label+'" href="#'+url+'"><div><h3>'+name+'</h3><p>'+desc+'</p></div><svg viewBox="0 0 116 84" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">'+illustrations[i]+'</svg></a>').join('')+'</div>';
+ const groups=[['All',null],['Start here',['learn','tools','assessment','verilog']],['Logic & arithmetic',['adder','kmap','alu','booth','divider']],['Processors',['timing','cpu','fsm','pipeline','arbiter']],['Interfaces & control',['uart','spi','fifo','watchdog','filter','pwm']]];
+ const grid=app.querySelector('.destinations');
+ const filters=document.createElement('div');
+ filters.className='labBrowse';
+ filters.innerHTML='<div role="group" aria-label="Filter labs">'+groups.map(([label],i)=>'<button data-category="'+i+'">'+label+'</button>').join('')+'</div><span role="status"></span>';
+ grid.before(filters);
+ const categories=filters.querySelectorAll('button');
+ function showCategory(index){
+  const keys=groups[index][1];
+  let visible=0;
+  Array.from(grid.children).forEach(card=>{
+   card.hidden=!!keys&&!keys.includes(card.hash.slice(1));
+   if(!card.hidden)visible++;
+  });
+  categories.forEach((button,j)=>button.setAttribute('aria-pressed',String(index===j)));
+  filters.querySelector('span').textContent=visible+' of '+cards.length+' activities';
+ }
+ categories.forEach((button,i)=>button.onclick=()=>showCategory(i));
+ showCategory(0);
  document.querySelectorAll('[data-g]').forEach(el=>el.onclick=()=>{stopCycle();gate=el.dataset.g;draw()});
  $('reset').onclick=()=>{stopCycle();samples=[];a=b=0;draw()};
  $('scopeToggle').onclick=()=>{
@@ -2494,6 +2525,28 @@ function byteLab(){
  app.querySelectorAll('[data-sum]').forEach(el=>el.onclick=()=>{[,left,right]=cases[el.dataset.sum];paint()});
  $('swap').onclick=()=>{[left,right]=[right,left];paint()};paint();
 }
+// Curated examples stay local. Never include account details, student code
+// or simulator state in a suggested tutor prompt.
+const labCoaching={
+ lab:['XOR gate','Two different inputs give 1. Try 01, then change only the first input.','Why does XOR change when I toggle one input?'],
+ timing:['D flip-flop timing','Toggle D with the clock high. Q holds its previous value until the next rising edge.','When does the timing lab sample D?'],
+ adder:['8-bit adder','Compare 127 + 1 and 255 + 1. Only the latter generates unsigned carry, but the first overflows signed arithmetic.','How do carry and signed overflow differ?'],
+ fifo:['FIFO buffer','After four writes, read once. The next write reuses slot 0, but the oldest byte is in slot 1.','How do FIFO pointers wrap?'],
+ pwm:['PWM duty cycle','At 25% duty, a 1,000-tick period has 250 high ticks. Doubling the period doubles high time at the same duty.','How does PWM duty affect average drive?'],
+ uart:['UART 8N1','The start bit is low, followed by D0 through D7 and one high stop bit. A flipped data bit can leave the framing intact.','Why can UART 8N1 miss a flipped bit?'],
+ spi:['SPI mode 0','The clock idles low. The writer sets D7 before the first rising edge. The receiver samples on rising edges.','Why is MOSI ready before the first SPI rising edge?'],
+ fsm:['FSM sequence detector','When 1011 matches, keeping the last 1 lets it start the next marker. Try 1011011 with overlap enabled.','How does an FSM handle overlapping markers?'],
+ arbiter:['Round-robin arbiter','An enabled grant moves priority to the port after the winner. A paused bus keeps its current starting position.','How does round-robin arbitration prevent starvation?'],
+ pipeline:['Elastic pipeline backpressure','A stage can take new data when empty or when its old byte can advance. Trace readiness backward from the receiver.','How does backpressure propagate through a pipeline?'],
+ booth:['Booth multiplier','Read the low multiplier bit followed by the previous bit. Pair 10 subtracts, 01 adds, and equal bits skip arithmetic. Then shift right with sign extension.','Why does Booth multiplication need an extra accumulator bit?'],
+ divider:['Restoring divider','Shift in the next dividend bit and subtract the divisor. If negative, restore the shifted remainder and append a zero quotient bit.','When does a restoring divider restore the remainder?'],
+ alu:['ALU flags NZCV','N copies bit 7, Z marks zero, C indicates carry or no borrow, and V indicates signed overflow. Try 127 + 1.','How do I predict ALU flags for addition?'],
+ cpu:['CPU processor assembly','In Processor Studio, fetch reads the word at PC, decode selects the operation and register, and execute changes state. Three clocks complete one instruction.','How does the CPU program counter change on a taken branch?'],
+ watchdog:['Windowed watchdog','Here, service is allowed on clocks 2 through 4 after the last accepted beat. Clock 1 is early. Missing clock 4 latches a timeout.','What is the difference between early service and timeout?'],
+ filter:['Digital input filter debounce','This filter changes output after three consecutive opposite samples. A return to the current output cancels the pending change.','Why can two high samples fail to change the filtered output?'],
+ kmap:['Karnaugh map','Group adjacent ones in rectangles containing a power of two cells. Opposite edges touch. Keep only variables constant across a group.','How do I recognize wraparound groups in a K-map?'],
+ verilog:['Verilog playground','A continuous assignment drives a wire whenever its inputs change. Compare a & b with ~(a & b) for input 11.','How does a continuous assignment describe hardware?']
+};
 function setupTutor(){
  const panel=$('tutor'),log=$('messages'),input=$('askText'),send=$('sendAI'),mode=$('aiMode');
  let active,owner=null,thread=crypto.randomUUID(),memory=[],revision=0,pending=null;
@@ -2613,6 +2666,7 @@ function setupTutor(){
  history.onclick=()=>{if(active)return;if(shelf.hidden)listChats();else{revision++;toggleHistory(false);input.focus()}};
  describe();
  const sources=[
+  ...Object.entries(labCoaching).filter(([key])=>!['lab','adder','verilog','kmap'].includes(key)).map(([key,[name,tip]])=>[name,tip,key]),
   ['XOR gate','A two-input XOR gate outputs 1 when its inputs are different. It outputs 0 when the inputs are equal.','lab/XOR'],
   ...Object.entries(gates).slice(1).map(([name,[,text]])=>[name+' gate',name+' gate. '+text,'lab/'+name]),
   ['VLSI','Very large scale integration (VLSI) combines many transistors on a single chip to build circuits such as processors.','learn'],
@@ -2628,11 +2682,35 @@ function setupTutor(){
  }
  function intro(){
   log.replaceChildren();
-  add('b','Ask about digital design');
-  add('p','Ask me anything. I’ll look up fresh information when needed and show the sources.');
-  for(const q of ['When does XOR output 1?','What’s the latest stable release of Verilator?','Tell me a joke']){
-   const btn=add('button',q);
-   btn.onclick=()=>{if(q==='Tell me a joke'){mode.value='auto';describe()}input.value=q;input.focus()};
+  const topic=labCoaching[app.dataset.page];
+  const heading=add('b',topic?topic[0]:'Ask about digital design');
+  heading.id='tutorWelcome';
+  add('p',topic?'Try a local hint or draft a question to send.':'Choose a question below or write your own. Review it before sending.');
+  if(topic){
+   const hint=add('details','','coachHint');
+   add('summary','Show a local hint','',hint);
+   add('p',topic[1],'',hint);
+  }
+  const suggestions=topic?[topic[2],'Give me a short practice problem on '+topic[0]+'. Wait for my prediction, then check it and explain each step.']:[];
+  if(!topic||app.dataset.page==='lab')suggestions.unshift('When does XOR output 1?');
+  if(!topic)suggestions.push('What’s the latest stable release of Verilator?');
+  suggestions.push('Tell me a joke');
+  const draft=add('div','','coachChoices');
+  const message=add('p','','coachNotice');
+  message.setAttribute('role','status');
+  for(const q of suggestions){
+   const btn=add('button',q.startsWith('Give me a short practice')?'Quiz me on this topic':q,'',draft);
+   btn.onclick=()=>{
+    if(input.disabled)return;
+    if(input.value.trim()&&input.value!==q){
+     message.textContent='Your draft is still here. Clear it to use this suggestion.';
+    }else{
+     message.textContent='';
+     if(q==='Tell me a joke'||q.startsWith('Give me a short practice')){mode.value='auto';describe()}
+     input.value=q;
+    }
+    input.focus();
+   };
   }
  }
  function cancel(){
@@ -2640,7 +2718,11 @@ function setupTutor(){
   mode.disabled=allow.disabled=false;
   input.disabled=false;send.textContent='Ask AI';
  }
- $('askAI').onclick=()=>{describe();panel.showModal();input.focus()};
+ $('askAI').onclick=()=>{
+  if($('tutorWelcome')&&!log.querySelector('.question'))intro();
+  describe();panel.showModal();
+  if(form.hidden)history.focus();else input.focus();
+ };
  $('closeChat').onclick=()=>panel.close();
  panel.onclose=()=>{if(active){cancel();add('p','Generation stopped.')}};
  $('clearChat').onclick=resetChat;

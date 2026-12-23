@@ -12,6 +12,20 @@ Filter lessons by completion and projects by saved status. On the calculators pa
 - [PWM waveform](https://charan14-ops.github.io/vlsi-lab/#pwm) uses a 1 MHz counter. Compare the high time and repetition frequency at 25% and 75% duty. The LED is an illustration of average drive.
 - The DMA bus arbiter and serial parity receiver are simplified combinational building blocks. Try simultaneous requests and two flipped bits in the walkthroughs.
 
+## Explore and practice
+
+Use the category buttons under **Explore the lab** to narrow the homepage to arithmetic, processor, interface or introductory work. Choose **All** to restore every activity.
+
+Open **Ask AI** on a simulator. In a new conversation, **Show a local hint** reveals a worked hint without a network request. **Quiz me on this topic** prepares an editable question for the signed-in tutor. Nothing is submitted until you send it. Suggestions preserve existing drafts and do not include your code, scores, input values or profile. When moving to another simulator with a conversation already open, choose **New chat** to see the new topic. Lab notes also cover clocked projects.
+
+## Release readiness · 23 December 2026
+
+The local browser checks covered simulator navigation and learning paths at 320, 390, 768, 1024 and 1366 pixels. The tutor suite exercised local hints, draft preservation and simulated service responses at 320, 390 and 1280 pixels. The account suite used simulated learner and administrator responses. Before distributing a release, confirm that both jobs for its revision passed in [Actions](https://github.com/charan14-ops/vlsi-lab/actions), then open the published homepage in a fresh browser.
+
+For a quick smoke test, choose Processors, open Elastic pipeline and select Ask AI. Open the local hint, then draft a practice question. Close the tutor and reopen it to confirm that the draft remains. Return to Simulator and choose All to restore all 20 homepage activities.
+
+Remaining manual checks include a real student's sign-in and provider-backed tutoring with permission, screen-reader testing on a physical phone and board-specific verification before using any RTL on hardware. Assessment certificates are local practice records. Provider availability and email delivery are outside the automated checks.
+
 ## Personal learning paths
 
 Choose Foundations, Processor design, Interfaces or Embedded control on [My progress](https://charan14-ops.github.io/vlsi-lab/#progress). The dashboard combines passed lesson quizzes with self-reported practice. The next recommendation prioritizes unfinished labs linked to missed questions on the latest completed attempt, then follows the selected path in order. Starting another assessment replaces the previous review.
