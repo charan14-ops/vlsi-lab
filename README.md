@@ -36,6 +36,8 @@ Ask for a hint opens the tutor with a suggested question. It preserves an existi
 
 ## Assessments and certificates
 
+After submission, expand any missed task and choose **Try a similar problem**. Check your prediction for a worked solution, then choose **Another example** to practice again. These exercises reset when you leave the review. Only a new graded assessment can change your score or earn a certificate.
+
 Open [Design assessment](https://charan14-ops.github.io/vlsi-lab/#assessment) for ten tasks spanning arithmetic, digital timing, communication and processor execution. Each is worth one point. Submit all ten to see worked answers. Eight correct answers earn a self-assessed practice certificate. Retry with new values to improve the best passing score. The certificate date is the first time that best score was reached.
 
 Attempts and best scores are browser-local and separate for each signed-in profile and the shared guest profile. They are outside progress sync and backup. Clearing browser storage removes them. Enter a name at print time and use Print or Save as PDF. The app does not retain this name. This is a local practice record with no external identity check, accreditation or tamper resistance.

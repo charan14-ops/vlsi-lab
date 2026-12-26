@@ -253,6 +253,25 @@ await click('#taskNext');
 await page.reload();
 await page.locator('#taskInput').waitFor();
 assert.match(await page.locator('#examBody h2').innerText(),/Serial fault/);
+// Exercise all ten review cards on a narrow screen, including non-numeric controls.
+const reviewSize=page.viewportSize();
+await page.setViewportSize({width:320,height:720});
+await page.evaluate(()=>localStorage.setItem('vlsi.assessment.1.guest',JSON.stringify({
+ seed:0,index:9,answers:Array(10).fill('99'),finished:true
+})));
+await page.reload();
+for(let j=0;j<10;j++){
+ const card=page.locator('#solutions details').nth(j);
+ await card.locator('.practiceStart').click();
+ const form=card.locator('form');
+ if(j===9)await form.locator('select').selectOption('Early fault');
+ else await form.locator('input').fill(j===0?'0110':'99');
+ await form.locator('.primary').click();
+ assert.match(await form.locator('[role=status]').innerText(),j===0||j===9?/^Correct!/:/^Answer:/);
+}
+assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+await page.setViewportSize(reviewSize);
+console.log('PASS all 10 practice cards at 320px, NZCV and watchdog feedback');
 for(const points of [7,8]){
  await go('assessment');
  await page.evaluate(n=>{
@@ -264,6 +283,22 @@ for(const points of [7,8]){
  await click('#taskOptions button:last-child');
  await click('#taskNext');
  assert.match(await page.locator('#examBody h2').innerText(),new RegExp('^'+points+' / 10'));
+ const snapshot=()=>page.evaluate(()=>localStorage.getItem('vlsi.assessment.1.guest'));
+ const saved=await snapshot();
+ assert.equal(await page.locator('.practiceStart').count(),10-points);
+ await click('.practiceStart');
+ const practice=page.locator('.examPractice');
+ const field=practice.locator('input');
+ const expected=points===7?102%5:9;
+ await field.fill(String(expected));
+ await field.press('Enter');
+ assert.match(await practice.locator('[role=status]').innerText(),/^Correct!/);
+ await practice.locator('[type=button]').click();
+ assert.equal(await field.inputValue(),'');
+ await field.fill('99');
+ await practice.locator('.primary').click();
+ assert.match(await practice.locator('[role=status]').innerText(),/^Answer:/);
+ assert.equal(await snapshot(),saved);
  await go('certificate');
  assert.equal(await page.locator('#certPaper').count(),points===8?1:0);
 }

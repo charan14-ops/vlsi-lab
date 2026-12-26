@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-svR9wNz4bW71AaOO/qDfVyOz//DhLfUakUA1LtP0nx4=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cpqEOOSoFGyi5lVAwEcDGz28PPCDtIyXnNfeLW0NUZs=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>VLSI Lab · Digital logic simulator</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2235%22%20height%3D%2235%22%20viewBox%3D%220%200%2036%2036%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2234%22%20height%3D%2234%22%20rx%3D%2210%22%20fill%3D%22%2362ead0%22%2F%3E%3Cpath%20stroke%3D%22%23092520%22%20stroke-width%3D%223%22%20d%3D%22M5%2021h7V11h7v14h6V15h6%22%2F%3E%3C%2Fsvg%3E">
 <meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
@@ -573,6 +573,11 @@ button:active,.btn:active{transform:scale(.98)}
 .examSteps .answered,#taskOptions [aria-pressed=true]{border-color:#71e5cd;background:#164841}
 .examSteps [aria-current=step]{outline:2px solid #ffcf81}
 .examArea button{min-height:44px}
+.examPractice{background:var(--lift);border-left:3px solid var(--mint);padding:16px;margin-top:16px;border-radius:8px}
+.examPractice strong{color:var(--mint)}
+.examPractice input,.examPractice select{display:block;width:100%;max-width:18rem;min-height:44px;margin:8px 0;font-size:16px}
+.examPractice [role=status]:empty{margin:0}
+.examArea .practiceStart{display:block;margin-top:14px}
 #taskInput{display:block;width:100%;max-width:320px;margin-top:7px}
 #examWarning{font-size:.89rem;color:#b1c1d8}
 #taskAlert{color:#ffd099}
@@ -2043,7 +2048,7 @@ function pathSummary(index,completed,practice,misses){
  const review=pending.find(x=>misses.includes(x));
  return {pending,review,next:review??pending[0],count:steps.length-pending.length};
 }
-function examTasks(seed){
+function examTasks(seed,accept=2){
  const a=[120,248,37,167][seed%4]+(seed>>4)%8,b=8+(seed>>3)%8,n=100+seed%140,d=3+seed%11;
  const {n:negative,z,c,v}=aluStep(0,a,b);
  const flags=[negative,z,c,v].join('');
@@ -2065,7 +2070,7 @@ function examTasks(seed){
  ['Signed multiplication','A sensor reads −'+value+'. Its gain is '+gain+'. What signed decimal product does the 16-bit multiplier produce?',-value*gain,'One operand is negative. The product is −'+(value*gain)+' and fits in 16 bits.','booth'],
  ['Packet division','Pack '+n+' samples into packets of '+d+'. How many samples remain after all full packets?',n%d,'Subtract '+Math.floor(n/d)+' full packets of '+d+' from '+n+' to leave '+(n%d)+'.','divider'],
  ['CPU execution','What decimal value reaches the output port? Registers wrap at 256.',(word+200)&15,'ADDI leaves '+((word+200)&255)+'. ANDI keeps the low four bits, so OUT writes '+((word+200)&15)+'.','cpu',null,'LDI R0, '+word+'\nADDI R0, 200\nANDI R0, 15\nOUT R0'],
- ['Elastic pipeline','An empty three-stage pipeline receives one valid byte per clock. The sink stalls for '+(cycles+3)+' clocks, then accepts for two clocks. How many input bytes were accepted in total?',5,'Three bytes fill the pipeline. Each of the two output transfers frees space for one more byte on that edge.','pipeline'],
+ ['Elastic pipeline','An empty three-stage pipeline receives one valid byte per clock. The sink stalls for '+(cycles+3)+' clocks, then accepts for '+accept+' clocks. How many input bytes were accepted in total?',3+accept,'Three bytes fill the pipeline. Each output transfer frees space for one more byte on that edge. Total accepted = 3 + '+accept+' = '+(3+accept)+'.','pipeline'],
  ['Watchdog timing','Service is legal on edges 2–4 after reset or a beat. What happens first?',['Healthy','Early fault','Timeout'][fault],['Each beat arrives three clocks after the previous one.','Clock 4 comes just one edge after the beat at clock 3.','There is no beat on clock 7, the fourth edge after clock 3.'][fault],'watchdog',['Healthy','Early fault','Timeout'],trace]
  ];
 }
@@ -3773,6 +3778,48 @@ function assessment(){
   };
   status();
  }
+ // Practice lives only in this review card. Never write to the graded attempt.
+ function addPractice(item,i){
+  const startButton=document.createElement('button');
+  startButton.className='practiceStart';
+  startButton.textContent='Try a similar problem';
+  startButton.setAttribute('aria-label','Try a similar problem · '+tasks[i][0]);
+  item.append(startButton);
+  let seed=data.seed,previous=tasks[i][2];
+  const form=document.createElement('form');
+  form.className='examPractice';
+  function next(){
+   // Skip adjacent variants with the same answer, especially for flag questions.
+   let task;
+   for(let j=0;j<256;j++){
+    seed=(seed+1)%65536;
+    task=examTasks(seed,3+seed%5)[i];
+    if(task[2]!==previous&&(task[2]!==tasks[i][2]||task[4]==='fsm'))break;
+   }
+   const [topic,prompt,answer,why,,type,example]=task;
+   previous=answer;
+   const field=Array.isArray(type)?
+    '<select required><option value="">Choose an outcome</option>'+type.map(t=>'<option>'+t+'</option>').join('')+'</select>':
+    type==='NZCV'?'<input required inputmode="numeric" pattern="[01]{4}" maxlength="4" placeholder="Four bits, e.g. 0100">':
+    '<input required type="number" step="1">';
+   form.innerHTML='<strong>Practice · '+topic+'</strong><p>Does not change your score.</p><p>'+prompt+'</p>'+
+    (example?'<pre>'+example+'</pre>':'')+'<label>'+(type==='NZCV'?'NZCV bits':'Your answer')+field+'</label>'+
+    '<button class="primary">Check answer</button><p role="status"></p><button type="button" hidden>Another example</button>';
+   const input=form.querySelector('input,select'),more=form.querySelector('[type=button]');
+   more.onclick=next;
+   form.onsubmit=e=>{
+    e.preventDefault();
+    const value=type?input.value:input.valueAsNumber;
+    form.querySelector('[role=status]').textContent=(value===answer?'Correct! ':'Answer: '+answer+'. ')+why;
+    input.disabled=true;
+    form.querySelector('.primary').hidden=true;
+    more.hidden=false;
+    more.focus();
+   };
+   input.focus();
+  }
+  startButton.onclick=()=>{startButton.replaceWith(form);next()};
+ }
  function results(){
   tasks=examTasks(data.seed);
   const score=examGrade(tasks,data.answers);
@@ -3785,6 +3832,7 @@ function assessment(){
    item.open=!ok;
    item.innerHTML='<summary>'+(ok?'Correct':'Review')+' · '+topic+'</summary><p>'+prompt+'</p>'+(example?'<pre>'+example+'</pre>':'')+'<b></b><p>'+why+'</p><a href="#'+lab+'">Practice this lab →</a>';
    item.querySelector('b').textContent='Your answer '+data.answers[i]+' · Correct answer '+answer;
+   if(!ok)addPractice(item,i);
    $('solutions').append(item);
   });
   certificateLink();
