@@ -243,3 +243,32 @@ for(const [i,[name,description,steps]] of studyTracks.entries()){
 }
 if(examTasks(17).some(t=>!practiceTasks[t[4]]))throw Error('Missing review lab');
 console.log('PASS learning paths, completion and assessment priority');`,{console});
+
+runInNewContext(labs+`
+let cases=0;
+for(let byte=0;byte<256;byte++){
+ const plain=protectByte(byte,0);
+ if(plain.out!==byte||plain.fix||plain.s||plain.odd)throw Error('clean byte');
+ cases++;
+ for(let i=0;i<13;i++){
+  const single=protectByte(byte,1<<i);
+  if(single.out!==byte||single.fix!==i+1||!single.odd)throw Error('single fault');
+  cases++;
+  for(let j=i+1;j<13;j++){
+   const pair=protectByte(byte,(1<<i)|(1<<j));
+   if(!pair.blocked||pair.out!==null||pair.fix||pair.odd)throw Error('double fault');
+   cases++;
+  }
+ }
+}
+for(let bin=0;bin<16;bin++){
+ const gray=grayCode(bin),delta=gray^grayCode((bin+1)%16);
+ if(!delta||(delta&(delta-1))||readGray(gray)!==bin)throw Error('Gray adjacency');
+ for(let a=0;a<16;a++)for(let b=0;b<16;b++)
+ for(const w of [false,true])for(const r of [false,true]){
+  const n=pointerEdge({bin,gray,a,b},w,r);
+  if(n.bin!==(bin+Number(w))%16||readGray(n.gray)!==n.bin||
+     n.a!==(r?gray:a)||n.b!==(r?a:b))throw Error('synchronizer');
+ }
+}
+console.log('PASS '+cases+' SECDED patterns and 16384 dual-clock transitions');`,{console});

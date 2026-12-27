@@ -111,9 +111,37 @@ for(const key of ['uart','spi']){
  await click('#runTick');
  await go('projects');
  await page.waitForTimeout(650);
- assert.equal(await page.locator('.serialProjects a').count(),11);
+ assert.equal(await page.locator('.serialProjects a').count(),13);
 }
 console.log('PASS mobile zoom, error inspection, keyboard stepping, serial steps, fault injection, project links and playback cleanup');
+await click('.serialProjects a[href="#ecc"]');
+await click('#oneFault');
+assert.match(await page.innerText('#decision'),/Corrected position 3.*165/s);
+await click('.faultGrid button:nth-child(5)');
+assert.match(await page.innerText('#decision'),/Read blocked/);
+assert.equal(await page.locator('.faultGrid button:enabled').count(),2);
+await click('#clearFault');
+await click('.faultGrid button:last-child');
+assert.match(await page.innerText('#decision'),/Corrected position 13/);
+await page.fill('#eccByte','256');
+assert.match(await page.innerText('#decision'),/whole number/);
+assert.equal(await page.locator('a[download]').count(),2);
+await go('cdc');
+await click('#writeEdge');await click('#readEdge');
+assert.match(await page.innerText('#edgeNote'),/Destination 0/);
+await click('#bothEdge');
+assert.match(await page.innerText('#edgeNote'),/Source 2 .*Destination 1/);
+await click('#undoEdge');
+assert.match(await page.innerText('#edgeNote'),/Source 1 .*Destination 0/);
+await click('#burst');
+assert.match(await page.innerText('#edgeNote'),/Destination 9/);
+await click('#wrapCase');
+assert.match(await page.innerText('#edgeNote'),/Source 0 .*Destination 0/);
+assert.equal(await page.locator('a[download]').count(),2);
+await click('#resetEdge');
+assert.ok(await page.isDisabled('#undoEdge'));
+console.log('PASS ECC injection, Gray crossing, wrap, undo and RTL links');
+await go('projects');
 await click('.serialProjects a[href="#fsm"]');
 await click('#markerEnd');
 const count=page.locator('#markerCount'),tick=page.locator('#markerTick');
@@ -344,7 +372,7 @@ assert.equal(await page.locator('[data-goal="1"]').getAttribute('aria-pressed'),
 console.log('PASS path persistence, remaining filter, practice links and profile changes');
 for(const width of [1366,390,320,768,1024]){
  await page.setViewportSize({width,height:930});
- for(const key of ['lab','learn','projects','progress','portfolio','timing','verilog','kmap','adder','tools','fifo','pwm','uart','spi','fsm','pipeline','arbiter','booth','divider','alu','cpu','watchdog','filter','assessment','certificate']){
+ for(const key of ['lab','learn','projects','progress','portfolio','timing','verilog','kmap','adder','tools','fifo','pwm','uart','spi','fsm','pipeline','arbiter','booth','divider','alu','cpu','watchdog','filter','ecc','cdc','assessment','certificate']){
  await page.goto('https://lab.invalid/#'+key);
  await page.locator('main[data-page="'+key+'"] .studioHero').waitFor();
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);

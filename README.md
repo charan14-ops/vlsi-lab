@@ -30,7 +30,7 @@ Remaining manual checks include a real student's sign-in and provider-backed tut
 
 ## Personal learning paths
 
-Choose Foundations, Processor design, Interfaces or Embedded control on [My progress](https://charan14-ops.github.io/vlsi-lab/#progress). The dashboard combines passed lesson quizzes with self-reported practice. The next recommendation prioritizes unfinished labs linked to missed questions on the latest completed attempt, then follows the selected path in order. Starting another assessment replaces the previous review.
+Choose Foundations, Processor design, Interfaces, Embedded control or Reliability on [My progress](https://charan14-ops.github.io/vlsi-lab/#progress). The dashboard combines passed lesson quizzes with self-reported practice. The next recommendation prioritizes unfinished labs linked to missed questions on the latest completed attempt, then follows the selected path in order. Starting another assessment replaces the previous review.
 
 Ask for a hint opens the tutor with a suggested question. It preserves an existing draft and waits for you to send it. Use Remaining only to hide completed steps. Practice checks are shared by overlapping paths. Goal and practice selections are stored separately by signed-in profile or guest in this browser. They are outside cloud sync and JSON backups. Lesson and bookmark totals still use the browser-wide learning data. Guest selections are shared on this device.
 
@@ -128,7 +128,7 @@ The browser playground evaluates one assignment to y using bits a and b, constan
 
 Open index.html directly or run `python -m http.server 8000 --bind 127.0.0.1` and visit http://127.0.0.1:8000/. No build step is required.
 
-Run `node test.mjs` to check the gates, timing transitions, parser, calculators, circuit models and data validation. The [verification workflow](.github/workflows/verify.yml) runs these checks and simulates all twenty downloadable modules with Icarus. Its production job tests the public Pages URL at four viewport widths. Pages publishes independently, so check the deployment revision before interpreting production results.
+Run `node test.mjs` to check the gates, timing transitions, parser, calculators, circuit models and data validation. The [verification workflow](.github/workflows/verify.yml) runs these checks and simulates all 22 downloadable modules with Icarus. Its production job tests the public Pages URL at four viewport widths. Pages publishes independently, so check the deployment revision before interpreting production results.
 
 ## Supabase rollout
 
@@ -171,3 +171,12 @@ Select **Sign in** in the header. Use **Edit email** to correct an address and *
 The account background changes every ten seconds. Use Previous, Pause or Next to control it. The slideshow starts paused when the device requests reduced motion. Photos are served locally and load only on the account route. Keep the assets directory alongside index.html.
 
 Photos under the [Unsplash License](https://unsplash.com/license) include [Mount Fuji by Jettapol Angkitanon](https://unsplash.com/photos/zw-93eDrovk), [Hawa Mahal by Ankit Oscar Xalxo](https://unsplash.com/photos/xnxIZBHojxw) and [Northern lights by Federico Bottos](https://unsplash.com/photos/uWmWoH9maR4). The [Supabase](https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/supabase.svg) and [GitHub](https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/github.svg) marks are from Simple Icons and identify the authentication service and code repository.
+
+## Reliability projects
+
+The Reliability learning path adds two guided projects. Existing paths keep their step counts.
+
+- [Sensor SRAM](https://charan14-ops.github.io/vlsi-lab/#ecc) uses an extended Hamming (13,8) code. Toggle positions 3 and 5 in order. Record correction followed by a blocked read. The teaching circuit places a fault mask between the encoder and decoder. It assumes at most two errors.
+- [Camera FIFO](https://charan14-ops.github.io/vlsi-lab/#cdc) crosses a registered four-bit Gray pointer through two destination registers. Compare separate and simultaneous edges, undo steps and inspect burst and wrap traces. This is one pointer path, without FIFO storage or full/empty control. Ideal edge simulation cannot establish metastability margins or replace physical CDC checks.
+
+Each lab links the Verilog design, SystemVerilog testbench and Icarus commands. Run `node test.mjs` for all 23,552 memory fault cases and 16,384 pointer transitions. The simulation workflow also checks the RTL using all fault cases and a 240-tick clock schedule.
