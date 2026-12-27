@@ -30,7 +30,7 @@ Remaining manual checks include a real student's sign-in and provider-backed tut
 
 ## Personal learning paths
 
-Choose Foundations, Processor design, Interfaces, Embedded control or Reliability on [My progress](https://charan14-ops.github.io/vlsi-lab/#progress). The dashboard combines passed lesson quizzes with self-reported practice. The next recommendation prioritizes unfinished labs linked to missed questions on the latest completed attempt, then follows the selected path in order. Starting another assessment replaces the previous review.
+Choose Foundations, Processor design, Interfaces, Embedded control, Reliability or SoC design on [My progress](https://charan14-ops.github.io/vlsi-lab/#progress). The dashboard combines passed lesson quizzes with self-reported practice. The next recommendation prioritizes unfinished labs linked to missed questions on the latest completed attempt, then follows the selected path in order. Starting another assessment replaces the previous review.
 
 Ask for a hint opens the tutor with a suggested question. It preserves an existing draft and waits for you to send it. Use Remaining only to hide completed steps. Practice checks are shared by overlapping paths. Goal and practice selections are stored separately by signed-in profile or guest in this browser. They are outside cloud sync and JSON backups. Lesson and bookmark totals still use the browser-wide learning data. Guest selections are shared on this device.
 
@@ -128,7 +128,7 @@ The browser playground evaluates one assignment to y using bits a and b, constan
 
 Open index.html directly or run `python -m http.server 8000 --bind 127.0.0.1` and visit http://127.0.0.1:8000/. No build step is required.
 
-Run `node test.mjs` to check the gates, timing transitions, parser, calculators, circuit models and data validation. The [verification workflow](.github/workflows/verify.yml) runs these checks and simulates all 22 downloadable modules with Icarus. Its production job tests the public Pages URL at four viewport widths. Pages publishes independently, so check the deployment revision before interpreting production results.
+Run `node test.mjs` to check the gates, timing transitions, parser, calculators, circuit models and data validation. The [verification workflow](.github/workflows/verify.yml) runs these checks and simulates all 24 downloadable modules with Icarus. Its production job tests the public Pages URL at four viewport widths. Pages publishes independently, so check the deployment revision before interpreting production results.
 
 ## Supabase rollout
 
@@ -180,3 +180,11 @@ The Reliability learning path adds two guided projects. Existing paths keep thei
 - [Camera FIFO](https://charan14-ops.github.io/vlsi-lab/#cdc) crosses a registered four-bit Gray pointer through two destination registers. Compare separate and simultaneous edges, undo steps and inspect burst and wrap traces. This is one pointer path, without FIFO storage or full/empty control. Ideal edge simulation cannot establish metastability margins or replace physical CDC checks.
 
 Each lab links the Verilog design, SystemVerilog testbench and Icarus commands. Run `node test.mjs` for all 23,552 memory fault cases and 16,384 pointer transitions. The simulation workflow also checks the RTL using all fault cases and a 240-tick clock schedule.
+
+## SoC design projects
+
+1. [Cache profiler](https://charan14-ops.github.io/vlsi-lab/#cache) compares two 16-byte organizations using decimal byte addresses. Inspect tag, set and offset, compare conflict and sequential streams and save the hit trace. The RTL implements the direct-mapped tag store only.
+2. [AXI4-Lite register](https://charan14-ops.github.io/vlsi-lab/#axi) models a masked write then readback with independent AW/W arrival and programmable response stalls. The CSV records pre-edge VALID/READY pairs and the post-edge register. This teaching subset omits protection signals. See [Arm IHI 0022H, A3 and B1](https://developer.arm.com/documentation/ihi0022/h/).
+3. [Processor debugger](https://charan14-ops.github.io/vlsi-lab/#cpu) pauses before fetch at a selected PC, after register changes or on port writes. Run resumes from a breakpoint. Clock and Instruction ignore stops. Back reverses a clock. Save the completed instructions as CSV before resetting or switching programs.
+
+Run `node test.mjs` for cache and channel invariants. CI runs the Icarus benches for 256 cache address sweeps and 96 AXI transactions plus browser tests. Each project is independent. No integrated SoC or hardware timing sign-off is implied.

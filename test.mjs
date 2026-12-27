@@ -272,3 +272,26 @@ for(let bin=0;bin<16;bin++){
  }
 }
 console.log('PASS '+cases+' SECDED patterns and 16384 dual-clock transitions');`,{console});
+
+runInNewContext(labs+`
+for(let addr=0;addr<256;addr++)for(const ways of [1,2]){
+ const trace=cacheTrace([addr,addr^3,addr^16,addr,addr^32,addr^16],ways);
+ if(trace.map(x=>+x.hit).join('')!==(ways===1?'010000':'010100'))throw Error('Cache replacement');
+ if(trace[0].tag*(4/ways)+trace[0].set!==(addr>>2))throw Error('Address partition');
+}
+let cases=0;
+for(const [aw,w] of [[0,0],[0,2],[2,0]])for(let b=0;b<=4;b++)for(let r=0;r<=4;r++)
+for(const addr of [0,4])for(let strobe=0;strobe<16;strobe++){
+ const rows=liteTrace({aw,w,b,r,addr,strobe,data:0xaabbccdd});
+ const expected=addr?0x11223344:parseInt(['11','22','33','44'].map((v,i)=>strobe&(8>>i)?['aa','bb','cc','dd'][i]:v).join(''),16);
+ const first=Math.max(aw,w);
+ const edges=[aw,w,first+1+b,first+2+b,first+3+b+r];
+ if(rows.length!==edges[4]+1)throw Error('AXI timing');
+ rows.forEach((x,t)=>{
+  x.pairs.forEach(([v,q],i)=>{if((v&&q)!==(edges[i]===t))throw Error('AXI transfer')});
+  if(x.word!==(t<first?0x11223344:expected)||x.resp!==(addr?'SLVERR':'OKAY'))throw Error('Masked write');
+  if(t>edges[3]&&x.readData!==(addr?0:expected))throw Error('Read response');
+ });
+ cases++;
+}
+console.log('PASS 512 cache replacement traces and '+cases+' AXI4-Lite transactions');`,{console});

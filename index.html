@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HVPCmuCFefr9tSYl4aKe0iHtwzFbv8TvwqNKCb6z3Hw=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QbYAFnG/GPE7HlbokDMF9HPeiChhwr2SpsaghTG0qo4=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>VLSI Lab · Digital logic simulator</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2235%22%20height%3D%2235%22%20viewBox%3D%220%200%2036%2036%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2234%22%20height%3D%2234%22%20rx%3D%2210%22%20fill%3D%22%2362ead0%22%2F%3E%3Cpath%20stroke%3D%22%23092520%22%20stroke-width%3D%223%22%20d%3D%22M5%2021h7V11h7v14h6V15h6%22%2F%3E%3C%2Fsvg%3E">
 <meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
@@ -573,6 +573,19 @@ button:active,.btn:active{transform:scale(.98)}
 .examSteps .answered,#taskOptions [aria-pressed=true]{border-color:#71e5cd;background:#164841}
 .examSteps [aria-current=step]{outline:2px solid #ffcf81}
 .examArea button{min-height:44px}
+.socFields,.socCompare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.socFields select,.socFields input,#addresses{display:block;width:100%;min-width:0;min-height:44px;font-size:16px;color:inherit;background:#101c2d;border:1px solid #526680;border-radius:10px;padding:9px;margin-top:6px}
+#socRail{display:flex;gap:6px;overflow:auto;padding:5px 4px 10px;margin-bottom:8px}
+#socRail button{min-width:52px;padding:5px 9px;font:600 .94rem monospace}
+#socRail button small{display:block;font-size:.7rem;letter-spacing:0;color:inherit}
+#socRail button[aria-current=step],.soc button[aria-pressed=true]{background:#14423f;color:#99ffdf;border-color:var(--mint)}
+.socLine{background:#17283b;border-radius:10px;padding:12px;margin:7px 0;font-size:.92rem;overflow-wrap:anywhere}
+.socLine b{display:block;margin:5px 0}
+.socLine.chosen{background:#123b3a;color:#98ffdf;box-shadow:inset 3px 0 #62e8c4}
+.socLine.held{background:#472e21;color:#ffd293;box-shadow:inset 3px 0 #ffc078}
+#socSave,#debugSave{margin:15px 0}
+#debugTrace{padding-left:20px;line-height:1.75;overflow-wrap:anywhere}
+@media(max-width:540px){.socFields,.socCompare{grid-template-columns:minmax(0,1fr)}}
 .reliability .tabs{display:flex;flex-wrap:wrap;margin:16px 0;gap:8px}
 .reliability button,.reliability input{min-height:44px}
 .reliability input{width:6rem;font-size:16px}
@@ -611,7 +624,7 @@ button:active,.btn:active{transform:scale(.98)}
  #certStudent{font-size:21pt}
 }#pathPanel{margin:20px 0;padding:clamp(14px,2.5vw,30px)}
 #pathPanel .row{flex-wrap:wrap;gap:10px}
-.goalTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:19px 0}
+.goalTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:19px 0}
 .goalTabs button,#unfinished{min-height:44px;padding:8px}
 #pathPanel button[aria-pressed=true]{background:#174742;border-color:#64eacc;color:#a9ffeb}
 .pathLayout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px}
@@ -829,7 +842,9 @@ const illustrations=[
  '<path d="M3 62h16V22h8v40h16V22h46v40h24" stroke-width="3"/>',
  '<path d="M20 8h76v68H20ZM34 42l15 15 34-34" stroke-width="4"/>',
  '<path d="M58 5L95 18V42Q95 62 58 80Q21 62 21 42V18Z M40 40l12 12 22-24" stroke-width="3"/>',
- '<path d="M4 24h15V8h20v16h22V8h20v16h29M4 73h23V55h27v18h27V55h29M22 39h72l-8-7m8 7-8 7" stroke-width="3"/>' 
+ '<path d="M4 24h15V8h20v16h22V8h20v16h29M4 73h23V55h27v18h27V55h29M22 39h72l-8-7m8 7-8 7" stroke-width="3"/>',
+ '<path d="M11 9h94v66H11ZM11 31h94M11 53h94M38 9v66M52 20h39M52 64h39" stroke-width="3"/>',
+ '<path d="M4 20h99l-9-9m9 9-9 9M111 61H12l9-9m-9 9 9 9M20 41h15V30h10v11h27V30h10v11h16" stroke-width="3"/>'  
 ];
 // Category choice lasts for this tab. Never persist student names or scores here.
 let browseCategory=0;
@@ -853,13 +868,13 @@ function jumpToActivities(){
 }
 function lab(){
  samples=[];
- const cards=[['learn','Digital logic','12 interactive lessons','Learn digital logic'],['timing','Timing lab','Explore clock edges','D flip-flop timing lab'],['verilog','Verilog playground','Test an expression','Open Verilog playground'],['kmap','Karnaugh map','Simplify Boolean logic','Karnaugh map'],['adder','8-bit adder','Compare carry and overflow','8-bit adder'],['tools','Electronics tools','Calculate voltage and timing','Electronics tools'],['fifo','FIFO buffer','Queue sensor samples','FIFO buffer'],['pwm','PWM waveform','Tune an LED driver','PWM waveform'],['uart','UART telemetry','Frame a sensor byte','UART telemetry'],['spi','SPI display','Drive a serial bus','SPI display'],['fsm','Sequence detector','Spot overlapping markers','Sequence detector'],['arbiter','Round-robin arbiter','Share a bus fairly','Round-robin arbiter'],['pipeline','Elastic pipeline','Trace backpressure','Elastic pipeline'],['booth','Booth multiplier','Multiply signed bytes','Booth multiplier'],['divider','Restoring divider','Divide unsigned bytes','Restoring divider'],['alu','8-bit ALU','Predict processor flags','8-bit ALU'],['cpu','Processor studio','Execute assembly','Processor studio'],['watchdog','Windowed watchdog','Check heartbeat timing','Windowed watchdog'],['filter','Digital input filter','Reject switch bounce','Digital input filter'],['assessment','Design assessment','Earn a certificate','Design assessment'],['ecc','SRAM error correction','Inject and repair bit flips','SRAM error correction'],['cdc','FIFO clock crossing','Trace a Gray pointer','FIFO clock crossing']];
+ const cards=[['learn','Digital logic','12 interactive lessons','Learn digital logic'],['timing','Timing lab','Explore clock edges','D flip-flop timing lab'],['verilog','Verilog playground','Test an expression','Open Verilog playground'],['kmap','Karnaugh map','Simplify Boolean logic','Karnaugh map'],['adder','8-bit adder','Compare carry and overflow','8-bit adder'],['tools','Electronics tools','Calculate voltage and timing','Electronics tools'],['fifo','FIFO buffer','Queue sensor samples','FIFO buffer'],['pwm','PWM waveform','Tune an LED driver','PWM waveform'],['uart','UART telemetry','Frame a sensor byte','UART telemetry'],['spi','SPI display','Drive a serial bus','SPI display'],['fsm','Sequence detector','Spot overlapping markers','Sequence detector'],['arbiter','Round-robin arbiter','Share a bus fairly','Round-robin arbiter'],['pipeline','Elastic pipeline','Trace backpressure','Elastic pipeline'],['booth','Booth multiplier','Multiply signed bytes','Booth multiplier'],['divider','Restoring divider','Divide unsigned bytes','Restoring divider'],['alu','8-bit ALU','Predict processor flags','8-bit ALU'],['cpu','Processor studio','Execute assembly','Processor studio'],['watchdog','Windowed watchdog','Check heartbeat timing','Windowed watchdog'],['filter','Digital input filter','Reject switch bounce','Digital input filter'],['assessment','Design assessment','Earn a certificate','Design assessment'],['ecc','SRAM error correction','Inject and repair bit flips','SRAM error correction'],['cdc','FIFO clock crossing','Trace a Gray pointer','FIFO clock crossing'],['cache','Cache memory','Compare hits and evictions','Cache memory'],['axi','AXI4-Lite','Trace register transactions','AXI4-Lite']];
  app.innerHTML='<div class="row intro"><div>'+title('Logic gate simulator','Switch the inputs or select a truth-table row to see the circuit respond.')+'</div><button id="practice" class="primary">'+glyph('M8 3h8v6a4 4 0 0 1-8 0ZM8 5H3q0 7 6 7m7-7h5q0 7-6 7m-3 2v5m-5 2h10')+'Practice mode</button></div>'+
  '<div id="challenge" hidden></div><section class="panel simulator" aria-label="Interactive circuit"><div class="bar"><div class="gateList">'+Object.keys(gates).map(g=>'<button data-g="'+g+'">'+symbol(g)+g+'</button>').join('')+'</div><button class="reset" id="reset">'+glyph('M3 4v6h6M3 10a9 9 0 1 1 1 7',17)+'Reset</button></div>'+
  '<div class="lab"><div class="board"><div class="row"><span class="live">Live circuit</span><div class="labActions"><button id="scopeToggle" aria-expanded="false" aria-controls="scope">'+glyph('M2 13h5V5h6v13h5v-5h4',17)+'Signals</button><button class="quiet" id="auto">'+glyph('M6 4 20 12 6 20Z',16)+'Auto cycle</button></div></div><div class="diagram" id="diagram"></div><div class="row readout"><span id="eq" class="eq mono" aria-live="polite"></span><a href="#verilog" id="edit">'+glyph('m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',18)+'View Verilog</a></div></div>'+
  '<div class="truth"><h2>'+glyph('M3 4h18v16H3ZM3 9h18m-12 0v11m6-11v11M3 14h18',19)+'Truth table</h2><div id="truth"></div></div></div><div id="scope" class="scope" hidden><div class="row"><b id="signalCount"></b><button id="clearScope">Clear trace</button></div><div id="signalChart"></div><p>Each column shows a new input state. High means 1 and low means 0. Switch gates to start a new trace.</p></div></section>'+
  '<div class="section row"><h2 id="activitiesTitle" tabindex="-1">Explore the lab</h2><a href="#projects">All projects</a></div><section id="pathStrip" aria-label="Your next step"></section><div class="destinations">'+cards.map(([url,name,desc,label],i)=>'<a class="card" aria-label="'+label+'" href="#'+url+'"><div><h3>'+name+'</h3><p>'+desc+'</p></div><svg viewBox="0 0 116 84" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">'+illustrations[i]+'</svg></a>').join('')+'</div>';
- const groups=[['All',null],['Start here',['learn','tools','assessment','verilog']],['Logic & arithmetic',['adder','kmap','alu','booth','divider','ecc']],['Processors',['timing','cpu','fsm','pipeline','arbiter']],['Interfaces & control',['uart','spi','fifo','watchdog','filter','pwm','cdc']]];
+ const groups=[['All',null],['Start here',['learn','tools','assessment','verilog']],['Logic & arithmetic',['adder','kmap','alu','booth','divider','ecc']],['Processors',['timing','cpu','fsm','pipeline','arbiter','cache']],['Interfaces & control',['uart','spi','fifo','watchdog','filter','pwm','cdc','axi']]];
  const grid=app.querySelector('.destinations');
  const filters=document.createElement('div');
  filters.className='labBrowse';
@@ -2040,9 +2055,12 @@ const studyTracks=[
  ['Processor design','Follow a byte from the arithmetic unit into a running program.',[0,3,'adder',4,'alu',5,'booth','divider','cpu','pipeline']],
  ['Interfaces','Move data between devices and diagnose transmission errors.',[5,'timing',6,'uart','spi',8,'fifo',10,'arbiter',11]],
  ['Embedded control','Sample inputs, recognize patterns and monitor a controller.',[1,5,'timing','filter','fsm',9,'pwm','watchdog','cpu']],
- ['Reliability','Protect memory and move pointers between clock domains.',[0,1,'ecc',5,'timing','fifo','cdc','watchdog']]
+ ['Reliability','Protect memory and move pointers between clock domains.',[0,1,'ecc',5,'timing','fifo','cdc','watchdog']],
+ ['SoC design','Trace processor, memory and peripheral behavior.',[5,'alu','cpu','cache','pipeline','arbiter','axi']]
 ];
 const practiceTasks={
+ cache:['Cache memory','Compare two organizations on the conflict trace.'],
+ axi:['AXI4-Lite','Verify a masked write and a stalled readback.'],
  ecc:['SRAM error correction','Compare single-bit correction and double-bit detection.'],
  cdc:['FIFO clock crossing','Trace a pointer wrap across two clock domains.'],
  lab:['Gate simulator','Check all four XOR input pairs.'],
@@ -2218,8 +2236,170 @@ endmodule`}
 ];
 
 
+// Four 4-byte lines in either organization. LRU order is local to each set.
+function cacheTrace(addresses,ways){
+ const sets=4/ways,lines=Array(4).fill(null),age=Array(4).fill(-1);
+ let hits=0;
+ return addresses.map((addr,t)=>{
+  const block=addr>>2,set=block%sets,tag=Math.floor(block/sets);
+  const slots=Array.from({length:ways},(_,i)=>set*ways+i);
+  let line=slots.find(i=>lines[i]===block);
+  const hit=line!==undefined;
+  if(hit)hits++;
+  else line=slots.reduce((a,b)=>age[a]<=age[b]?a:b);
+  const victim=hit?null:lines[line];
+  lines[line]=block;age[line]=t;
+  return {addr,block,set,tag,line,offset:addr&3,hit,hits,victim,lines:lines.slice()};
+ });
+}
+// Serialized manager: allow AW/W in either order. Read after B handshake.
+// Channel pairs are [VALID, READY] immediately before each active edge.
+function liteTrace({aw,w,b,r,data,strobe,addr}){
+ const rows=[];
+ let word=0x11223344,gotA=false,gotW=false,phase='send',wait=0;
+ const resp=addr===0?'OKAY':'SLVERR';
+ for(let t=0;t<64;t++){
+  const send=phase==='send',reply=phase==='reply',read=phase==='read',ret=phase==='return';
+  const pairs=[[send&&!gotA&&t>=aw,!gotA&&!reply],[send&&!gotW&&t>=w,!gotW&&!reply],
+   [reply,reply&&wait>=b],[read,!ret],[ret,ret&&wait>=r]];
+  const [A,W,B,AR,R]=pairs.map(([v,q])=>v&&q);
+  let note='';
+  if(A)gotA=true;
+  if(W)gotW=true;
+  if(send&&gotA&&gotW){
+   if(!addr)for(let i=0;i<4;i++)if(strobe&(1<<i)){
+    const mask=255<<(8*i);
+    word=((word&~mask)|(data&mask))>>>0;
+   }
+   note=addr?'Unmapped register. Preserve the old word.':'Both halves accepted. Apply enabled byte lanes once.';
+   phase='reply';
+  }else if(send)note=A?'Address captured. Wait for data.':W?'Data captured. Wait for address.':'Waiting for the first write channel.';
+  else if(B){phase='read';note='Write response accepted · '+resp}
+  else if(AR){phase='return';wait=0;note='Read address accepted. Latch the response.'}
+  else if(R)note='Read complete · '+resp;
+  else {wait++;note='Backpressure. Hold '+(reply?'BRESP':'RDATA and RRESP')+' stable.'}
+  rows.push({pairs,note,word,resp,readData:ret?(addr?0:word):null});
+  if(R)return rows;
+ }
+ throw Error('Transaction exceeded the lab delay limit');
+}
+const socRTL=[
+{id:'cache_tags',source:`// Direct-mapped tag store. Each request fills immediately on a miss.
+// Sample hit before the rising edge. Data RAM and refill latency omitted.
+module cache_tags(input clk,rst,req,input [7:0] addr,output hit);
+ reg [3:0] valid;
+ reg [3:0] tags [0:3];
+ wire [1:0] idx=addr[3:2];
+ assign hit=req && valid[idx] && tags[idx]==addr[7:4];
+ always @(posedge clk)
+  if(rst) valid<=0;
+  else if(req) begin valid[idx]<=1; tags[idx]<=addr[7:4]; end
+endmodule`,bench:`module tb;
+ reg clk=0,rst=1,req=0;
+ reg [7:0] addr;
+ wire hit;
+ integer i,j;
+ cache_tags dut(clk,rst,req,addr,hit);
+ task tick; begin #1; clk=1; #1; clk=0; end endtask
+ initial begin
+  for(i=0;i<256;i=i+1) begin
+   rst=1; tick; rst=0; req=1; addr=i; #1;
+   if(hit!==0) $fatal(1,"cold"); tick;
+   for(j=0;j<4;j=j+1) begin
+    addr=(i&252)+j; #1; if(hit!==1) $fatal(1,"offset");
+   end
+   addr=i^4; tick; addr=i; #1; if(hit!==1) $fatal(1,"independent");
+   addr=i^16; #1; if(hit!==0) $fatal(1,"conflict"); tick;
+   addr=i; #1; if(hit!==0) $fatal(1,"eviction");
+  end
+  $display("PASS cache tags 256 address sweeps"); $finish;
+ end
+endmodule`},
+{id:'lite_reg',source:`// AXI4-Lite teaching subset. Local byte address 0, 32-bit register.
+// Protection signals omitted. Simultaneous reads see the pre-write word.
+module lite_reg(input clk,rst,
+ input [7:0] awaddr,input awvalid,output awready,
+ input [31:0] wdata,input [3:0] wstrb,input wvalid,output wready,
+ output reg [1:0] bresp,output reg bvalid,input bready,
+ input [7:0] araddr,input arvalid,output arready,
+ output reg [31:0] rdata,output reg [1:0] rresp,output reg rvalid,input rready);
+ reg [31:0] word,held_data;
+ reg [7:0] held_addr;
+ reg [3:0] held_strb;
+ reg have_a,have_w;
+ assign awready=!have_a&&!bvalid;
+ assign wready=!have_w&&!bvalid;
+ assign arready=!rvalid;
+ wire [31:0] payload=have_w?held_data:wdata;
+ wire [3:0] lanes=have_w?held_strb:wstrb;
+ wire [7:0] address=have_a?held_addr:awaddr;
+ integer i;
+ always @(posedge clk) begin
+  if(rst) begin
+   word<=32'h11223344; have_a<=0; have_w<=0; bvalid<=0; rvalid<=0;
+  end else begin
+   if(awready&&awvalid) begin have_a<=1; held_addr<=awaddr; end
+   if(wready&&wvalid) begin have_w<=1; held_data<=wdata; held_strb<=wstrb; end
+   if(bvalid&&bready) bvalid<=0;
+   if(!bvalid&&(have_a||awvalid)&&(have_w||wvalid)) begin
+    have_a<=0; have_w<=0; bvalid<=1;
+    bresp<=address==0?2'b00:2'b10;
+    if(address==0)
+     for(i=0;i<4;i=i+1) if(lanes[i]) word[i*8+:8]<=payload[i*8+:8];
+   end
+   if(rvalid&&rready) rvalid<=0;
+   if(arready&&arvalid) begin
+    rvalid<=1; rresp<=araddr==0?2'b00:2'b10; rdata<=araddr==0?word:0;
+   end
+  end
+ end
+endmodule`,bench:`module tb;
+ reg clk=0,rst=1,av=0,wv=0,br=0,rv=0,rr=0;
+ reg [7:0] addr;
+ reg [31:0] d,expected;
+ reg [3:0] lanes;
+ wire aok,wok,bv,rok,valid;
+ wire [31:0] q;
+ wire [1:0] bs,rs;
+ integer i,j,k;
+ lite_reg dut(clk,rst,addr,av,aok,d,lanes,wv,wok,bs,bv,br,addr,rv,rok,q,rs,valid,rr);
+ task tick; begin #1; clk=1; #1; clk=0; end endtask
+ initial begin
+  for(i=0;i<3;i=i+1) for(j=0;j<32;j=j+1) begin
+   rst=1; tick; rst=0; d=32'haabbccdd; lanes=j; addr=j>=16?4:0;
+   expected=32'h11223344;
+   if(!addr) for(k=0;k<4;k=k+1) if(lanes[k]) expected[k*8+:8]=d[k*8+:8];
+   if({aok,wok}!==2'b11) $fatal(1,"ready");
+   av=i!=1; wv=i!=0; tick;
+   if(i!=2) begin
+    if(bv!==0||aok!==!av||wok!==!wv) $fatal(1,"early response");
+    if(av) addr=addr^4; else begin d=0; lanes=0; end
+    av=!av; wv=!wv; tick;
+   end
+   av=0; wv=0; addr=j>=16?4:0;
+   repeat(3) begin
+    if(bv!==1||bs!==(addr?2:0)) $fatal(1,"write response"); tick;
+   end
+   br=1; tick; br=0;
+   if(bv!==0||rok!==1) $fatal(1,"read readiness");
+   rv=1; tick; rv=0;
+   repeat(3) begin
+    if(valid!==1||rs!==(addr?2:0)||q!==(addr?0:expected)) $fatal(1,"readback");
+    tick;
+   end
+   rr=1; tick; rr=0;
+   addr=0; rv=1; tick; rv=0;
+   if(valid!==1||q!==expected) $fatal(1,"register changed");
+   rr=1; tick; rr=0;
+  end
+  $display("PASS AXI Lite 96 transactions"); $finish;
+ end
+endmodule`}
+];
+
+
 function library(){
- app.innerHTML=title('Project library','Open a walkthrough to trace the gates. Download the module and testbench to check every input in Icarus Verilog.')+'<h2 class="section">RTL projects</h2><div class="serialProjects">'+serialRTL.map(({name},i)=>'<a href="#'+(i?'spi':'uart')+'">'+name+' →<span>Step through '+(i?'clock edges':'a sensor frame')+' · Download RTL and tests</span></a>').join('')+'<a href="#fsm">Sequence detector →<span>Find overlapping markers · Download RTL and tests</span></a><a href="#arbiter">Round-robin arbiter →<span>Share a bus between four devices</span></a><a href="#pipeline">Elastic pipeline →<span>Trace stalls and backpressure</span></a><a href="#booth">Booth multiplier →<span>Scale a signed sensor reading</span></a><a href="#divider">Restoring divider →<span>Group samples into packets</span></a><a href="#alu">8-bit ALU →<span>Predict processor flags</span></a><a href="#cpu">Processor studio →<span>Program a CPU with three guided projects</span></a><a href="#watchdog">Windowed watchdog →<span>Diagnose early and late heartbeats</span></a><a href="#filter">Digital input filter →<span>Reject switch bounce</span></a><a href="#ecc">Sensor SRAM →<span>Correct single-bit errors and block double faults</span></a><a href="#cdc">Camera FIFO →<span>Synchronize a Gray pointer between clocks</span></a></div><h2>Combinational projects</h2><p id="storageNotice" role="status" class="error"></p><div class="grid">'+projects.map(project=>{
+ app.innerHTML=title('Project library','Open a walkthrough to trace the gates. Download the module and testbench to check every input in Icarus Verilog.')+'<h2 class="section">RTL projects</h2><div class="serialProjects">'+serialRTL.map(({name},i)=>'<a href="#'+(i?'spi':'uart')+'">'+name+' →<span>Step through '+(i?'clock edges':'a sensor frame')+' · Download RTL and tests</span></a>').join('')+'<a href="#fsm">Sequence detector →<span>Find overlapping markers · Download RTL and tests</span></a><a href="#arbiter">Round-robin arbiter →<span>Share a bus between four devices</span></a><a href="#pipeline">Elastic pipeline →<span>Trace stalls and backpressure</span></a><a href="#booth">Booth multiplier →<span>Scale a signed sensor reading</span></a><a href="#divider">Restoring divider →<span>Group samples into packets</span></a><a href="#alu">8-bit ALU →<span>Predict processor flags</span></a><a href="#cpu">Processor studio →<span>Debug a sensor calibration with watchpoints</span></a><a href="#watchdog">Windowed watchdog →<span>Diagnose early and late heartbeats</span></a><a href="#filter">Digital input filter →<span>Reject switch bounce</span></a><a href="#ecc">Sensor SRAM →<span>Correct single-bit errors and block double faults</span></a><a href="#cdc">Camera FIFO →<span>Synchronize a Gray pointer between clocks</span></a><a href="#cache">Sensor buffer cache →<span>Compare conflicts and LRU replacement</span></a><a href="#axi">AXI4-Lite register →<span>Verify masked writes and backpressure</span></a></div><h2>Combinational projects</h2><p id="storageNotice" role="status" class="error"></p><div class="grid">'+projects.map(project=>{
   const [name,id,desc]=project;
   const {source,bench,rows,headers}=artifacts(project);
   const head=headers.map(h=>'<th scope="col">'+h+'</th>').join('');
@@ -2748,6 +2928,8 @@ const labCoaching={
  cpu:['CPU processor assembly','In Processor Studio, fetch reads the word at PC, decode selects the operation and register, and execute changes state. Three clocks complete one instruction.','How does the CPU program counter change on a taken branch?'],
  watchdog:['Windowed watchdog','Here, service is allowed on clocks 2 through 4 after the last accepted beat. Clock 1 is early. Missing clock 4 latches a timeout.','What is the difference between early service and timeout?'],
  ecc:['SRAM error correction ECC SECDED','A nonzero syndrome with odd overall parity identifies one Hamming position under the two-fault assumption. Even parity and a nonzero syndrome mean a double fault. Block the read.'],
+ cache:['Cache memory LRU','Divide the byte address by four and drop the remainder to find the block. The set is block modulo the number of sets. A valid matching tag gives a hit.'],
+ axi:['AXI4-Lite bus','A transfer needs VALID and READY on the same edge. Accept AW and W independently. Issue B only after both transfers.'],
  cdc:['Clock domain crossing Gray pointer','Only one bit changes per Gray increment. On each destination edge stage 2 copies the previous stage 1. Faster sources can skip values at the receiver.'],
  filter:['Digital input filter debounce','This filter changes output after three consecutive opposite samples. A return to the current output cancels the pending change.','Why can two high samples fail to change the filtered output?'],
  kmap:['Karnaugh map','Group adjacent ones in rectangles containing a power of two cells. Opposite edges touch. Keep only variables constant across a group.','How do I recognize wraparound groups in a K-map?'],
@@ -3055,7 +3237,7 @@ function setupTutor(){
 }
 function setupSearch(){
  const modal=$('finder'),input=$('query'),results=$('matches');
- const entries=[['SRAM error correction · ECC Hamming SECDED','ecc','Project'],['FIFO clock crossing · CDC Gray pointer','cdc','Project'],['Personalized learning paths','progress','Dashboard'],['Design assessment · quiz','assessment','Learn'],['Completion certificate','certificate','Learn'],['Windowed watchdog · heartbeat','watchdog','Project'],['Digital input filter · debounce','filter','Project'],['Processor studio · CPU assembly','cpu','Project'],['8-bit ALU · processor flags','alu','Project'],['Booth multiplier · signed arithmetic','booth','Project'],['Restoring divider · quotient and remainder','divider','Project'],['Round-robin bus arbitration · fairness','arbiter','Project'],['Elastic pipeline · valid ready backpressure','pipeline','Project'],['Sequence detector · FSM · 1011','fsm','Project'],['UART serial telemetry · 8N1','uart','Project'],['SPI display writer · mode 0','spi','Project'],['FIFO buffer · queue','fifo','Simulator'],['PWM waveform · duty cycle','pwm','Simulator'],['Logic gate simulator','lab','Simulator'],['D flip-flop timing lab','timing','Simulator'],['Verilog playground','verilog','Tool'],['Karnaugh map · K-map','kmap','Tool'],['8-bit adder · binary overflow','adder','Tool'],['My progress','progress','Dashboard'],['Project portfolio','portfolio','Dashboard'],
+ const entries=[['Cache memory · LRU eviction','cache','Project'],['AXI4-Lite · bus transactions','axi','Project'],['Processor debugging · watchpoints and breakpoints','cpu','Project'],['SRAM error correction · ECC Hamming SECDED','ecc','Project'],['FIFO clock crossing · CDC Gray pointer','cdc','Project'],['Personalized learning paths','progress','Dashboard'],['Design assessment · quiz','assessment','Learn'],['Completion certificate','certificate','Learn'],['Windowed watchdog · heartbeat','watchdog','Project'],['Digital input filter · debounce','filter','Project'],['Processor studio · CPU assembly','cpu','Project'],['8-bit ALU · processor flags','alu','Project'],['Booth multiplier · signed arithmetic','booth','Project'],['Restoring divider · quotient and remainder','divider','Project'],['Round-robin bus arbitration · fairness','arbiter','Project'],['Elastic pipeline · valid ready backpressure','pipeline','Project'],['Sequence detector · FSM · 1011','fsm','Project'],['UART serial telemetry · 8N1','uart','Project'],['SPI display writer · mode 0','spi','Project'],['FIFO buffer · queue','fifo','Simulator'],['PWM waveform · duty cycle','pwm','Simulator'],['Logic gate simulator','lab','Simulator'],['D flip-flop timing lab','timing','Simulator'],['Verilog playground','verilog','Tool'],['Karnaugh map · K-map','kmap','Tool'],['8-bit adder · binary overflow','adder','Tool'],['My progress','progress','Dashboard'],['Project portfolio','portfolio','Dashboard'],
  ...(cloud?[['Account and sync','account','Sign in']]:[]),
  ...Object.keys(gates).map(name=>[name+' gate','lab/'+name,'Circuit']),
  ...lessons.map(([name],i)=>[name,'learn/'+i,'Lesson']),
@@ -3103,6 +3285,8 @@ const studioPages={
  booth:['Signed arithmetic','fuji','M5 5l14 14M19 5 5 19'],
  watchdog:['System monitoring','fuji','M12 3v9l5 4M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0'],
  ecc:['Memory integrity','aurora','M12 2l9 4v7L12 22 3 13V6ZM8 11l3 3 6-6'],
+ cache:['Memory hierarchy','fuji','M2 4h20v16H2ZM2 12h20M8 4v16'],
+ axi:['On-chip interconnect','aurora','M2 7h20l-5-5M22 17H2l5 5'],
  cdc:['Clock domains','fuji','M1 9h6V3h8v6h8M1 21h10v-6h12'],
  filter:['Digital inputs','aurora','M1 17h6V6h10v11h6'],
  assessment:['Skill check','aurora','M4 12l5 5L20 6'],
@@ -3707,11 +3891,11 @@ function cpuLab(){
  '<div class="pairLabs"><article class="panel bench cpu"><div class="row"><b class="live" id="cpuClock"></b><span id="cpuNext"></span></div>'+
  '<div class="cpuRoute"><span>Fetch</span><span>Decode</span><span>Execute</span></div><div class="stateRail" id="cpuRegs"></div>'+
  '<div class="flowRead" role="status"><strong id="cpuIR"></strong><p id="cpuNote"></p></div>'+
- '<div class="tabs"><button id="cpuBack">Back</button><button class="primary" id="cpuStep">Clock</button><button id="cpuRun">Run</button><button id="cpuReset">Reset</button></div>'+
- '<h3 class="section" id="cpuPort"></h3><div class="regBits" id="cpuLED"></div><p id="cpuLog"></p><h3 class="section">Program memory</h3><div id="cpuROM"></div></article>'+
+ '<div class="tabs"><button id="cpuBack">Back</button><button class="primary" id="cpuStep">Clock</button><button id="cpuInstruction">Instruction</button><button id="cpuRun">Run</button><button id="cpuReset">Reset</button></div>'+
+ '<div class="socFields"><label>Break before PC<select id="cpuBreak"></select></label><label>Watch<select id="cpuWatch"><option value="">Off</option><option value="0">R0 change</option><option value="1">R1 change</option><option value="2">R2 change</option><option value="3">R3 change</option><option value="out">Port write</option></select></label></div><p>Run pauses before fetch or after a watched event. Run again to resume. Instruction finishes the current instruction.</p><h3>Last five instructions</h3><ul id="debugTrace"></ul><div id="debugSave"></div><h3 class="section" id="cpuPort"></h3><div class="regBits" id="cpuLED"></div><p id="cpuLog"></p><h3 class="section">Program memory</h3><div id="cpuROM"></div></article>'+
  '<div class="panel bench guide cpu"><h2 id="cpuName"></h2><ol id="cpuGuide"></ol><label>Input byte<input type="number" min="0" max="255" required id="cpuInput"></label>'+
  '<label>Assembly<textarea spellcheck="false" id="cpuSource" rows="8"></textarea></label><button id="cpuLoad">Load changes</button><p id="cpuError" role="alert"></p><div id="cpuSave"></div><p>Choosing an example replaces edits. Reset restarts the loaded program.</p></div></div>'+
- '<section class="panel bench"><h2>Instruction guide</h2><p>Addresses start at 0. Each instruction takes three clocks. Fetch reads the word at the program counter (PC). Decode splits it into opcode, register and operand. Execute updates the registers, output or PC.</p>'+
+ '<section class="panel bench"><h2>Project · Diagnose a wrapped sensor reading</h2><ol><li>Choose Sensor calibration. Set input to 253 and load changes. Set Break before PC to 1. Run to pause before ADDI.</li><li>Watch R0 and run again. The sum 258 wraps to 2 in eight bits. Inspect the trace, then press Back to see R0 before execute.</li><li>Press Instruction to repeat the addition. Watch Port write and run. Confirm that the port receives 2.</li><li>For a revised offset of 1, replace ADDI R0, 5 with ADDI R0, 1. Load changes, turn both stops off and run. Save the trace showing 254. Try input 255 to show why a smaller offset still cannot prevent all wraps.</li></ol><h2>Instruction guide</h2><p>Addresses start at 0. Each instruction takes three clocks. Fetch reads the word at the program counter (PC). Decode splits it into opcode, register and operand. Execute updates the registers, output or PC.</p>'+
  '<p>Use one instruction per line. Choose R0 through R3 and decimal constants from 0 to 255. Arithmetic wraps at 256. Branch targets are absolute instruction addresses. Empty memory holds HALT. Address 15 wraps to 0.</p>'+
  '<pre>HALT          Stop execution\nIN R0         Read input byte\nLDI R1, 8     Load constant 8\nADDI R1, 5    Add 5 to R1\nANDI R1, 15   Mask upper bits\nDEC R1        Subtract 1\nJNZ R1, 2     Jump if nonzero\nOUT R1        Write to port\nJZ R1, 5      Jump if zero</pre>'+
  '<p>Each 16-bit word uses bits 15–12 for the opcode (0–8 in the order above), 11–10 for the register, 9–8 for reserved zeros and 7–0 for the operand.</p>'+
@@ -3719,7 +3903,17 @@ function cpuLab(){
  $('cpuCode').textContent=cpuRTL.source;
  const source=$('cpuSource'),input=$('cpuInput'),examples=app.querySelectorAll('[data-program]');
  const hex=w=>w.toString(16).toUpperCase().padStart(4,'0');
- let rom,byte,states,dirty=false;
+ let rom,byte,states,dirty=false,pausedAt=null;
+ const stop=$('cpuBreak'),watch=$('cpuWatch');
+ stop.innerHTML='<option value="">Off</option>'+Array.from({length:16},(_,i)=>'<option>'+i+'</option>').join('');
+ stop.onchange=()=>{pausedAt=null};
+ function traceRows(){
+  return states.flatMap((s,i)=>{
+   if(!i||s.phase!==0)return [];
+   const prev=states[i-1];
+   return [[s.clock,prev.pc,cpuOps[prev.ir>>12],...s.regs,s.out,s.pc]];
+  });
+ }
  function draw(){
   const s=states.at(-1);
   $('cpuClock').textContent='Clock '+s.clock+' · PC '+s.pc;
@@ -3732,10 +3926,13 @@ function cpuLab(){
   $('cpuLED').innerHTML=Array.from(s.out.toString(2).padStart(8,'0'),b=>'<span class="bit'+b+'">'+b+'</span>').join('');
   $('cpuLog').textContent='Last 16 writes · '+(s.log.join(' → ')||'None');
   Array.from($('cpuROM').children).forEach((el,i)=>el.classList.toggle('current',i===s.pc));
-  $('cpuStep').disabled=$('cpuRun').disabled=dirty||s.halt;
+  $('cpuStep').disabled=$('cpuRun').disabled=$('cpuInstruction').disabled=dirty||s.halt||s.clock>=4096;
+  const trace=traceRows();
+  $('debugTrace').innerHTML=trace.slice(-5).reverse().map(([clock,pc,op,...values])=>'<li>Clock '+clock+' · PC '+pc+' '+op+' → PC '+values[5]+' · R0–3 ['+values.slice(0,4).join(', ')+'] · OUT '+values[4]+'</li>').join('');
+  $('debugSave').innerHTML=!dirty&&trace.length?download('cpu-trace.csv','clock,pc,op,r0,r1,r2,r3,out,next_pc\n'+trace.map(row=>row.join(',')).join('\n'),'Save instruction trace · CSV'):'';
   $('cpuBack').disabled=dirty||states.length===1;
  }
- function reset(){states=[cpuStart()];draw()}
+ function reset(){pausedAt=null;states=[cpuStart()];draw()}
  function loadProgram(){
   try{
    if(!input.validity.valid)throw Error('Enter an integer from 0 to 255.');
@@ -3754,12 +3951,26 @@ function cpuLab(){
    dirty=false;$('cpuError').textContent='';reset();
   }catch(e){$('cpuError').textContent=e.message}
  }
- function advance(limit){
+ function advance(limit,debug=false){
+  let reason='';
   while(limit--&&!states.at(-1).halt){
    if(states.length===4097)break;
-   states.push(cpuTick(states.at(-1),rom,byte));
+   const old=states.at(-1);
+   if(debug&&old.phase===0&&String(old.pc)===stop.value&&pausedAt!==old){
+    pausedAt=old;reason='Breakpoint · Before fetch at PC '+old.pc+'.';break;
+   }
+   pausedAt=null;
+   const next=cpuTick(old,rom,byte);
+   states.push(next);
+   if(debug&&old.phase===2&&watch.value!==''){
+    const port=watch.value==='out';
+    if(port?(old.ir>>12)===7:old.regs[watch.value]!==next.regs[watch.value]){
+     reason='Watchpoint · '+next.note;break;
+    }
+   }
   }
   draw();
+  if(reason)$('cpuNote').textContent=reason;
   if(states.length===4097&&!states.at(-1).halt){
    $('cpuNote').textContent='Paused after 4,096 clocks. Check branch targets or reset.';
    $('cpuStep').disabled=$('cpuRun').disabled=true;
@@ -3769,12 +3980,119 @@ function cpuLab(){
   const [name,n,code,steps]=cpuExamples[i];
   examples.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
   $('cpuName').textContent=name;$('cpuGuide').innerHTML=steps.map(t=>'<li>'+t+'</li>').join('');
-  source.value=code;input.value=n;loadProgram();
+  stop.value=watch.value='';source.value=code;input.value=n;loadProgram();
  });
  input.oninput=source.oninput=()=>{dirty=true;$('cpuError').textContent='Load changes to run the edited program.';$('cpuSave').replaceChildren();draw()};
- $('cpuLoad').onclick=loadProgram;$('cpuStep').onclick=()=>advance(1);$('cpuRun').onclick=()=>advance(4096);
- $('cpuBack').onclick=()=>{states.pop();draw()};$('cpuReset').onclick=reset;examples[0].click();
+ $('cpuLoad').onclick=loadProgram;$('cpuStep').onclick=()=>advance(1);$('cpuInstruction').onclick=()=>advance(3-states.at(-1).phase);$('cpuRun').onclick=()=>advance(4096,true);
+ $('cpuBack').onclick=()=>{pausedAt=null;states.pop();draw()};$('cpuReset').onclick=reset;examples[0].click();
 }
+function socLab(axi){
+ const {id,source,bench}=socRTL[+axi];
+ const steps=axi?[
+  'Start with Data first. Step one clock. W transfers the payload while AW is idle. A write cannot complete yet.',
+  'Advance to clock 3. AW now transfers. WSTRB 0101 enables bytes 0 and 2, counted from the right. Predict 11BB33DD.',
+  'Step through B. While READY is low, the response must stay valid. The register must update only once.',
+  'Finish the readback. Compare RDATA with the register. Change the mask to F and repeat for a full write.',
+  'Choose address 4. Confirm both SLVERR responses and an unchanged register. Save the trace as verification evidence.'
+ ]:[
+  'Load Conflict. Split address 0 into tag, set and offset. Both caches start empty, so the first access misses.',
+  'Advance to 16. Both blocks map to direct set 0. Two ways let the other cache keep both blocks.',
+  'Step to address 1. Its block begins at 0. Predict which cache still holds it, then inspect the highlighted line.',
+  'Finish the trace. Compare hit rates, then load Sequential. Four adjacent bytes share one refill.',
+  'Load LRU stress. The third distinct block in set 0 replaces the least recently used one. Export both hit sequences and recommend a layout for the workload.'
+ ];
+ app.innerHTML=title(axi?'AXI4-Lite transactions':'Cache memory studio',axi?'Follow a 32-bit register write and readback across five independent channels.':'Compare a direct-mapped cache with a two-way cache. Both store 16 bytes in four lines.')+
+ '<div class="pairLabs"><article class="panel bench reliability soc"><small>'+(axi?'Register interface · 32 bits':'Read trace · 8-bit addresses')+'</small><div id="socSetup"></div><p id="socError" role="alert"></p>'+
+ '<div class="tabs"><button id="socBack">Back</button><button class="primary" id="socNext">'+(axi?'Next clock':'Next access')+'</button><button id="socEnd">Finish</button><button id="socReset">Reset</button></div>'+
+ '<div id="socRail" role="group" aria-label="Jump to a trace step"></div><div id="socNote" role="status" class="pathRead"></div><div id="socView"></div><div id="socSave"></div></article>'+
+ '<div class="panel bench guide"><h2>'+(axi?'Project · Verify a control register':'Project · Profile a sensor buffer')+'</h2><ol>'+steps.map(s=>'<li>'+s+'</li>').join('')+'</ol></div></div>'+
+ '<section class="panel bench reliability"><h2>Verify the RTL</h2><p>'+(axi?
+ 'This AXI4-Lite subset uses local byte addresses, one write followed by one read, and no protection signals. The slave stores address and data independently. The bench checks three arrival orders, all 16 strobes and two addresses.':
+ 'The direct-mapped RTL checks tags and valid bits. Sample hit before the active edge. Misses fill immediately. The two-way comparison runs in the browser. Neither model estimates latency, area or power.')+'</p>'+
+ '<div class="tabs">'+download(id+'.v',source,'Download RTL')+download(id+'_tb.sv',bench,'Download testbench')+'</div><pre>iverilog -g2012 -s tb -o sim '+id+'.v '+id+'_tb.sv\nvvp sim</pre><a href="#'+(axi?'cpu':'axi')+'">'+(axi?'Debug the processor':'Explore AXI4-Lite')+' →</a></section>';
+ const setup=$('socSetup'),hex=x=>x.toString(16).toUpperCase().padStart(8,'0');
+ const binary=(x,n)=>x.toString(2).padStart(n,'0');
+ let pos=0,rows=[],other=[],cfg;
+ const presets=['0 16 1 17 2 18 3 19','0 1 2 3 4 5 6 7','0 8 0 16 8 0'];
+ function select(id,label,opts){
+  return '<label>'+label+'<select id="'+id+'">'+opts.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select></label>';
+ }
+ setup.innerHTML=axi?'<div class="socFields">'+select('order','Channel order',[[0,'Data first'],[1,'Address first'],[2,'Together']])+
+ select('addr','Address',[[0,'0 · Control'],[4,'4 · Unmapped']])+
+ '<label>WDATA · hex<input id="payload" maxlength="8" value="AABBCCDD" spellcheck="false"></label>'+
+ select('lanes','WSTRB · hex / bits',Array.from({length:16},(_,i)=>[i,i.toString(16).toUpperCase()+' · '+binary(i,4)]))+
+ ['b','r'].map(k=>select(k+'Delay',k.toUpperCase()+' stall', [0,1,2,3,4].map(n=>[n,n+' cycles']))).join('')+'</div><p>Reset value 11223344. Changing a field restarts the trace.</p>':
+ '<div class="tabs">'+['Conflict','Sequential','LRU stress'].map((t,i)=>'<button data-stream="'+i+'">'+t+'</button>').join('')+'</div><label>Up to 64 byte addresses · decimal 0–255<input id="addresses" value="'+presets[0]+'"></label><p>Separate addresses with spaces or commas. Editing restarts the trace.</p>';
+ if(axi){$('lanes').value=5;$('bDelay').value=2;$('rDelay').value=1}
+ else setup.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{$('addresses').value=presets[i];load()});
+ function load(){
+  pos=0;rows=[];
+  if(axi){
+   const order=+$('order').value;
+   cfg={aw:order===0?2:0,w:order===1?2:0,addr:+$('addr').value,b:+$('bDelay').value,r:+$('rDelay').value,strobe:+$('lanes').value,data:parseInt($('payload').value,16)};
+   if(/^[\da-f]{1,8}$/i.test($('payload').value))rows=liteTrace(cfg);
+  }else{
+   const tokens=$('addresses').value.trim().split(/[\s,]+/);
+   if(tokens.length<=64&&tokens.every(x=>/^\d{1,3}$/.test(x)&&+x<=255)){
+    rows=cacheTrace(tokens.map(Number),1);other=cacheTrace(tokens.map(Number),2);
+   }
+  }
+  const rail=$('socRail');
+  rail.replaceChildren();
+  setup.querySelectorAll('[data-stream]').forEach((b,i)=>b.setAttribute('aria-pressed',String($('addresses').value===presets[i])));
+  rows.forEach((row,i)=>{
+   const button=document.createElement('button');
+   const label=axi?row.pairs.map(([v,q],j)=>v&&q?['AW','W','B','AR','R'][j]:'').filter(Boolean).join('+')||'–':row.addr;
+   button.innerHTML='<small>'+(axi?'CLK ':'#')+(i+1)+'</small>'+label;
+   button.setAttribute('aria-label',axi?'Clock '+(i+1)+(label==='–'?', no transfer':', transfer '+label):'Access '+(i+1)+', address '+label);
+   button.onclick=()=>{pos=i+1;draw()};
+   rail.append(button);
+  });
+  $('socError').textContent=rows.length?'':axi?'Enter 1–8 hexadecimal digits.':'Enter 1–64 decimal addresses from 0 to 255.';
+  $('socSave').innerHTML=rows.length?download(id+'.csv',axi?
+   'clock,addr,wdata_hex,wstrb,aw_vr,w_vr,b_vr,ar_vr,r_vr,bresp,rresp,rdata_hex,register_hex\n'+rows.map((x,i)=>[i+1,cfg.addr,hex(cfg.data),cfg.strobe,...x.pairs.map(([v,q])=>Number(v)+"/"+Number(q)),x.pairs[2][0]?x.resp:'',x.readData===null?'':x.resp,x.readData===null?'':hex(x.readData),hex(x.word)].join(',')).join('\n'):
+   'address,direct_hit,two_way_hit,direct_line,two_way_line\n'+rows.map((x,i)=>[x.addr,+x.hit,+other[i].hit,x.line,other[i].line].join(',')).join('\n'),'Save full trace · CSV'):'';
+  draw();
+ }
+ function layout(x,ways){
+  const width=ways===1?2:1;
+  return '<section><h3>'+(ways===1?'Direct':'Two-way LRU')+'</h3><p>'+(x?(x.hit?'Hit':'Miss')+' · '+x.hits+'/'+pos+' hits · '+Math.round(100*x.hits/pos)+'%':'Cold cache')+'</p>'+
+   (x?'<p class="mono">'+binary(x.tag,6-width)+' | '+binary(x.set,width)+' | '+binary(x.offset,2)+'</p>':'')+
+   (x?x.lines:Array(4).fill(null)).map((v,i)=>'<div class="socLine '+(x&&i===x.line?'chosen':'')+'">Set '+Math.floor(i/ways)+' · Way '+i%ways+'<b>'+(v===null?'Empty':v*4+'–'+(v*4+3))+'</b></div>').join('')+
+   (x&&x.victim!==null?'<p>Evicted block '+x.victim+' (base '+x.victim*4+')</p>':'')+'</section>';
+ }
+ function draw(){
+  const x=rows[pos-1],view=$('socView'),note=$('socNote');
+  $('socBack').disabled=$('socReset').disabled=!pos;
+  $('socNext').disabled=$('socEnd').disabled=pos===rows.length;
+  const rail=$('socRail');
+  Array.from(rail.children).forEach((el,i)=>el.setAttribute('aria-current',pos===i+1?'step':'false'));
+  const active=rail.children[Math.max(0,pos-1)];
+  if(active){
+   const left=active.getBoundingClientRect().left-rail.getBoundingClientRect().left;
+   if(left<0||left+active.offsetWidth>rail.clientWidth)rail.scrollLeft+=left-rail.clientWidth/2+active.offsetWidth/2;
+  }
+  note.hidden=!rows.length;
+  if(!rows.length){view.replaceChildren();return}
+  if(!axi){
+   note.textContent=x?'Access '+pos+'/'+rows.length+' · Address '+x.addr+' → block '+x.block+', byte '+x.offset+'. '+(x.hit?'Direct hit.':x.victim!==null?'Direct miss. Replace the old line.':'Direct miss. Fill an empty line.'):'Ready · First byte address '+rows[0].addr;
+   view.innerHTML='<p>Tag | Set | Offset · Line contents show byte ranges.</p><div class="socCompare">'+layout(x,1)+layout(other[pos-1],2)+'</div>';
+  }else{
+   note.textContent=x?'Clock '+pos+'/'+rows.length+' · '+x.note:'Ready · Advance to sample VALID and READY.';
+   const payloads=[cfg.addr,hex(cfg.data),x?.resp,cfg.addr,x?.readData!=null?hex(x.readData)+' '+x.resp:''];
+   view.innerHTML='<p>Register after edge · <b>'+hex(x?x.word:0x11223344)+'</b></p><p>Channels before the edge. Transfer requires VALID and READY together.</p>'+
+    (x?['AW · Write address','W · Write data','B · Write response','AR · Read address','R · Read data'].map((label,i)=>{
+     const [v,q]=x.pairs[i];
+     return '<div class="socLine '+(v?q?'chosen':'held':'')+'">'+label+'<b>'+(v?q?'Transfer':'Stalled':'Idle')+(v?' · '+payloads[i]:'')+'</b>VALID '+Number(v)+' · READY '+Number(q)+'</div>';
+    }).join(''):'');
+  }
+ }
+ setup.oninput=load;
+ $('socNext').onclick=()=>{pos++;draw()};$('socBack').onclick=()=>{pos--;draw()};
+ $('socReset').onclick=()=>{pos=0;draw()};$('socEnd').onclick=()=>{pos=rows.length;draw()};load();
+}
+
+
 function reliabilityLab(cdc){
  const {id,source,bench}=reliabilityRTL[+cdc];
  const steps=cdc?[
@@ -4098,7 +4416,7 @@ function route(){
  stopCycle();
  const [key,target]=(location.hash.slice(1)||'lab').split('/');
  if(key==='lab'&&Object.hasOwn(gates,target))gate=target;
- const pages={lab,ecc:()=>reliabilityLab(false),cdc:()=>reliabilityLab(true),assessment,certificate,watchdog:()=>guardLab(true),filter:()=>guardLab(false),cpu:cpuLab,alu:aluLab,booth:()=>arithmeticLab(false),divider:()=>arithmeticLab(true),arbiter:()=>flowLab(false),pipeline:()=>flowLab(true),fsm:markerLab,uart:()=>serialLab(false),spi:()=>serialLab(true),fifo,pwm,learn,verilog:playground,tools,projects:library,progress,portfolio,timing,kmap,adder:byteLab};
+ const pages={lab,cache:()=>socLab(false),axi:()=>socLab(true),ecc:()=>reliabilityLab(false),cdc:()=>reliabilityLab(true),assessment,certificate,watchdog:()=>guardLab(true),filter:()=>guardLab(false),cpu:cpuLab,alu:aluLab,booth:()=>arithmeticLab(false),divider:()=>arithmeticLab(true),arbiter:()=>flowLab(false),pipeline:()=>flowLab(true),fsm:markerLab,uart:()=>serialLab(false),spi:()=>serialLab(true),fifo,pwm,learn,verilog:playground,tools,projects:library,progress,portfolio,timing,kmap,adder:byteLab};
  if(cloud)pages.account=account;
  const pageKey=Object.hasOwn(pages,key)?key:'lab';
  pages[pageKey]();
