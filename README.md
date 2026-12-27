@@ -188,3 +188,9 @@ Each lab links the Verilog design, SystemVerilog testbench and Icarus commands. 
 3. [Processor debugger](https://charan14-ops.github.io/vlsi-lab/#cpu) pauses before fetch at a selected PC, after register changes or on port writes. Run resumes from a breakpoint. Clock and Instruction ignore stops. Back reverses a clock. Save the completed instructions as CSV before resetting or switching programs.
 
 Run `node test.mjs` for cache and channel invariants. CI runs the Icarus benches for 256 cache address sweeps and 96 AXI transactions plus browser tests. Each project is independent. No integrated SoC or hardware timing sign-off is implied.
+
+### AXI response verification exercise
+
+In [AXI4-Lite](https://charan14-ops.github.io/vlsi-lab/#axi), scroll to **Find the first AXI response fault**. Use the six sampled edges to identify an early response, a dropped VALID, an unstable response or a legal stall. Feedback identifies the first offending edge and explains the rule. The challenge runs separately from the editable transaction and does not affect assessment scores.
+
+The checker assumes a single outstanding write starting from reset. It checks response ordering and stability only. It cannot establish eventual completion or full protocol compliance. The model tests check the four reference cases and reject false alarms across 2,400 legal transactions.

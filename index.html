@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QbYAFnG/GPE7HlbokDMF9HPeiChhwr2SpsaghTG0qo4=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EKnAp/BUsyOkE2fLG6dzIOrfDfkezZMqZCM6rxPufUY=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>VLSI Lab · Digital logic simulator</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2235%22%20height%3D%2235%22%20viewBox%3D%220%200%2036%2036%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2234%22%20height%3D%2234%22%20rx%3D%2210%22%20fill%3D%22%2362ead0%22%2F%3E%3Cpath%20stroke%3D%22%23092520%22%20stroke-width%3D%223%22%20d%3D%22M5%2021h7V11h7v14h6V15h6%22%2F%3E%3C%2Fsvg%3E">
 <meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
@@ -583,6 +583,11 @@ button:active,.btn:active{transform:scale(.98)}
 .socLine b{display:block;margin:5px 0}
 .socLine.chosen{background:#123b3a;color:#98ffdf;box-shadow:inset 3px 0 #62e8c4}
 .socLine.held{background:#472e21;color:#ffd293;box-shadow:inset 3px 0 #ffc078}
+#caseRows table{width:100%;min-width:0;max-width:620px}
+#caseRows th,#caseRows td{text-align:center;letter-spacing:0;font:600 clamp(11px,2vw,16px) monospace;padding:9px 1px}
+#caseRows .caseFault{background:#543720;color:#ffda9c}
+#caseResult:not(:empty){border-left:3px solid var(--mint);padding:14px;margin:12px 0;line-height:1.6;background:#122e36}
+#caseChoices button{min-width:44px}
 #socSave,#debugSave{margin:15px 0}
 #debugTrace{padding-left:20px;line-height:1.75;overflow-wrap:anywhere}
 @media(max-width:540px){.socFields,.socCompare{grid-template-columns:minmax(0,1fr)}}
@@ -2282,6 +2287,32 @@ function liteTrace({aw,w,b,r,data,strobe,addr}){
   if(R)return rows;
  }
  throw Error('Transaction exceeded the lab delay limit');
+}
+// Single outstanding write, with a trace beginning at reset. Only check
+// response ordering and stability. A finite prefix cannot prove liveness.
+function responseViolation(trace){
+ let aw=false,w=false;
+ for(let i=0;i<trace.length;i++){
+  const row=trace[i],prev=trace[i-1];
+  const [a,d,b]=row.pairs;
+  if(prev&&prev.pairs[2][0]&&!prev.pairs[2][1]){
+   if(!b[0])return {clock:i+1,why:'BVALID dropped before a handshake. Hold it high through the accepting edge.'};
+   if(prev.resp!==row.resp)return {clock:i+1,why:'BRESP changed after a stalled edge. Keep the response stable through acceptance.'};
+  }
+  if(b[0]&&!(aw&&w))return {clock:i+1,why:'BVALID rose too soon. Both AW and W must have transferred on earlier edges.'};
+  if(b[0]&&b[1])aw=w=false;
+  if(a[0]&&a[1])aw=true;
+  if(d[0]&&d[1])w=true;
+ }
+ return null;
+}
+function responseExample(index){
+ // Independent of the editable register lab. Corrupt only the trace copy.
+ const rows=liteTrace({aw:2,w:0,b:2,r:0,addr:0,strobe:15,data:42}).slice(0,6);
+ if(index===0)rows[4].resp='SLVERR';
+ if(index===1)rows[2].pairs[2][0]=true;
+ if(index===3)rows[5].pairs[2][0]=false;
+ return rows;
 }
 const socRTL=[
 {id:'cache_tags',source:`// Direct-mapped tag store. Each request fills immediately on a miss.
@@ -3986,6 +4017,37 @@ function cpuLab(){
  $('cpuLoad').onclick=loadProgram;$('cpuStep').onclick=()=>advance(1);$('cpuInstruction').onclick=()=>advance(3-states.at(-1).phase);$('cpuRun').onclick=()=>advance(4096,true);
  $('cpuBack').onclick=()=>{pausedAt=null;states.pop();draw()};$('cpuReset').onclick=reset;examples[0].click();
 }
+function responseExercise(container){
+ container.innerHTML='<small>Verification challenge · Independent trace</small><h2>Find the first AXI response fault</h2>'+
+  '<p>AW and W mark accepted transfers. BVALID may rise only after both. When BVALID is 1 and BREADY is 0, hold BVALID and BRESP steady through the accepting edge.</p>'+
+  '<p id="caseNumber"></p><div id="caseRows"></div><p>Choose the first clock that breaks either rule, or select No fault.</p>'+
+  '<div class="tabs" id="caseChoices">'+[1,2,3,4,5,6,0].map(n=>'<button aria-label="'+(n?'Clock '+n:'No fault')+'">'+(n||'No fault')+'</button>').join('')+'</div>'+
+  '<div role="status" id="caseResult"></div><button id="caseNext" disabled>Next case</button>';
+ let index=0;
+ function show(){
+  const rows=responseExample(index),fault=responseViolation(rows);
+  $('caseNumber').textContent='Case '+(index+1)+' of 4 · V = BVALID, R = BREADY';
+  $('caseRows').innerHTML='<table aria-label="Write response trace"><thead><tr><th>CLK</th><th>AW</th><th>W</th><th>V</th><th>R</th><th>BRESP</th></tr></thead><tbody>'+
+   rows.map(({pairs,resp},i)=>'<tr><th scope="row">'+(i+1)+'</th>'+[pairs[0].every(Boolean),pairs[1].every(Boolean),...pairs[2]].map(v=>'<td>'+Number(v)+'</td>').join('')+'<td>'+(pairs[2][0]?resp:'–')+'</td></tr>').join('')+'</tbody></table>';
+  $('caseNext').disabled=true;
+  $('caseNext').textContent=index===3?'Restart cases':'Next case';
+  $('caseResult').textContent='';
+  const choices=Array.from($('caseChoices').children);
+  choices.forEach((button,i)=>{
+   button.disabled=false;
+   button.onclick=()=>{
+    const correct=(i+1)%7===(fault?.clock||0);
+    $('caseResult').textContent=(correct?'Correct. ':'Review the trace. ')+(fault?'Clock '+fault.clock+' · '+fault.why:'No fault. W transfers at 1 and AW at 3. The response stays stable from 4 through acceptance at 6.');
+    if(fault)$('caseRows').querySelectorAll('tbody tr')[fault.clock-1].className='caseFault';
+    choices.forEach(b=>b.disabled=true);
+    $('caseNext').disabled=false;
+    $('caseNext').focus({preventScroll:true});
+   };
+  });
+ }
+ $('caseNext').onclick=()=>{index=(index+1)%4;show();$('caseNumber').tabIndex=-1;$('caseNumber').focus()};
+ show();
+}
 function socLab(axi){
  const {id,source,bench}=socRTL[+axi];
  const steps=axi?[
@@ -4010,6 +4072,12 @@ function socLab(axi){
  'This AXI4-Lite subset uses local byte addresses, one write followed by one read, and no protection signals. The slave stores address and data independently. The bench checks three arrival orders, all 16 strobes and two addresses.':
  'The direct-mapped RTL checks tags and valid bits. Sample hit before the active edge. Misses fill immediately. The two-way comparison runs in the browser. Neither model estimates latency, area or power.')+'</p>'+
  '<div class="tabs">'+download(id+'.v',source,'Download RTL')+download(id+'_tb.sv',bench,'Download testbench')+'</div><pre>iverilog -g2012 -s tb -o sim '+id+'.v '+id+'_tb.sv\nvvp sim</pre><a href="#'+(axi?'cpu':'axi')+'">'+(axi?'Debug the processor':'Explore AXI4-Lite')+' →</a></section>';
+ if(axi){
+  const exercise=document.createElement('section');
+  exercise.className='panel bench reliability';
+  app.lastElementChild.before(exercise);
+  responseExercise(exercise);
+ }
  const setup=$('socSetup'),hex=x=>x.toString(16).toUpperCase().padStart(8,'0');
  const binary=(x,n)=>x.toString(2).padStart(n,'0');
  let pos=0,rows=[],other=[],cfg;

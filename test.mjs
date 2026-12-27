@@ -284,6 +284,7 @@ for(const [aw,w] of [[0,0],[0,2],[2,0]])for(let b=0;b<=4;b++)for(let r=0;r<=4;r+
 for(const addr of [0,4])for(let strobe=0;strobe<16;strobe++){
  const rows=liteTrace({aw,w,b,r,addr,strobe,data:0xaabbccdd});
  const expected=addr?0x11223344:parseInt(['11','22','33','44'].map((v,i)=>strobe&(8>>i)?['aa','bb','cc','dd'][i]:v).join(''),16);
+ if(responseViolation(rows))throw Error('False positive on legal AXI trace');
  const first=Math.max(aw,w);
  const edges=[aw,w,first+1+b,first+2+b,first+3+b+r];
  if(rows.length!==edges[4]+1)throw Error('AXI timing');
@@ -293,5 +294,8 @@ for(const addr of [0,4])for(let strobe=0;strobe<16;strobe++){
   if(t>edges[3]&&x.readData!==(addr?0:expected))throw Error('Read response');
  });
  cases++;
+}
+for(const [i,clock] of [5,3,0,6].entries()){
+ if((responseViolation(responseExample(i))?.clock||0)!==clock)throw Error('AXI fault diagnosis');
 }
 console.log('PASS 512 cache replacement traces and '+cases+' AXI4-Lite transactions');`,{console});

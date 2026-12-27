@@ -253,6 +253,15 @@ await click('#socEnd');
 assert.match(await page.innerText('#socView'),/11BB33DD OKAY/);
 await page.selectOption('#addr','4');await click('#socEnd');
 assert.match(await page.innerText('#socView'),/11223344.*00000000 SLVERR/s);
+for(const [i,answer] of [5,3,7,6].entries()){
+ await click('#caseChoices button:nth-child('+answer+')');
+ assert.match(await page.innerText('#caseResult'),/^Correct/);
+ await click('#caseNext');
+}
+await click('#caseChoices button:first-child');
+assert.match(await page.innerText('#caseResult'),/Review.*Clock 5/);
+assert.match(await page.innerText('#socView'),/SLVERR/);
+console.log('PASS four AXI response challenges and independent simulator state');
 await page.fill('#payload','XYZ');
 assert.ok(await page.isDisabled('#socEnd'));
 console.log('PASS cache presets, AXI byte lanes, stalls and unmapped access');
