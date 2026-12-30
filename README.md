@@ -194,3 +194,7 @@ Run `node test.mjs` for cache and channel invariants. CI runs the Icarus benches
 In [AXI4-Lite](https://charan14-ops.github.io/vlsi-lab/#axi), scroll to **Find the first AXI response fault**. Use the six sampled edges to identify an early response, a dropped VALID, an unstable response or a legal stall. Feedback identifies the first offending edge and explains the rule. The challenge runs separately from the editable transaction and does not affect assessment scores.
 
 The checker assumes a single outstanding write starting from reset. It checks response ordering and stability only. It cannot establish eventual completion or full protocol compliance. The model tests check the four reference cases and reject false alarms across 2,400 legal transactions.
+
+### Following progress across labs
+
+On [My progress](https://charan14-ops.github.io/vlsi-lab/#progress), compare completed steps across all six goals. A shared practice check counts toward every path containing that lab. The bottom of each practice lab shows the active path, its completion count and a shortcut to the next recommended step when it differs from the current lab. Once the path is complete the shortcut opens the assessment. Practice checks do not award certificates. Switching profiles refreshes these controls without restarting an open simulation.

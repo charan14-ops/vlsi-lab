@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EKnAp/BUsyOkE2fLG6dzIOrfDfkezZMqZCM6rxPufUY=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aiJMYsEiGx6lL0UVjppMYYPHRomttjPkz9D6rb7Wo6U=' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js; connect-src https://en.wikipedia.org https://hyhlaxisigkiejmeqvll.supabase.co; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>VLSI Lab · Digital logic simulator</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2235%22%20height%3D%2235%22%20viewBox%3D%220%200%2036%2036%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2234%22%20height%3D%2234%22%20rx%3D%2210%22%20fill%3D%22%2362ead0%22%2F%3E%3Cpath%20stroke%3D%22%23092520%22%20stroke-width%3D%223%22%20d%3D%22M5%2021h7V11h7v14h6V15h6%22%2F%3E%3C%2Fsvg%3E">
 <meta name="description" content="Explore digital logic with interactive gates, Verilog exercises, electronics calculators and downloadable circuit projects.">
@@ -630,6 +630,14 @@ button:active,.btn:active{transform:scale(.98)}
 }#pathPanel{margin:20px 0;padding:clamp(14px,2.5vw,30px)}
 #pathPanel .row{flex-wrap:wrap;gap:10px}
 .goalTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:19px 0}
+.goalTabs button{display:flex;flex-direction:column;gap:5px;align-items:stretch;text-align:left;justify-content:center;white-space:normal;overflow-wrap:anywhere}
+.goalTabs .goalTotal{font-size:.83rem;font-weight:500}
+.goalTabs progress{display:block;width:100%;min-width:0;height:7px;accent-color:#62e8c4}
+.practiceLink .continuePath{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.practiceLink .continuePath a{display:inline-flex;align-items:center;min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.practiceLink .continuePath a[hidden]{display:none}
+.practiceLink .continuePath a.primary{color:#0c1c28}
+.practiceLink .stepScope{color:#aabfd7;line-height:1.5;margin-top:8px}
 .goalTabs button,#unfinished{min-height:44px;padding:8px}
 #pathPanel button[aria-pressed=true]{background:#174742;border-color:#64eacc;color:#a9ffeb}
 .pathLayout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px}
@@ -1074,14 +1082,21 @@ function pathPanel(){
  const panel=$('pathPanel'),plan=readPlan(),record=examRecord(),misses=missedTopics(record);
  let hideDone=false,persistent=true;
  panel.innerHTML='<div class="row"><h2>Your learning path</h2><span id="profileScope"></span></div>'+
-  '<div class="goalTabs" role="group" aria-label="Choose a learning goal">'+studyTracks.map(([label],i)=>'<button data-goal="'+i+'">'+label+'</button>').join('')+'</div>'+
+  '<div class="goalTabs" role="group" aria-label="Choose a learning goal">'+studyTracks.map(([label],i)=>'<button data-goal="'+i+'"><span>'+label+'</span><span class="goalTotal"></span><progress aria-hidden="true"></progress></button>').join('')+'</div>'+
   '<div class="pathLayout"><div class="planMain"><p id="goalDesc"></p><div id="pathMeter"></div><div class="row"><b id="pathCount" role="status"></b><button id="unfinished" aria-pressed="false">Remaining only</button></div><div id="stepList"></div></div>'+
   '<div class="planSide"><section id="suggestion"></section><section id="scoreCard"></section></div></div><p id="planNote"></p>';
  $('profileScope').textContent=examUser?'Signed-in profile':'Guest profile';
  function draw(){
   const [name,desc,steps]=studyTracks[plan.goal];
   const {pending,review,next,count}=pathSummary(plan.goal,done,plan.practice,misses);
-  panel.querySelectorAll('[data-goal]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===plan.goal)));
+  panel.querySelectorAll('[data-goal]').forEach((b,i)=>{
+   const total=studyTracks[i][2].length;
+   const completed=pathSummary(i,done,plan.practice,[]).count;
+   b.setAttribute('aria-pressed',String(i===plan.goal));
+   b.querySelector('.goalTotal').textContent=completed+' / '+total+' steps';
+   const bar=b.querySelector('progress');
+   bar.max=total;bar.value=completed;
+  });
   $('goalDesc').textContent=desc;
   $('pathCount').textContent=count+' / '+steps.length+' steps · '+Math.round(count*100/steps.length)+'%';
   $('pathMeter').innerHTML=steps.map(x=>'<i class="'+(!pending.includes(x)?'filled':x===next?'next':'')+'"></i>').join('');
@@ -1121,20 +1136,39 @@ function pathPanel(){
  $('unfinished').onclick=()=>{hideDone=!hideDone;$('unfinished').setAttribute('aria-pressed',String(hideDone));draw()};
  draw();
 }
+// Recompute from the active profile, including when authentication finishes
+// after a simulator has opened. Leave the simulator and its inputs in place.
+function refreshPracticeLink(message=''){
+ const section=app.querySelector('.practiceLink');
+ if(!section)return;
+ const key=section.dataset.lab,plan=readPlan();
+ const [name,,steps]=studyTracks[plan.goal];
+ const {next,count,review}=pathSummary(plan.goal,done,plan.practice,missedTopics(examRecord()));
+ section.querySelector('input').checked=plan.practice.includes(key);
+ section.querySelector('.stepScope').textContent=name+' · '+count+' / '+steps.length+' steps'+
+  (steps.includes(key)?'':' · This lab is outside your selected path.');
+ const link=section.querySelector('.primary');
+ link.hidden=next===key;
+ link.href=next===undefined?'#assessment':pathLink(next);
+ link.textContent=next===undefined?'Path complete · Take assessment':(review!==undefined?'Review · ':'Next · ')+stepTitle(next)+' →';
+ section.querySelector('[role=status]').textContent=message;
+}
 function addPracticeLink(key){
  if(!Object.hasOwn(practiceTasks,key))return;
  const section=document.createElement('section');
  section.className='panel bench practiceLink noPrint';
- section.innerHTML='<small>Learning path</small><h2>'+practiceTasks[key][1]+'</h2><label><input type="checkbox"> Mark as practiced</label><a href="#progress">View my path →</a><span role="status"></span>';
+ section.dataset.lab=key;
+ section.innerHTML='<small>Learning path</small><h2>'+practiceTasks[key][1]+'</h2><label><input type="checkbox"> Mark as practiced</label><div class="stepScope"></div><div class="continuePath"><a class="btn primary"></a><a href="#progress">View my path →</a></div><span role="status"></span>';
  const box=section.querySelector('input');
- box.checked=readPlan().practice.includes(key);
+
  box.onchange=()=>{
   const p=readPlan();
   p.practice=box.checked?[...new Set([...p.practice,key])]:p.practice.filter(k=>k!==key);
-  section.querySelector('span').textContent=storePlan(p)?'Updated':'Saved for this visit only';
+  refreshPracticeLink(storePlan(p)?'Practice updated.':'Saved for this visit only');
   updatePathStrip();
  };
  app.append(section);
+ refreshPracticeLink();
 }
 function progress(){
  const next=lessons.findIndex((_,i)=>!done.has(i));
@@ -4516,8 +4550,7 @@ document.addEventListener('lab-session',e=>{
  examUser=id;
  updatePathStrip();
  if(['assessment','certificate','progress'].includes(app.dataset.page))route();
- const check=app.querySelector('.practiceLink input');
- if(check)check.checked=readPlan().practice.includes(app.dataset.page);
+ refreshPracticeLink();
 });
 setupTutor();setupSearch();window.addEventListener('hashchange',route);route();
 if(cloud&&remember)connectAccount().then(async db=>{
